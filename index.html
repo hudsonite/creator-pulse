@@ -1,0 +1,3113 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CreatorPulse — YouTube Favorite Creators Dashboard</title>
+  <style>
+    /* -------------------- Design Tokens & Reset -------------------- */
+    :root {
+      --bg-page: #0b0e14;
+      --bg-surface: #131823;
+      --bg-card: #171d2b;
+      --bg-card-hover: #1c2436;
+      --bg-pill: #20283a;
+      --bg-input: #0e131c;
+      --border-subtle: #263044;
+      --border-strong: #374563;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-red: #ff2a4b;
+      --accent-red-hover: #e11d3c;
+      --accent-short: #c026d3;
+      --accent-video: #2563eb;
+      --accent-gold: #f59e0b;
+      --accent-blue: #38bdf8;
+      --accent-emerald: #10b981;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 26px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* -------------------- App Layout -------------------- */
+    .app-shell {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 28px 28px 72px;
+      }
+    }
+
+    /* -------------------- Header -------------------- */
+    .top-header {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 960px) {
+      .top-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff2a4b 0%, #c81d38 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 18px rgba(255, 42, 75, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-pill);
+      color: #cbd5e1;
+    }
+
+    .status-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+
+    .status-pill.is-live-api {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .status-pill.is-live-api .dot {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-red-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-pill);
+      border-color: var(--border-strong);
+    }
+
+    /* -------------------- Top Live Now Spotlight Banner -------------------- */
+    .live-spotlight {
+      display: none;
+      margin-top: 18px;
+      padding: 15px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(255, 42, 75, 0.2) 0%, rgba(19, 24, 35, 0.96) 75%);
+      border: 1px solid rgba(255, 42, 75, 0.65);
+      box-shadow: 0 12px 30px -12px rgba(255, 42, 75, 0.45);
+    }
+
+    .live-spotlight.visible {
+      display: block;
+    }
+
+    .live-spotlight-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .live-spotlight-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .pulse-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-red);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: pulseGlow 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .live-spotlight-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .live-spotlight-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .live-spotlight-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 14, 20, 0.72);
+      border: 1px solid rgba(255, 42, 75, 0.35);
+    }
+
+    .live-item-info {
+      min-width: 0;
+    }
+
+    .live-item-creator {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fecdd3;
+    }
+
+    .live-item-stream-title {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .btn-live-jump {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-red);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-live-jump:hover {
+      background: var(--accent-red-hover);
+    }
+
+    /* -------------------- Diagnostics / Alert Banner -------------------- */
+    .alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #e0f2fe;
+      font-size: 0.84rem;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    .alert-banner.is-warning {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fef3c7;
+    }
+
+    .alert-banner-content {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .alert-dismiss {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 1rem;
+      color: inherit;
+      opacity: 0.75;
+    }
+
+    .alert-dismiss:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* -------------------- Toolbar: Filters, Sort & Search -------------------- */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 1120px) {
+      .toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .pill-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .pill-btn.active {
+      background: #f1f5f9;
+      color: #0b0e14;
+      border-color: #f1f5f9;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sort-btn {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sort-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-pill);
+    }
+
+    .sort-btn.is-fav-sort {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 34px 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      padding: 2px 5px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    /* -------------------- Responsive 3-Column Creators Grid -------------------- */
+    .creators-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 680px) {
+      .creators-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1080px) {
+      .creators-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* -------------------- Creator Card -------------------- */
+    .creator-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .creator-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .creator-card.is-favorite {
+      border-color: rgba(245, 158, 11, 0.62);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.22), var(--shadow-card);
+    }
+
+    .creator-card.is-live {
+      border-color: rgba(255, 42, 75, 0.72);
+      box-shadow: 0 0 0 1px rgba(255, 42, 75, 0.25), var(--shadow-card);
+    }
+
+    .creator-card.is-watched {
+      opacity: 0.74;
+    }
+
+    .creator-card.is-watched:hover {
+      opacity: 1;
+    }
+
+    .creator-card.is-dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+      border-style: dashed;
+      border-color: var(--accent-blue);
+    }
+
+    .creator-card.drag-over {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+    }
+
+    /* Card Top Reorder & Action Row */
+    .card-top-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(38, 48, 68, 0.8);
+    }
+
+    .drag-handle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .drag-handle:hover {
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+      background: var(--bg-pill);
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .card-mini-buttons {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      min-width: 29px;
+      height: 29px;
+      padding: 0 7px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      transition: all 0.14s ease;
+    }
+
+    .mini-btn:hover:not(:disabled) {
+      background: var(--bg-pill);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .star-btn {
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+
+    .star-btn.active {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .watched-pill-btn {
+      font-size: 0.72rem;
+      padding: 0 8px;
+      color: var(--text-secondary);
+    }
+
+    .watched-pill-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.42);
+    }
+
+    .remove-btn:hover {
+      background: rgba(255, 42, 75, 0.16) !important;
+      color: #fda4af !important;
+      border-color: rgba(255, 42, 75, 0.4) !important;
+    }
+
+    /* Creator Identity Row */
+    .creator-identity {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .creator-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #ffffff;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .creator-meta {
+      min-width: 0;
+    }
+
+    .creator-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .creator-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .creator-handle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Format Badges (LIVE, SHORT, VIDEO) */
+    .format-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .format-badge.fmt-live {
+      background: var(--accent-red);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(255, 42, 75, 0.45);
+    }
+
+    .format-badge.fmt-short {
+      background: rgba(192, 38, 211, 0.22);
+      color: #f0abfc;
+      border: 1px solid rgba(192, 38, 211, 0.55);
+    }
+
+    .format-badge.fmt-video {
+      background: rgba(37, 99, 235, 0.22);
+      color: #93c5fd;
+      border: 1px solid rgba(37, 99, 235, 0.5);
+    }
+
+    .meta-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .data-source-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-secondary);
+    }
+
+    .data-source-tag.is-live-data {
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+
+    /* Video Preview Box */
+    .video-preview-box {
+      margin-top: 10px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: #0f141e;
+    }
+
+    .video-thumb-banner {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      max-height: 185px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .video-thumb-banner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-top-left-badge {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      z-index: 1;
+      backdrop-filter: blur(6px);
+    }
+
+    .thumb-play-icon {
+      position: relative;
+      z-index: 1;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(11, 14, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 0.92rem;
+    }
+
+    .thumb-fallback-handle {
+      position: relative;
+      z-index: 1;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: rgba(241, 245, 249, 0.86);
+      background: rgba(11, 14, 20, 0.55);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .thumb-duration-pill {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 1;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(11, 14, 20, 0.88);
+      color: #f8fafc;
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+
+    .thumb-duration-pill.live {
+      background: var(--accent-red);
+    }
+
+    .video-info {
+      padding: 11px 12px;
+    }
+
+    .video-title-link {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 0.91rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text-primary);
+      transition: color 0.15s ease;
+    }
+
+    .video-title-link:hover {
+      color: #fda4af;
+      text-decoration: underline;
+    }
+
+    .video-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Primary Card CTA */
+    .btn-watch-primary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #f8fafc;
+      color: #0b0e14;
+      transition: background 0.15s ease;
+    }
+
+    .btn-watch-primary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-watch-primary.is-live-cta {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .btn-watch-primary.is-live-cta:hover {
+      background: var(--accent-red-hover);
+    }
+
+    /* -------------------- Empty State -------------------- */
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 48px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .empty-state.visible {
+      display: flex;
+    }
+
+    /* -------------------- Modals -------------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .form-field {
+      margin-bottom: 14px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .form-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .sim-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .sim-section h3 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .sim-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* -------------------- Alert Settings Rows & Sound Pill -------------------- */
+    .alert-setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .alert-setting-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .alert-setting-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-red);
+      cursor: pointer;
+    }
+
+    .sound-badge-btn {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+    }
+
+    .sound-badge-btn.is-armed {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* -------------------- Toast -------------------- */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      left: 20px;
+      max-width: 380px;
+      margin-left: auto;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">▶</div>
+        <div class="brand-title-wrap">
+          <h1>
+            <span>CreatorPulse</span>
+            <span id="modePill" class="status-pill is-live-api">
+              <span class="dot"></span>
+              <span id="modePillText">Live API</span>
+            </span>
+          </h1>
+          <p class="brand-subtitle">Track favorite YouTube creators, horizontal videos, Shorts, and live streams</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" data-action="refresh-all">↻ Refresh</button>
+        <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn is-armed" data-action="toggle-sound-alert" title="Toggle live stream sound chime">🔊 Sound Armed</button>
+        <button type="button" class="btn btn-secondary" data-action="export-updated-html" title="Download index.html with your current channels, favorites, and order baked in">
+          ⬇ Export index.html
+        </button>
+        <button type="button" class="btn btn-primary" data-action="open-add-modal">+ Add Channel</button>
+        <button type="button" class="btn btn-secondary" data-action="open-api-modal">⚙ API &amp; Alerts</button>
+        <button type="button" class="btn btn-secondary" data-action="reset-watched">Reset Watched</button>
+      </div>
+    </header>
+
+    <!-- Top Live Now Spotlight Banner (auto-shows whenever 1+ creator is streaming live) -->
+    <section id="liveSpotlight" class="live-spotlight" aria-label="Currently Live Streams">
+      <div class="live-spotlight-header">
+        <div class="live-spotlight-title">
+          <span class="pulse-live-pill"><span class="pulse-dot"></span> LIVE NOW</span>
+          <span id="liveSpotlightCount">1 Creator Streaming Live</span>
+        </div>
+        <button type="button" class="btn btn-secondary" data-action="clear-simulated-live" id="endSimLiveBtn" style="padding: 5px 10px; font-size: 0.76rem; display: none;">
+          End Simulated Live
+        </button>
+      </div>
+      <div id="liveSpotlightList" class="live-spotlight-list"></div>
+    </section>
+
+    <!-- Dismissible Diagnostics & Alerts Banner -->
+    <div id="alertBanner" class="alert-banner" role="status">
+      <div class="alert-banner-content">
+        <strong id="alertBannerBadge">Notice:</strong>
+        <span id="alertBannerText"></span>
+      </div>
+      <button type="button" class="alert-dismiss" data-action="dismiss-banner" aria-label="Dismiss notice">×</button>
+    </div>
+
+    <!-- Filter, Sort & Search Toolbar -->
+    <section class="toolbar" aria-label="Dashboard filters and sorting">
+      <div class="filter-pills" role="tablist">
+        <button type="button" class="pill-btn active" data-action="set-filter" data-filter="all">
+          All (<span id="countAll">11</span>)
+        </button>
+        <button type="button" class="pill-btn" data-action="set-filter" data-filter="unwatched">
+          Unwatched (<span id="countUnwatched">8</span>)
+        </button>
+        <button type="button" class="pill-btn" data-action="set-filter" data-filter="watched">
+          Watched (<span id="countWatched">3</span>)
+        </button>
+        <button type="button" class="pill-btn" data-action="set-filter" data-filter="favorites">
+          ★ Favorites (<span id="countFavorites">0</span>)
+        </button>
+        <button type="button" class="pill-btn" data-action="set-filter" data-filter="live">
+          🔴 Live (<span id="countLive">0</span>)
+        </button>
+        <button type="button" class="pill-btn" data-action="set-filter" data-filter="short">
+          ⚡ Shorts (<span id="countShorts">2</span>)
+        </button>
+        <button type="button" class="pill-btn" data-action="set-filter" data-filter="video">
+          🎬 Videos (<span id="countVideos">9</span>)
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <button type="button" id="sortOrderBtn" class="sort-btn" data-action="toggle-sort">Sort: Custom Order</button>
+        <div class="search-box">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search creator, @handle, or title..." aria-label="Search creators">
+          <button type="button" id="searchClearBtn" class="search-clear" data-action="clear-search" aria-label="Clear search">×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Creators Grid -->
+    <main>
+      <div id="creatorsGrid" class="creators-grid"></div>
+
+      <div id="emptyState" class="empty-state">
+        <p style="font-size: 1rem; font-weight: 700;">No creators match your current filter</p>
+        <p style="font-size: 0.84rem; color: var(--text-secondary);">Try clearing your search or switching back to All creators.</p>
+        <button type="button" class="btn btn-secondary" data-action="clear-filters" style="margin-top: 6px;">
+          Show All Creators
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Channel Modal -->
+  <div id="addChannelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="addModalTitle">Add YouTube Creator</h2>
+        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">×</button>
+      </div>
+      <form id="addChannelForm">
+        <div class="form-field">
+          <label for="channelHandleInput">YouTube Handle, Channel URL, or Channel ID *</label>
+          <input type="text" id="channelHandleInput" class="form-input" placeholder="e.g. @Veritasium, youtube.com/@Veritasium, or UC..." required="">
+          <p class="form-hint">Adds immediately to your dashboard and detects Live, Short (via UUSH playlist), or horizontal Video automatically when synced.</p>
+        </div>
+        <div class="form-field">
+          <label for="channelNameInput">Display Name (Optional)</label>
+          <input type="text" id="channelNameInput" class="form-input" placeholder="e.g. Veritasium">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-action="close-modals">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="addChannelSubmitBtn">+ Add Channel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- API & Alerts Modal -->
+  <div id="apiModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="apiModalTitle">YouTube API &amp; Live Alerts</h2>
+        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">×</button>
+      </div>
+      <form id="apiSettingsForm">
+        <div class="form-field">
+          <label for="apiKeyInput">YouTube Data API v3 Key</label>
+          <input type="text" id="apiKeyInput" class="form-input" placeholder="AIzaSy..." autocomplete="off">
+          <p class="form-hint">
+            Stored locally in your browser. Leave blank for Preview Mode (opens each creator's newest-first /videos or /shorts page).
+          </p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-action="clear-api-key">Clear Key (Preview Mode)</button>
+          <button type="submit" class="btn btn-primary">Save &amp; Sync</button>
+        </div>
+      </form>
+
+      <div class="sim-section">
+        <h3>Live Stream &amp; Browser Alerts</h3>
+        <div class="alert-setting-row">
+          <label class="alert-setting-label" for="soundAlertToggle">
+            <input type="checkbox" id="soundAlertToggle">
+            <span>Live Stream Sound Alert (Chime)</span>
+          </label>
+          <button type="button" class="btn btn-secondary" data-action="test-chime" style="padding: 5px 10px; font-size: 0.76rem;">
+            🔊 Test Chime
+          </button>
+        </div>
+
+        <h3 style="margin-top: 14px;">Sync Across Devices via Netlify Drop</h3>
+        <p class="form-hint" style="margin-bottom: 10px;">
+          Downloads a ready-to-deploy <strong>index.html</strong> with your current channels, Favorite stars, and custom card order baked into the starter lineup (your API key stays private and is never exported). Drag and drop it into Netlify Deploys so every device loads your updated list automatically.
+        </p>
+        <button type="button" class="btn btn-secondary" data-action="export-updated-html" style="width: 100%; margin-bottom: 6px;">
+          ⬇ Export Updated index.html for Netlify
+        </button>
+
+        <h3 style="margin-top: 14px;">Test Alerts, Notifications &amp; Live Spotlight</h3>
+        <div class="sim-buttons">
+          <button type="button" class="btn btn-secondary" data-action="sim-live">🔴 Simulate Live Stream</button>
+          <button type="button" class="btn btn-secondary" data-action="sim-upload">🆕 Simulate New Upload</button>
+          <button type="button" class="btn btn-secondary" data-action="enable-notifications" style="grid-column: span 2;">
+            🔔 Enable Browser Notifications
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* -------------------- Safe Storage Wrapper -------------------- */
+    const memoryStore = {};
+    const storage = {
+      get(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      },
+      set(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          memoryStore[key] = val;
+        }
+      }
+    };
+
+    const KEYS = {
+      CREATORS: 'creatorpulse_creators_v5',
+      WATCHED: 'creatorpulse_watched_v5',
+      SETTINGS: 'creatorpulse_settings_v5'
+    };
+
+    /* -------------------- Starter Creators (Auto-Updated on Export) -------------------- */
+    /* STARTER_CREATORS_START */
+    const STARTER_CREATORS = [
+          {
+                "id": "creator-1795817404436",
+                "name": "Ascension PCA",
+                "customName": false,
+                "handle": "@ascensionpca",
+                "channelId": "UC8Wh1CNNx6jkKLdM16faRjA",
+                "color": "#d97706",
+                "avatarUrl": "https://yt3.ggpht.com/8bAZegLTEweT6433mUCLdmEgDBFePlSfMbyveZUyUlMxAIrHsnibxnaARtI-9kAAtPIsskQBVIQ=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "I2TG-fDz55I",
+                      "title": "Grateful Hearts, Steady Hearts | Psalm 111-112",
+                      "views": "24 views",
+                      "likes": "—",
+                      "publishedText": "4d ago",
+                      "duration": "25:45",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/I2TG-fDz55I/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "creator-1795815642204",
+                "name": "Oink",
+                "customName": false,
+                "handle": "@oinkforinfluencers",
+                "channelId": "UCl7I2WEOMGQqh59iG1QbhdQ",
+                "color": "#0d9488",
+                "avatarUrl": "https://yt3.ggpht.com/6ugZVDxpv6jWEfUg5crqv3uOGx3H2e4LB3kQoE-gQs-JB1wMjjt70AK8Nm1n56MYJJM2c-6wJQ=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "short",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "OFjQuGqyJ-I",
+                      "title": "Should you use Amazon's AI video titles? #amazoninfluencer",
+                      "views": "326 views",
+                      "likes": "12",
+                      "publishedText": "2d ago",
+                      "duration": "1:19",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/OFjQuGqyJ-I/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "trevor-nace",
+                "name": "Trevor Nace",
+                "customName": false,
+                "handle": "@trevornace",
+                "channelId": "UCU5pjAzVVE68WbU9KbAB6QA",
+                "color": "#4f46e5",
+                "avatarUrl": "https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "QY4K6IjurkE",
+                      "title": "How To Make Your iPhone Keyboard Bigger And Easier To Type",
+                      "views": "347 views",
+                      "likes": "42",
+                      "publishedText": "30m ago",
+                      "duration": "4:36",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/QY4K6IjurkE/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "creator-1795808135680",
+                "name": "Fix369",
+                "customName": false,
+                "handle": "@fix.369",
+                "channelId": "UChKxV8Ak8729MwJ5F7Er0Eg",
+                "color": "#4f46e5",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mu1-G1dMKDDzQRkuIF7zDuyTsi-vBwr21tawXoww20Ng=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "NFIcX_woo-g",
+                      "title": "GTA 6: How to Change Helmet Style on PS5 & Xbox | Tutorial",
+                      "views": "7 views",
+                      "likes": "1",
+                      "publishedText": "59m ago",
+                      "duration": "1:20",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/NFIcX_woo-g/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "captain-steeeve",
+                "name": "Captain Steeeve",
+                "customName": false,
+                "handle": "@captainsteeeve",
+                "channelId": "UCx8Thl4BbkOwslTGXzPJx0A",
+                "color": "#2563eb",
+                "avatarUrl": "https://yt3.ggpht.com/ZthWZhdCwkSh01U1B6THjpfsYhwIgoe5Qpsuioi8y5xVpYX3AHOPa7ShZD01eK4if02t5ya9UQ=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "o5TxikOMESM",
+                      "title": "A Go-Around Turns Into a Fuel Emergency at JFK",
+                      "views": "44.4K views",
+                      "likes": "2.6K",
+                      "publishedText": "3h ago",
+                      "duration": "15:36",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/o5TxikOMESM/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "kara-and-nate",
+                "name": "Kara and Nate",
+                "customName": false,
+                "handle": "@karaandnate",
+                "channelId": "UC4ijq8Cg-8zQKx8OH12dUSw",
+                "color": "#0d9488",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mpCv-nGurUMcHMNljVnKPO6g7bF79U6Bn1N9klH5Uq6ZY=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "1-lMqXJGbEs",
+                      "title": "THIS IS HOW IT ENDED (Mongol Rally Finale)",
+                      "views": "1.2M views",
+                      "likes": "35.7K",
+                      "publishedText": "6d ago",
+                      "duration": "49:22",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/1-lMqXJGbEs/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "walk-with-me-tim",
+                "name": "Walk With Me Tim",
+                "customName": false,
+                "handle": "@walkwithmetim",
+                "channelId": "UCds9ox_aTIGDCpB6rODmS7w",
+                "color": "#d97706",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_k1-LwJXmmrvf4S08xjzVFJPHrAi3UrBVwAgyAhs4i9cw=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "jfe151aVv6U",
+                      "title": "I Stayed at the World’s Best Hotel!",
+                      "views": "565.5K views",
+                      "likes": "18.1K",
+                      "publishedText": "5d ago",
+                      "duration": "28:36",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/jfe151aVv6U/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "daily-dose-of-internet",
+                "name": "Daily Dose Of Internet",
+                "customName": false,
+                "handle": "@dailydoseofinternet",
+                "channelId": "UCdC0An4ZPNr_YiFiYoVbwaw",
+                "color": "#0284c7",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mVwCEqEf7Z9yboWxEOFXZMQWIRWMmgZy8ILLAj8_VnOfo=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "V9H3mmB6fBM",
+                      "title": "The Sun Deleted Her",
+                      "views": "85.9K views",
+                      "likes": "5.4K",
+                      "publishedText": "1h ago",
+                      "duration": "15:15",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/V9H3mmB6fBM/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "mrwhosetheboss",
+                "name": "Mrwhosetheboss",
+                "customName": false,
+                "handle": "@mrwhosetheboss",
+                "channelId": "UCMiJRAwDNSNzuYeN2uWa0pA",
+                "color": "#7c3aed",
+                "avatarUrl": "https://yt3.ggpht.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "short",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "KfLqv_aqybY",
+                      "title": "How many times I've been asked for a free phone.",
+                      "views": "3.7M views",
+                      "likes": "178.1K",
+                      "publishedText": "1d ago",
+                      "duration": "1:00",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/KfLqv_aqybY/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "mkbhd",
+                "name": "Marques Brownlee",
+                "customName": false,
+                "handle": "@mkbhd",
+                "channelId": "UCBJycsmduvYEL83R_U4JriQ",
+                "color": "#dc2626",
+                "avatarUrl": "https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "ZvqYNSnsIDY",
+                      "title": "Welcome to MKBHQ! The Ultimate Video Studio Tour",
+                      "views": "960.8K views",
+                      "likes": "43.7K",
+                      "publishedText": "4h ago",
+                      "duration": "30:22",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/ZvqYNSnsIDY/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "jerryrigeverything",
+                "name": "JerryRigEverything",
+                "customName": false,
+                "handle": "@jerryrigeverything",
+                "channelId": "UCWFKCr40YwOZQx8FHU_ZqqQ",
+                "color": "#475569",
+                "avatarUrl": "https://yt3.ggpht.com/ebXyJhsgpfIHg4PXw3eSFTeSx6Ud1us26Gwgshe9jPBvSu82SpQkFmc1GK7q2Go2KJePYQ5Icg=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "wr6Qmp1jDkE",
+                      "title": "We grew something special this year...",
+                      "views": "672.1K views",
+                      "likes": "10.7K",
+                      "publishedText": "4d ago",
+                      "duration": "26:23",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/wr6Qmp1jDkE/maxresdefault.jpg"
+                }
+          }
+    ];
+    /* STARTER_CREATORS_END */
+
+    const AVATAR_COLORS = ['#2563eb', '#0d9488', '#d97706', '#4f46e5', '#059669', '#7c3aed', '#dc2626', '#0284c7'];
+
+    /* -------------------- Application State -------------------- */
+    const appState = {
+      creators: [],
+      watched: {},
+      settings: {
+        apiKey: '',
+        sortMode: 'custom', // 'custom' | 'favorites-first'
+        tabTitleAlert: true,
+        soundAlert: false
+      },
+      filter: 'all', // 'all' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'short' | 'video'
+      search: ''
+    };
+
+    const BASE_PAGE_TITLE = 'CreatorPulse — YouTube Favorites';
+    let tabTitleTimer = null;
+    let tabTitleToggleState = false;
+    let sharedAudioCtx = null;
+    const alertedLiveSessionKeys = new Set();
+
+    /* -------------------- Helpers -------------------- */
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+      const words = String(name || 'YT').trim().split(/\s+/);
+      if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+      return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+    }
+
+    function normalizeFormat(creator) {
+      if (creator.format === 'live' || creator.format === 'short' || creator.format === 'video') {
+        return creator.format;
+      }
+      return creator.isLive ? 'live' : 'video';
+    }
+
+    function hasActiveApiKey() {
+      return Boolean(appState.settings.apiKey && appState.settings.apiKey.trim().length > 10);
+    }
+
+    function isDirectWatchVideo(creator) {
+      return hasActiveApiKey() && Boolean(creator.video && creator.video.videoId);
+    }
+
+    function getChannelBaseUrl(creator) {
+      if (creator.channelId && !creator.handle) {
+        return `https://www.youtube.com/channel/${encodeURIComponent(creator.channelId)}`;
+      }
+      const cleanHandle = creator.handle.startsWith('@') ? creator.handle : `@${creator.handle}`;
+      return `https://www.youtube.com/${encodeURI(cleanHandle)}`;
+    }
+
+    function getPrimaryVideoUrl(creator) {
+      if (isDirectWatchVideo(creator)) {
+        return `https://www.youtube.com/watch?v=${encodeURIComponent(creator.video.videoId)}`;
+      }
+      const base = getChannelBaseUrl(creator);
+      const fmt = normalizeFormat(creator);
+      if (fmt === 'live') return `${base}/streams`;
+      if (fmt === 'short') return `${base}/shorts`;
+      return `${base}/videos`;
+    }
+
+    function getFormatBadgeHtml(format, extraClass = '') {
+      if (format === 'live') {
+        return `<span class="format-badge fmt-live ${extraClass}">&#128308; LIVE</span>`;
+      }
+      if (format === 'short') {
+        return `<span class="format-badge fmt-short ${extraClass}">&#9889; SHORT</span>`;
+      }
+      return `<span class="format-badge fmt-video ${extraClass}">&#127916; VIDEO</span>`;
+    }
+
+    function formatCompactNumber(numStr) {
+      const n = Number(numStr);
+      if (!Number.isFinite(n)) return '0';
+      if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+      if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+      return String(n);
+    }
+
+    function parseIsoDuration(iso) {
+      if (!iso || typeof iso !== 'string') {
+        return { totalSeconds: 0, formatted: 'NEW' };
+      }
+      const match = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+      if (!match) {
+        return { totalSeconds: 0, formatted: 'NEW' };
+      }
+      const hours = Number(match[1] || 0);
+      const minutes = Number(match[2] || 0);
+      const seconds = Number(match[3] || 0);
+      const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+
+      if (totalSeconds === 0) {
+        return { totalSeconds: 0, formatted: 'LIVE' };
+      }
+
+      const paddedSec = String(seconds).padStart(2, '0');
+      if (hours > 0) {
+        return { totalSeconds, formatted: `${hours}:${String(minutes).padStart(2, '0')}:${paddedSec}` };
+      }
+      return { totalSeconds, formatted: `${minutes}:${paddedSec}` };
+    }
+
+    function timeAgo(isoDate) {
+      if (!isoDate) return 'Recently';
+      const then = new Date(isoDate).getTime();
+      if (Number.isNaN(then)) return 'Recently';
+      const diffSec = Math.max(1, Math.floor((Date.now() - then) / 1000));
+      if (diffSec < 60) return 'Just now';
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      if (days < 7) return `${days}d ago`;
+      const weeks = Math.floor(days / 7);
+      if (weeks < 5) return `${weeks}w ago`;
+      const months = Math.floor(days / 30);
+      return `${months}mo ago`;
+    }
+
+    function parseChannelInput(rawInput) {
+      const val = String(rawInput || '').trim();
+      if (!val) return null;
+
+      if (/^UC[a-zA-Z0-9_-]{20,}$/.test(val)) {
+        return { handle: '', channelId: val, label: val };
+      }
+
+      const urlChannelMatch = val.match(/youtube\.com\/channel\/(UC[a-zA-Z0-9_-]{20,})/i);
+      if (urlChannelMatch) {
+        const cid = urlChannelMatch[1];
+        return { handle: '', channelId: cid, label: cid };
+      }
+
+      const urlHandleMatch = val.match(/youtube\.com\/(@[^/?#&]+)/i);
+      if (urlHandleMatch) {
+        const h = decodeURIComponent(urlHandleMatch[1]);
+        return { handle: h, channelId: '', label: h.replace(/^@/, '') };
+      }
+
+      const urlCustomMatch = val.match(/youtube\.com\/(?:c\/|user\/)?([^/@?#&][^/?#&]*)/i);
+      if (urlCustomMatch && !['watch', 'shorts', 'playlist', 'feed', 'results'].includes(urlCustomMatch[1].toLowerCase())) {
+        const slug = decodeURIComponent(urlCustomMatch[1]);
+        const h = slug.startsWith('@') ? slug : `@${slug}`;
+        return { handle: h, channelId: '', label: slug.replace(/^@/, '') };
+      }
+
+      const cleanHandle = val.startsWith('@') ? val : `@${val.replace(/\s+/g, '')}`;
+      return {
+        handle: cleanHandle,
+        channelId: '',
+        label: cleanHandle.replace(/^@/, '')
+      };
+    }
+
+    /* -------------------- Persistence -------------------- */
+    function persistCreators() {
+      storage.set(KEYS.CREATORS, JSON.stringify(appState.creators));
+    }
+
+    function persistWatched() {
+      storage.set(KEYS.WATCHED, JSON.stringify(appState.watched));
+    }
+
+    function persistSettings() {
+      storage.set(KEYS.SETTINGS, JSON.stringify(appState.settings));
+    }
+
+    function initState() {
+      let savedCreators = null;
+      try {
+        const raw = storage.get(KEYS.CREATORS);
+        if (raw) savedCreators = JSON.parse(raw);
+      } catch (e) {
+        savedCreators = null;
+      }
+
+      if (Array.isArray(savedCreators) && savedCreators.length > 0) {
+        appState.creators = savedCreators.map((c) => ({
+          ...c,
+          isFavorite: Boolean(c.isFavorite),
+          format: normalizeFormat(c),
+          simulatedLive: Boolean(c.simulatedLive)
+        }));
+      } else {
+        appState.creators = JSON.parse(JSON.stringify(STARTER_CREATORS));
+        persistCreators();
+      }
+
+      try {
+        const rawWatched = storage.get(KEYS.WATCHED);
+        if (rawWatched) appState.watched = JSON.parse(rawWatched) || {};
+      } catch (e) {
+        appState.watched = {};
+      }
+
+      try {
+        const rawSettings = storage.get(KEYS.SETTINGS);
+        if (rawSettings) {
+          const parsed = JSON.parse(rawSettings);
+          if (parsed && typeof parsed === 'object') {
+            appState.settings = { ...appState.settings, ...parsed };
+          }
+        }
+      } catch (e) {
+        // Keep default settings
+      }
+    }
+
+    /* -------------------- Export Updated index.html -------------------- */
+    function exportUpdatedIndexHtml() {
+      try {
+        // Clone current creators in their exact order, resetting transient simulated-live state
+        const bakedCreators = appState.creators.map((c) => {
+          const isSim = Boolean(c.simulatedLive);
+          return {
+            id: c.id,
+            name: c.name,
+            customName: Boolean(c.customName),
+            handle: c.handle || '',
+            channelId: c.channelId || '',
+            color: c.color || '#2563eb',
+            avatarUrl: c.avatarUrl || '',
+            isFavorite: Boolean(c.isFavorite),
+            format: isSim ? 'video' : normalizeFormat(c),
+            simulatedLive: false,
+            video: {
+              videoId: isSim ? '' : (c.video?.videoId || ''),
+              title: isSim ? `Latest Uploads from ${c.name}` : (c.video?.title || `Latest Uploads from ${c.name}`),
+              views: c.video?.views || 'Newest uploads',
+              likes: c.video?.likes || '—',
+              publishedText: isSim ? 'Recently' : (c.video?.publishedText || 'Recently'),
+              duration: isSim ? 'VIDEO' : (c.video?.duration || 'VIDEO'),
+              thumbnailUrl: isSim ? '' : (c.video?.thumbnailUrl || '')
+            }
+          };
+        });
+
+        // Escape closing script tags safely inside serialized JSON
+        const serializedJson = JSON.stringify(bakedCreators, null, 6)
+          .replace(/<\/script/gi, '<\\/script')
+          .split('\n')
+          .map((line, idx) => (idx === 0 ? line : `    ${line}`))
+          .join('\n');
+
+        const replacementBlock =
+          `/* STARTER_CREATORS_START */\n    const STARTER_CREATORS = ${serializedJson};\n    /* STARTER_CREATORS_END */`;
+
+        // Reconstruct clean HTML from the live document without transient DOM mutations
+        const cloneDoc = document.documentElement.cloneNode(true);
+        const cloneGrid = cloneDoc.querySelector('#creatorsGrid');
+        if (cloneGrid) cloneGrid.innerHTML = '';
+        const cloneSpotlightList = cloneDoc.querySelector('#liveSpotlightList');
+        if (cloneSpotlightList) cloneSpotlightList.innerHTML = '';
+        const cloneSpotlight = cloneDoc.querySelector('#liveSpotlight');
+        if (cloneSpotlight) cloneSpotlight.classList.remove('visible');
+        const cloneBanner = cloneDoc.querySelector('#alertBanner');
+        if (cloneBanner) cloneBanner.classList.remove('visible', 'is-warning');
+        const cloneToast = cloneDoc.querySelector('#toast');
+        if (cloneToast) {
+          cloneToast.textContent = '';
+          cloneToast.classList.remove('visible');
+        }
+        cloneDoc.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+        const cloneTitle = cloneDoc.querySelector('title');
+        if (cloneTitle) cloneTitle.textContent = 'CreatorPulse — YouTube Favorite Creators Dashboard';
+
+        let rawHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+        const markerRegex = /\/\* STARTER_CREATORS_START \*\/[\s\S]*?\/\* STARTER_CREATORS_END \*\//;
+
+        if (!markerRegex.test(rawHtml)) {
+          showToast('Unable to locate starter block for export');
+          return;
+        }
+
+        rawHtml = rawHtml.replace(markerRegex, replacementBlock);
+
+        const blob = new Blob([rawHtml], { type: 'text/html;charset=utf-8' });
+        const downloadUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 2000);
+
+        showToast(`Exported index.html with ${bakedCreators.length} channels baked in!`);
+      } catch (err) {
+        showToast(`Export failed: ${err.message || 'Unknown error'}`);
+      }
+    }
+
+    /* -------------------- UI Feedback: Banner, Toast & Browser Notifications -------------------- */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 3200);
+    }
+
+    function showBanner(badgeText, messageText, variant = 'info') {
+      const banner = document.getElementById('alertBanner');
+      const badge = document.getElementById('alertBannerBadge');
+      const text = document.getElementById('alertBannerText');
+      banner.classList.remove('is-warning');
+      if (variant === 'warning') banner.classList.add('is-warning');
+      badge.textContent = badgeText;
+      text.textContent = messageText;
+      banner.classList.add('visible');
+    }
+
+    function hideBanner() {
+      document.getElementById('alertBanner').classList.remove('visible');
+    }
+
+    function sendBrowserNotification(title, body) {
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, { body });
+        }
+      } catch (e) {
+        // Ignore restricted iframe notification contexts
+      }
+    }
+
+    /* -------------------- Web Audio API Chime & Tab-Title Alerts -------------------- */
+    function unlockAudioContext() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume();
+        }
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playLiveChime(forcePlay = false) {
+      if (!forcePlay && !appState.settings.soundAlert) return false;
+      const ctx = unlockAudioContext();
+      if (!ctx) return false;
+
+      try {
+        const now = ctx.currentTime;
+        // Pleasant two-tone ascending chime (C6 -> E6)
+        const notes = [
+          { freq: 1046.5, start: now, duration: 0.22 },
+          { freq: 1318.51, start: now + 0.16, duration: 0.36 }
+        ];
+
+        notes.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(n.freq, n.start);
+
+          gain.gain.setValueAtTime(0.0001, n.start);
+          gain.gain.exponentialRampToValueAtTime(0.18, n.start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, n.start + n.duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(n.start);
+          osc.stop(n.start + n.duration + 0.02);
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateSoundBadgeUI() {
+      const badge = document.getElementById('headerSoundBadge');
+      if (!badge) return;
+      const armed = Boolean(appState.settings.soundAlert);
+      badge.classList.toggle('is-armed', armed);
+      badge.innerHTML = armed ? '&#128266; Sound Armed' : '&#128263; Sound Off';
+    }
+
+    function processLiveAlerts(liveCreators) {
+      // Trigger chime once per newly detected live stream session
+      let hasNewLiveSession = false;
+      liveCreators.forEach((c) => {
+        const sessionKey = `${c.id}:${c.video?.videoId || (c.simulatedLive ? 'sim' : 'live')}`;
+        if (!alertedLiveSessionKeys.has(sessionKey)) {
+          alertedLiveSessionKeys.add(sessionKey);
+          hasNewLiveSession = true;
+        }
+      });
+
+      if (hasNewLiveSession) {
+        playLiveChime(false);
+      }
+
+      // Dynamic browser tab-title alert
+      if (!appState.settings.tabTitleAlert || liveCreators.length === 0) {
+        if (tabTitleTimer) {
+          clearInterval(tabTitleTimer);
+          tabTitleTimer = null;
+        }
+        document.title = BASE_PAGE_TITLE;
+        return;
+      }
+
+      const liveAlertTitle =
+        liveCreators.length === 1
+          ? `🔴 LIVE: ${liveCreators[0].name} — CreatorPulse`
+          : `🔴 (${liveCreators.length} LIVE) CreatorPulse`;
+
+      if (!tabTitleTimer) {
+        tabTitleToggleState = true;
+        document.title = liveAlertTitle;
+        tabTitleTimer = setInterval(() => {
+          const currentLive = appState.creators.filter((c) => normalizeFormat(c) === 'live');
+          if (!appState.settings.tabTitleAlert || currentLive.length === 0) {
+            clearInterval(tabTitleTimer);
+            tabTitleTimer = null;
+            document.title = BASE_PAGE_TITLE;
+            return;
+          }
+          const dynamicLiveTitle =
+            currentLive.length === 1
+              ? `🔴 LIVE: ${currentLive[0].name} — CreatorPulse`
+              : `🔴 (${currentLive.length} LIVE) CreatorPulse`;
+          tabTitleToggleState = !tabTitleToggleState;
+          document.title = tabTitleToggleState ? dynamicLiveTitle : BASE_PAGE_TITLE;
+        }, 2000);
+      }
+    }
+
+    /* -------------------- YouTube UUSH Shorts Playlist Verification -------------------- */
+    async function isVideoInShortsPlaylist(channelId, videoId, apiKey) {
+      if (!channelId || !channelId.startsWith('UC') || !videoId) {
+        return null;
+      }
+      const shortsPlaylistId = channelId.replace(/^UC/, 'UUSH');
+      const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=id&playlistId=${encodeURIComponent(shortsPlaylistId)}&videoId=${encodeURIComponent(videoId)}&maxResults=1&key=${encodeURIComponent(apiKey)}`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          // 404 means the channel has no Shorts playlist at all -> definitely not a Short
+          if (res.status === 404) return false;
+          return null;
+        }
+        const json = await res.json();
+        return Array.isArray(json.items) && json.items.length > 0;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    /* -------------------- YouTube Data API v3 Integration & Format Detection -------------------- */
+    async function fetchCreatorLiveData(creator, apiKey) {
+      const prevVideoId = creator.video?.videoId || '';
+      const prevFormat = normalizeFormat(creator);
+
+      let channelUrl = '';
+      if (creator.channelId) {
+        channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&id=${encodeURIComponent(creator.channelId)}&key=${encodeURIComponent(apiKey)}`;
+      } else {
+        const handleParam = creator.handle.replace(/^@/, '');
+        channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&forHandle=${encodeURIComponent(handleParam)}&key=${encodeURIComponent(apiKey)}`;
+      }
+
+      const chRes = await fetch(channelUrl);
+      const chJson = await chRes.json();
+      if (!chRes.ok || chJson.error) {
+        const errMsg = chJson?.error?.message || `HTTP ${chRes.status}`;
+        throw new Error(errMsg);
+      }
+
+      const channelItem = chJson.items && chJson.items[0];
+      if (!channelItem) {
+        throw new Error(`Channel not found for ${creator.handle || creator.channelId}`);
+      }
+
+      const uploadsPlaylistId = channelItem.contentDetails?.relatedPlaylists?.uploads;
+      creator.channelId = channelItem.id || creator.channelId;
+      if (channelItem.snippet?.title && !creator.customName) {
+        creator.name = channelItem.snippet.title;
+      }
+      if (channelItem.snippet?.customUrl) {
+        creator.handle = channelItem.snippet.customUrl.startsWith('@')
+          ? channelItem.snippet.customUrl
+          : `@${channelItem.snippet.customUrl}`;
+      }
+      if (channelItem.snippet?.thumbnails?.default?.url) {
+        creator.avatarUrl = channelItem.snippet.thumbnails.default.url;
+      }
+
+      if (!uploadsPlaylistId) return creator;
+
+      const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=1&key=${encodeURIComponent(apiKey)}`;
+      const plRes = await fetch(plUrl);
+      const plJson = await plRes.json();
+      if (!plRes.ok || plJson.error) {
+        throw new Error(plJson?.error?.message || `Playlist HTTP ${plRes.status}`);
+      }
+
+      const latestItem = plJson.items && plJson.items[0];
+      if (!latestItem) return creator;
+
+      const videoId = latestItem.contentDetails?.videoId || latestItem.snippet?.resourceId?.videoId || '';
+      const title = latestItem.snippet?.title || creator.video.title;
+      const publishedAt = latestItem.contentDetails?.videoPublishedAt || latestItem.snippet?.publishedAt;
+      let thumbUrl =
+        latestItem.snippet?.thumbnails?.maxres?.url ||
+        latestItem.snippet?.thumbnails?.high?.url ||
+        latestItem.snippet?.thumbnails?.medium?.url ||
+        latestItem.snippet?.thumbnails?.default?.url ||
+        '';
+
+      let viewsText = creator.video.views;
+      let likesText = creator.video.likes;
+      let durationFormatted = 'NEW';
+      let detectedFormat = 'video';
+
+      if (videoId) {
+        const vidUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics,liveStreamingDetails&id=${encodeURIComponent(videoId)}&key=${encodeURIComponent(apiKey)}`;
+        const vidRes = await fetch(vidUrl);
+        const vidJson = await vidRes.json();
+        const vidItem = vidJson.items && vidJson.items[0];
+
+        if (vidItem) {
+          if (vidItem.snippet?.thumbnails) {
+            thumbUrl =
+              vidItem.snippet.thumbnails.maxres?.url ||
+              vidItem.snippet.thumbnails.high?.url ||
+              vidItem.snippet.thumbnails.medium?.url ||
+              thumbUrl;
+          }
+
+          if (vidItem.statistics?.viewCount) {
+            viewsText = `${formatCompactNumber(vidItem.statistics.viewCount)} views`;
+          }
+          if (vidItem.statistics?.likeCount) {
+            likesText = formatCompactNumber(vidItem.statistics.likeCount);
+          }
+
+          const liveDetails = vidItem.liveStreamingDetails;
+          const isCurrentlyLive =
+            vidItem.snippet?.liveBroadcastContent === 'live' ||
+            Boolean(liveDetails && liveDetails.actualStartTime && !liveDetails.actualEndTime);
+
+          const parsedDur = parseIsoDuration(vidItem.contentDetails?.duration);
+          const tags = Array.isArray(vidItem.snippet?.tags) ? vidItem.snippet.tags.join(' ') : '';
+          const fullText = `${title} ${vidItem.snippet?.description || ''} ${tags}`.toLowerCase();
+          const hasShortTag = /#shorts?\b/.test(fullText);
+
+          if (isCurrentlyLive) {
+            detectedFormat = 'live';
+            durationFormatted = 'LIVE';
+          } else if (parsedDur.totalSeconds > 0 && parsedDur.totalSeconds <= 180) {
+            // Sub-3-minute upload: verify against the channel's UUSH Shorts playlist
+            // so horizontal 16:9 videos under 3 min (e.g., Trevor Nace tutorials) stay 'video'
+            const inShortsPlaylist = await isVideoInShortsPlaylist(creator.channelId, videoId, apiKey);
+            if (inShortsPlaylist === true) {
+              detectedFormat = 'short';
+            } else if (inShortsPlaylist === false) {
+              detectedFormat = 'video';
+            } else {
+              detectedFormat = hasShortTag ? 'short' : 'video';
+            }
+            durationFormatted = parsedDur.formatted !== 'NEW' ? parsedDur.formatted : (detectedFormat === 'short' ? 'SHORT' : 'VIDEO');
+          } else {
+            // Uploads > 180 seconds are always long-form videos
+            detectedFormat = 'video';
+            durationFormatted = parsedDur.formatted;
+          }
+        }
+      }
+
+      creator.format = detectedFormat;
+      creator.simulatedLive = false;
+      creator.video = {
+        videoId,
+        title,
+        views: viewsText,
+        likes: likesText,
+        publishedText: detectedFormat === 'live' ? 'Streaming now' : timeAgo(publishedAt),
+        duration: durationFormatted,
+        thumbnailUrl: thumbUrl
+      };
+
+      // Trigger browser notification if creator newly went live or posted a brand-new video
+      if (detectedFormat === 'live' && prevFormat !== 'live') {
+        sendBrowserNotification(`🔴 ${creator.name} is LIVE!`, title);
+      } else if (prevVideoId && videoId && prevVideoId !== videoId) {
+        delete appState.watched[creator.id];
+        sendBrowserNotification(`New ${detectedFormat === 'short' ? 'Short' : 'Video'} from ${creator.name}`, title);
+      }
+
+      return creator;
+    }
+
+    async function syncAllCreators(silent = false) {
+      const apiKey = appState.settings.apiKey.trim();
+      updateModeHeader();
+
+      if (!apiKey) {
+        if (!silent) showToast('Preview Mode active — opening newest-first channel pages');
+        renderGrid();
+        return;
+      }
+
+      if (!silent) showToast('Syncing latest videos, Shorts & live status...');
+      let successCount = 0;
+      let firstError = '';
+
+      for (const creator of appState.creators) {
+        try {
+          await fetchCreatorLiveData(creator, apiKey);
+          successCount += 1;
+        } catch (err) {
+          if (!firstError) firstError = err.message || 'API request failed';
+        }
+      }
+
+      persistCreators();
+      persistWatched();
+      renderGrid();
+
+      if (successCount > 0 && !firstError) {
+        hideBanner();
+        if (!silent) showToast(`Synced ${successCount} channels with live YouTube data`);
+      } else if (successCount > 0 && firstError) {
+        showBanner('Partial Sync:', `Updated ${successCount} channels (${firstError}).`, 'warning');
+      } else if (firstError) {
+        showBanner(
+          'YouTube API Notice:',
+          `${firstError}. If you just created or edited your API key in Google Cloud, allow 2–5 minutes for propagation and tap Refresh.`,
+          'warning'
+        );
+      }
+    }
+
+    /* -------------------- Render Functions -------------------- */
+    function updateModeHeader() {
+      const pill = document.getElementById('modePill');
+      const text = document.getElementById('modePillText');
+      if (hasActiveApiKey()) {
+        pill.classList.add('is-live-api');
+        text.textContent = 'Live API';
+      } else {
+        pill.classList.remove('is-live-api');
+        text.textContent = 'Preview Mode (Sample Data)';
+      }
+    }
+
+    function renderLiveSpotlight() {
+      const spotlight = document.getElementById('liveSpotlight');
+      const listEl = document.getElementById('liveSpotlightList');
+      const countEl = document.getElementById('liveSpotlightCount');
+      const endSimBtn = document.getElementById('endSimLiveBtn');
+
+      const liveCreators = appState.creators.filter((c) => normalizeFormat(c) === 'live');
+      processLiveAlerts(liveCreators);
+
+      if (liveCreators.length === 0) {
+        spotlight.classList.remove('visible');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      spotlight.classList.add('visible');
+      countEl.textContent =
+        liveCreators.length === 1
+          ? '1 Creator Streaming Live Right Now'
+          : `${liveCreators.length} Creators Streaming Live Right Now`;
+
+      const hasSimulated = liveCreators.some((c) => c.simulatedLive);
+      endSimBtn.style.display = hasSimulated ? 'inline-flex' : 'none';
+
+      listEl.innerHTML = liveCreators.map((c) => {
+        const streamUrl = getPrimaryVideoUrl(c);
+        return `
+          <div class="live-spotlight-item">
+            <div class="live-item-info">
+              <div class="live-item-creator">${esc(c.name)} (${esc(c.handle || c.channelId)})</div>
+              <div class="live-item-stream-title">${esc(c.video?.title || 'Live Stream')}</div>
+            </div>
+            <a
+              href="${esc(streamUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-live-jump"
+              data-action="open-video"
+              data-id="${esc(c.id)}"
+            >
+              &#9654; Watch Live
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderGrid() {
+      renderLiveSpotlight();
+
+      const grid = document.getElementById('creatorsGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      const total = appState.creators.length;
+      const favCount = appState.creators.filter((c) => Boolean(c.isFavorite)).length;
+      const watchedCount = appState.creators.filter((c) => Boolean(appState.watched[c.id])).length;
+      const unwatchedCount = total - watchedCount;
+      const liveCount = appState.creators.filter((c) => normalizeFormat(c) === 'live').length;
+      const shortsCount = appState.creators.filter((c) => normalizeFormat(c) === 'short').length;
+      const videosCount = appState.creators.filter((c) => normalizeFormat(c) === 'video').length;
+
+      document.getElementById('countAll').textContent = total;
+      document.getElementById('countUnwatched').textContent = unwatchedCount;
+      document.getElementById('countWatched').textContent = watchedCount;
+      document.getElementById('countFavorites').textContent = favCount;
+      document.getElementById('countLive').textContent = liveCount;
+      document.getElementById('countShorts').textContent = shortsCount;
+      document.getElementById('countVideos').textContent = videosCount;
+
+      const sortBtn = document.getElementById('sortOrderBtn');
+      const isFavSort = appState.settings.sortMode === 'favorites-first';
+      sortBtn.textContent = isFavSort ? 'Sort: ★ Favorites First' : 'Sort: Custom Order';
+      sortBtn.classList.toggle('is-fav-sort', isFavSort);
+
+      document.querySelectorAll('.pill-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === appState.filter);
+      });
+
+      const query = appState.search.trim().toLowerCase();
+      document.getElementById('searchClearBtn').classList.toggle('visible', query.length > 0);
+
+      let list = appState.creators.filter((c) => {
+        const isWatched = Boolean(appState.watched[c.id]);
+        const fmt = normalizeFormat(c);
+        if (appState.filter === 'favorites' && !c.isFavorite) return false;
+        if (appState.filter === 'watched' && !isWatched) return false;
+        if (appState.filter === 'unwatched' && isWatched) return false;
+        if (appState.filter === 'live' && fmt !== 'live') return false;
+        if (appState.filter === 'short' && fmt !== 'short') return false;
+        if (appState.filter === 'video' && fmt !== 'video') return false;
+
+        if (query) {
+          const hay = `${c.name} ${c.handle} ${c.video?.title || ''} ${fmt}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (isFavSort) {
+        list = [
+          ...list.filter((c) => c.isFavorite),
+          ...list.filter((c) => !c.isFavorite)
+        ];
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.add('visible');
+        return;
+      }
+
+      emptyState.classList.remove('visible');
+
+      grid.innerHTML = list.map((c) => {
+        const isWatched = Boolean(appState.watched[c.id]);
+        const isFavorite = Boolean(c.isFavorite);
+        const fmt = normalizeFormat(c);
+        const isLive = fmt === 'live';
+        const masterIdx = appState.creators.findIndex((item) => item.id === c.id);
+        const isFirst = masterIdx <= 0;
+        const isLast = masterIdx === appState.creators.length - 1;
+        const direct = isDirectWatchVideo(c);
+        const channelUrl = getChannelBaseUrl(c);
+        const primaryUrl = getPrimaryVideoUrl(c);
+
+        let ctaLabel = 'Latest Videos';
+        if (isLive) {
+          ctaLabel = 'Watch Live';
+        } else if (direct) {
+          ctaLabel = fmt === 'short' ? 'Watch Short' : 'Watch Video';
+        } else if (fmt === 'short') {
+          ctaLabel = 'Latest Shorts';
+        }
+
+        const durationLabel = isLive ? 'LIVE NOW' : (c.video?.duration || (fmt === 'short' ? 'SHORT' : 'VIDEO'));
+
+        return `
+          <article
+            class="creator-card ${isFavorite ? 'is-favorite' : ''} ${isLive ? 'is-live' : ''} ${isWatched ? 'is-watched' : ''}"
+            data-creator-id="${esc(c.id)}"
+            draggable="true"
+          >
+            <div>
+              <!-- Top Reorder, Favorite, Watched & Remove Bar -->
+              <div class="card-top-controls">
+                <span class="drag-handle" title="Drag to reorder card" aria-label="Drag handle">
+                  &#8942;&#8942; <span>Move</span>
+                </span>
+
+                <div class="card-mini-buttons">
+                  <button
+                    type="button"
+                    class="mini-btn"
+                    data-action="move-creator"
+                    data-dir="-1"
+                    data-id="${esc(c.id)}"
+                    ${isFirst ? 'disabled' : ''}
+                    title="Move earlier"
+                    aria-label="Move ${esc(c.name)} earlier"
+                  >&larr;</button>
+
+                  <button
+                    type="button"
+                    class="mini-btn"
+                    data-action="move-creator"
+                    data-dir="1"
+                    data-id="${esc(c.id)}"
+                    ${isLast ? 'disabled' : ''}
+                    title="Move later"
+                    aria-label="Move ${esc(c.name)} later"
+                  >&rarr;</button>
+
+                  <button
+                    type="button"
+                    class="mini-btn star-btn ${isFavorite ? 'active' : ''}"
+                    data-action="toggle-favorite"
+                    data-id="${esc(c.id)}"
+                    title="${isFavorite ? 'Remove from Favorites' : 'Mark as Favorite'}"
+                    aria-label="${isFavorite ? 'Unfavorite' : 'Favorite'} ${esc(c.name)}"
+                  >${isFavorite ? '&#9733;' : '&#9734;'}</button>
+
+                  <button
+                    type="button"
+                    class="mini-btn watched-pill-btn ${isWatched ? 'active' : ''}"
+                    data-action="toggle-watched"
+                    data-id="${esc(c.id)}"
+                    title="${isWatched ? 'Mark as Unwatched' : 'Mark as Watched'}"
+                  >${isWatched ? '&#10003; Watched' : 'Mark Watched'}</button>
+
+                  <button
+                    type="button"
+                    class="mini-btn remove-btn"
+                    data-action="remove-creator"
+                    data-id="${esc(c.id)}"
+                    title="Remove ${esc(c.name)}"
+                    aria-label="Remove ${esc(c.name)}"
+                  >&times;</button>
+                </div>
+              </div>
+
+              <!-- Creator Identity -->
+              <div class="creator-identity">
+                <a
+                  href="${esc(channelUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="creator-link"
+                  title="Open ${esc(c.name)} channel"
+                >
+                  <div class="avatar" style="background:${esc(c.color || '#2563eb')};">
+                    ${c.avatarUrl
+                      ? `<img src="${esc(c.avatarUrl)}" alt="${esc(c.name)}" onerror="this.style.display='none'" />`
+                      : esc(getInitials(c.name))}
+                  </div>
+                  <div class="creator-meta">
+                    <div class="creator-name-row">
+                      <span class="creator-name">${esc(c.name)}</span>
+                    </div>
+                    <div class="creator-handle">${esc(c.handle || c.channelId)}</div>
+                  </div>
+                </a>
+              </div>
+
+              <!-- Format Classification & Data Source Badges -->
+              <div class="meta-badges-row">
+                ${getFormatBadgeHtml(fmt)}
+                <span class="data-source-tag ${direct ? 'is-live-data' : ''}">
+                  ${direct ? 'Live YouTube Data' : 'Sample Stats &middot; Newest Tab'}
+                </span>
+              </div>
+
+              <!-- Video Preview Box -->
+              <div class="video-preview-box">
+                <a
+                  href="${esc(primaryUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-action="open-video"
+                  data-id="${esc(c.id)}"
+                >
+                  <div
+                    class="video-thumb-banner"
+                    style="background: linear-gradient(135deg, ${esc(c.color || '#2563eb')}66 0%, #0b0e14 100%);"
+                  >
+                    ${c.video?.thumbnailUrl
+                      ? `<img src="${esc(c.video.thumbnailUrl)}" alt="${esc(c.video?.title || '')}" onerror="this.style.display='none'" />`
+                      : ''}
+                    ${getFormatBadgeHtml(fmt, 'thumb-top-left-badge')}
+                    <span class="thumb-play-icon">&#9654;</span>
+                    ${!c.video?.thumbnailUrl ? `<span class="thumb-fallback-handle">${esc(c.handle || c.name)}</span>` : ''}
+                    <span class="thumb-duration-pill ${isLive ? 'live' : ''}">
+                      ${esc(durationLabel)}
+                    </span>
+                  </div>
+                </a>
+
+                <div class="video-info">
+                  <a
+                    href="${esc(primaryUrl)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="video-title-link"
+                    data-action="open-video"
+                    data-id="${esc(c.id)}"
+                  >${esc(c.video?.title || 'Latest Uploads')}</a>
+
+                  <div class="video-stats">
+                    <span>${esc(c.video?.views || 'Newest uploads')}</span>
+                    <span>&#128077; ${esc(c.video?.likes || '—')}</span>
+                    <span>&#128337; ${esc(c.video?.publishedText || 'Recently')}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary CTA Button -->
+            <a
+              href="${esc(primaryUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-watch-primary ${isLive ? 'is-live-cta' : ''}"
+              data-action="open-video"
+              data-id="${esc(c.id)}"
+            >
+              <span>&#9654;</span>
+              <span>${esc(ctaLabel)}</span>
+            </a>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* -------------------- Actions & Event Listeners -------------------- */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+    }
+
+    document.addEventListener('click', (e) => {
+      unlockAudioContext();
+
+      if (e.target.classList.contains('modal-backdrop')) {
+        closeAllModals();
+        return;
+      }
+
+      const actionEl = e.target.closest('[data-action]');
+      if (!actionEl) return;
+
+      const action = actionEl.dataset.action;
+      const id = actionEl.dataset.id;
+
+      if (action === 'refresh-all') {
+        syncAllCreators(false);
+      } else if (action === 'export-updated-html') {
+        exportUpdatedIndexHtml();
+      } else if (action === 'toggle-sound-alert') {
+        appState.settings.soundAlert = !appState.settings.soundAlert;
+        persistSettings();
+        updateSoundBadgeUI();
+        if (appState.settings.soundAlert) {
+          playLiveChime(true);
+          showToast('Live stream chime alerts armed');
+        } else {
+          showToast('Live stream sound alerts muted');
+        }
+      } else if (action === 'test-chime') {
+        const played = playLiveChime(true);
+        showToast(played ? 'Playing two-tone live stream chime' : 'Browser audio is blocked in this frame');
+      } else if (action === 'open-add-modal') {
+        document.getElementById('addChannelForm').reset();
+        openModal('addChannelModal');
+        setTimeout(() => document.getElementById('channelHandleInput').focus(), 40);
+      } else if (action === 'open-api-modal') {
+        document.getElementById('apiKeyInput').value = appState.settings.apiKey || '';
+        document.getElementById('tabTitleAlertToggle').checked = Boolean(appState.settings.tabTitleAlert);
+        document.getElementById('soundAlertToggle').checked = Boolean(appState.settings.soundAlert);
+        openModal('apiModal');
+      } else if (action === 'close-modals') {
+        closeAllModals();
+      } else if (action === 'dismiss-banner') {
+        hideBanner();
+      } else if (action === 'reset-watched') {
+        appState.watched = {};
+        persistWatched();
+        renderGrid();
+        showToast('All creators reset to Unwatched');
+      } else if (action === 'set-filter') {
+        appState.filter = actionEl.dataset.filter || 'all';
+        renderGrid();
+      } else if (action === 'clear-filters') {
+        appState.filter = 'all';
+        appState.search = '';
+        document.getElementById('searchInput').value = '';
+        renderGrid();
+      } else if (action === 'clear-search') {
+        appState.search = '';
+        document.getElementById('searchInput').value = '';
+        renderGrid();
+      } else if (action === 'toggle-sort') {
+        appState.settings.sortMode = appState.settings.sortMode === 'favorites-first' ? 'custom' : 'favorites-first';
+        persistSettings();
+        renderGrid();
+      } else if (action === 'toggle-favorite' && id) {
+        const creator = appState.creators.find((c) => c.id === id);
+        if (creator) {
+          creator.isFavorite = !creator.isFavorite;
+          persistCreators();
+          renderGrid();
+          showToast(
+            creator.isFavorite
+              ? `★ Marked ${creator.name} as Favorite`
+              : `Removed ${creator.name} from Favorites`
+          );
+        }
+      } else if (action === 'move-creator' && id) {
+        const dir = Number(actionEl.dataset.dir || 0);
+        const idx = appState.creators.findIndex((c) => c.id === id);
+        const nextIdx = idx + dir;
+        if (idx >= 0 && nextIdx >= 0 && nextIdx < appState.creators.length) {
+          const [moved] = appState.creators.splice(idx, 1);
+          appState.creators.splice(nextIdx, 0, moved);
+          if (appState.settings.sortMode !== 'custom') {
+            appState.settings.sortMode = 'custom';
+            persistSettings();
+          }
+          persistCreators();
+          renderGrid();
+        }
+      } else if (action === 'toggle-watched' && id) {
+        if (appState.watched[id]) {
+          delete appState.watched[id];
+        } else {
+          appState.watched[id] = true;
+        }
+        persistWatched();
+        renderGrid();
+      } else if (action === 'open-video' && id) {
+        appState.watched[id] = true;
+        persistWatched();
+        setTimeout(() => renderGrid(), 120);
+      } else if (action === 'remove-creator' && id) {
+        const removed = appState.creators.find((c) => c.id === id);
+        appState.creators = appState.creators.filter((c) => c.id !== id);
+        delete appState.watched[id];
+        persistCreators();
+        persistWatched();
+        renderGrid();
+        if (removed) showToast(`Removed ${removed.name}`);
+      } else if (action === 'clear-api-key') {
+        appState.settings.apiKey = '';
+        persistSettings();
+        document.getElementById('apiKeyInput').value = '';
+        updateModeHeader();
+        hideBanner();
+        renderGrid();
+        closeAllModals();
+        showToast('Switched to Preview Mode (Sample Data)');
+      } else if (action === 'sim-live') {
+        const target = appState.creators[0];
+        if (target) {
+          alertedLiveSessionKeys.delete(`${target.id}:sim`);
+          target.format = 'live';
+          target.simulatedLive = true;
+          target.video.title = `LIVE NOW: ${target.name} Q&A & Breaking Updates`;
+          target.video.publishedText = 'Streaming now';
+          target.video.duration = 'LIVE';
+          persistCreators();
+          renderGrid();
+          closeAllModals();
+          showToast(`Simulated Live Stream for ${target.name}`);
+        }
+      } else if (action === 'clear-simulated-live') {
+        appState.creators.forEach((c) => {
+          if (c.simulatedLive) {
+            alertedLiveSessionKeys.delete(`${c.id}:sim`);
+            c.simulatedLive = false;
+            c.format = 'video';
+            c.video.duration = '18:24';
+            c.video.publishedText = '1 day ago';
+          }
+        });
+        persistCreators();
+        renderGrid();
+        showToast('Cleared simulated live stream');
+      } else if (action === 'sim-upload') {
+        const target = appState.creators[1] || appState.creators[0];
+        if (target) {
+          target.format = 'video';
+          target.simulatedLive = false;
+          delete appState.watched[target.id];
+          target.video.title = `JUST UPLOADED: Brand New Episode from ${target.name}`;
+          target.video.publishedText = 'Just now';
+          target.video.duration = '21:14';
+          persistCreators();
+          persistWatched();
+          renderGrid();
+          closeAllModals();
+          showBanner('NEW UPLOAD:', `${target.name} just posted a new video!`, 'info');
+        }
+      } else if (action === 'enable-notifications') {
+        if (!('Notification' in window)) {
+          showToast('Browser notifications are not supported in this frame');
+        } else {
+          Notification.requestPermission().then((perm) => {
+            showToast(perm === 'granted' ? 'Browser notifications enabled' : 'Notification permission not granted');
+          });
+        }
+      }
+    });
+
+    // Search input listener
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      appState.search = e.target.value;
+      renderGrid();
+    });
+
+    // Resilient Add Channel Form Submission
+    document.getElementById('addChannelForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawInput = document.getElementById('channelHandleInput').value;
+      const customName = document.getElementById('channelNameInput').value.trim();
+      const parsed = parseChannelInput(rawInput);
+
+      if (!parsed) {
+        showToast('Please enter a valid @handle, YouTube URL, or Channel ID');
+        return;
+      }
+
+      const duplicate = appState.creators.find(
+        (c) =>
+          (parsed.handle && c.handle.toLowerCase() === parsed.handle.toLowerCase()) ||
+          (parsed.channelId && c.channelId === parsed.channelId)
+      );
+      if (duplicate) {
+        closeAllModals();
+        appState.filter = 'all';
+        appState.search = '';
+        document.getElementById('searchInput').value = '';
+        renderGrid();
+        showToast(`${duplicate.name} is already on your dashboard`);
+        return;
+      }
+
+      const color = AVATAR_COLORS[appState.creators.length % AVATAR_COLORS.length];
+      const newCreator = {
+        id: `creator-${Date.now()}`,
+        name: customName || parsed.label,
+        customName: Boolean(customName),
+        handle: parsed.handle,
+        channelId: parsed.channelId,
+        color,
+        avatarUrl: '',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        video: {
+          videoId: '',
+          title: `Latest Uploads from ${customName || parsed.label}`,
+          views: 'Newest uploads',
+          likes: '—',
+          publishedText: 'Just added',
+          duration: 'VIDEO',
+          thumbnailUrl: ''
+        }
+      };
+
+      appState.creators.unshift(newCreator);
+      appState.filter = 'all';
+      appState.search = '';
+      document.getElementById('searchInput').value = '';
+      persistCreators();
+      renderGrid();
+      closeAllModals();
+      showToast(`Added ${newCreator.name} to your dashboard`);
+
+      if (hasActiveApiKey()) {
+        try {
+          await fetchCreatorLiveData(newCreator, appState.settings.apiKey.trim());
+          persistCreators();
+          renderGrid();
+        } catch (err) {
+          showBanner(
+            'Channel Added (Fallback Link Active):',
+            `Added ${newCreator.name} using their newest-first /videos page (${err.message}).`,
+            'warning'
+          );
+        }
+      }
+    });
+
+    // Save API Key & Alert Settings Form Submission
+    document.getElementById('apiSettingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const enteredKey = document.getElementById('apiKeyInput').value.trim();
+      appState.settings.apiKey = enteredKey;
+      appState.settings.tabTitleAlert = document.getElementById('tabTitleAlertToggle').checked;
+      appState.settings.soundAlert = document.getElementById('soundAlertToggle').checked;
+      persistSettings();
+      updateSoundBadgeUI();
+      if (appState.settings.soundAlert) {
+        unlockAudioContext();
+      }
+      closeAllModals();
+      await syncAllCreators(false);
+    });
+
+    /* -------------------- Desktop & iPhone Touch Card Reordering -------------------- */
+    function reorderCreatorsByIds(sourceId, targetId) {
+      if (!sourceId || !targetId || sourceId === targetId) return;
+      const fromIndex = appState.creators.findIndex((c) => c.id === sourceId);
+      const toIndex = appState.creators.findIndex((c) => c.id === targetId);
+      if (fromIndex < 0 || toIndex < 0) return;
+
+      const [moved] = appState.creators.splice(fromIndex, 1);
+      appState.creators.splice(toIndex, 0, moved);
+      if (appState.settings.sortMode !== 'custom') {
+        appState.settings.sortMode = 'custom';
+        persistSettings();
+      }
+      persistCreators();
+      renderGrid();
+    }
+
+    (function setupCardReordering() {
+      const grid = document.getElementById('creatorsGrid');
+      let draggedId = null;
+      let touchDragId = null;
+      let touchHoverId = null;
+
+      grid.addEventListener('dragstart', (e) => {
+        const card = e.target.closest('.creator-card');
+        if (!card) return;
+        draggedId = card.dataset.creatorId;
+        card.classList.add('is-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', draggedId);
+        }
+      });
+
+      grid.addEventListener('dragover', (e) => {
+        if (!draggedId) return;
+        e.preventDefault();
+        const overCard = e.target.closest('.creator-card');
+        grid.querySelectorAll('.creator-card.drag-over').forEach((el) => el.classList.remove('drag-over'));
+        if (overCard && overCard.dataset.creatorId !== draggedId) {
+          overCard.classList.add('drag-over');
+        }
+      });
+
+      grid.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const dropCard = e.target.closest('.creator-card');
+        const targetId = dropCard ? dropCard.dataset.creatorId : null;
+        grid.querySelectorAll('.creator-card').forEach((el) => el.classList.remove('is-dragging', 'drag-over'));
+        if (draggedId && targetId && draggedId !== targetId) {
+          reorderCreatorsByIds(draggedId, targetId);
+        }
+        draggedId = null;
+      });
+
+      grid.addEventListener('dragend', () => {
+        grid.querySelectorAll('.creator-card').forEach((el) => el.classList.remove('is-dragging', 'drag-over'));
+        draggedId = null;
+      });
+
+      grid.addEventListener('touchstart', (e) => {
+        const handle = e.target.closest('.drag-handle');
+        if (!handle) return;
+        const card = handle.closest('.creator-card');
+        if (!card) return;
+        touchDragId = card.dataset.creatorId;
+        touchHoverId = null;
+        card.classList.add('is-dragging');
+      }, { passive: true });
+
+      grid.addEventListener('touchmove', (e) => {
+        if (!touchDragId) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        if (!touch) return;
+        const below = document.elementFromPoint(touch.clientX, touch.clientY);
+        const overCard = below ? below.closest('.creator-card') : null;
+        grid.querySelectorAll('.creator-card.drag-over').forEach((el) => el.classList.remove('drag-over'));
+        if (overCard && overCard.dataset.creatorId !== touchDragId) {
+          touchHoverId = overCard.dataset.creatorId;
+          overCard.classList.add('drag-over');
+        } else {
+          touchHoverId = null;
+        }
+      }, { passive: false });
+
+      grid.addEventListener('touchend', () => {
+        if (!touchDragId) return;
+        grid.querySelectorAll('.creator-card').forEach((el) => el.classList.remove('is-dragging', 'drag-over'));
+        if (touchHoverId && touchHoverId !== touchDragId) {
+          reorderCreatorsByIds(touchDragId, touchHoverId);
+        }
+        touchDragId = null;
+        touchHoverId = null;
+      });
+
+      grid.addEventListener('touchcancel', () => {
+        grid.querySelectorAll('.creator-card').forEach((el) => el.classList.remove('is-dragging', 'drag-over'));
+        touchDragId = null;
+        touchHoverId = null;
+      });
+    })();
+
+    /* -------------------- Boot -------------------- */
+    initState();
+    updateModeHeader();
+    updateSoundBadgeUI();
+    renderGrid();
+    if (hasActiveApiKey()) {
+      syncAllCreators(true);
+    }
+  </script>
+
+<script async="" src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="30dcd897-219d-4fd8-ab17-18e3aab1cb2b" data-app-host="app.netlify.com"></script>
+<iframe id="nl-hud-frame" title="Netlify" srcdoc="&lt;!doctype html&gt;&lt;html class=&quot;nl-narrow nl-mini-state&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;style&gt;
+    :root{--nl-vw:440px;--nl-vh:894px}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+    body{display:flex;align-items:flex-end;justify-content:flex-end;height:100vh;
+      padding:8px 18px 18px 8px;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#f4f9f9;-webkit-font-smoothing:antialiased}
+    .nl-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:max-content;max-width:calc(var(--nl-vw,100vw) - 26px)}
+    button{font-family:inherit;cursor:pointer}
+    :focus-visible{outline:2px solid #32e6e2;outline-offset:2px;border-radius:6px}
+    .nl-icon-btn{position:relative;flex:none;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid transparent;background:transparent;color:#d5e3e6;transition:background .15s ease,color .15s ease}
+    .nl-icon-btn:hover{background:rgba(255,255,255,0.08);color:#f4f9f9}
+    .nl-tap::after{content:&quot;&quot;;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      width:max(100%,44px);height:max(100%,44px)}
+    @keyframes nl-rise{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+    @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+  
+      .nl-popover{display:none;width:min(320px,calc(var(--nl-vw,100vw) - 26px));max-height:calc(var(--nl-vh,100vh) - 90px);overflow-y:auto;background:linear-gradient(180deg,#132832 0%,#0e1e25 100%);border:1px solid rgba(255,255,255,0.09);border-radius:18px;transform-origin:bottom right;animation:nl-rise .28s cubic-bezier(.34,1.4,.4,1) both}
+      .nl-popover.open{display:block}
+      .nl-popover-head{display:flex;align-items:center;gap:9px;padding:13px 12px 5px 16px}
+      .nl-popover-icon{display:inline-flex;color:#32e6e2}
+      .nl-popover-title{flex:1;font-size:13.5px;font-weight:700;letter-spacing:-0.01em;color:#f4f9f9}
+      .nl-popover-body{padding:0 16px 12px}
+      .nl-task{display:flex;align-items:center;gap:10px;padding:11px 0}
+      .nl-task+.nl-task{border-top:1px solid rgba(255,255,255,0.06)}
+      .nl-task-meta{flex:1;min-width:0}
+      .nl-task-title{font-size:13.5px;font-weight:650;color:#f4f9f9}
+      .nl-task-desc{font-size:11.5px;color:#a9bdc2}
+      .nl-task-run{flex:none;display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:1px solid rgba(50,230,226,0.35);background:transparent;color:#32e6e2;font-size:12px;font-weight:700;border-radius:999px;padding:6px 13px;transition:background .15s ease,transform .15s cubic-bezier(.34,1.4,.4,1)}
+      .nl-task-run:hover{background:rgba(5,189,186,0.12);transform:translateY(-1px)}
+      .nl-bar,.nl-mini{-webkit-user-select:none;user-select:none}
+      .nl-bar{display:flex;align-items:center;gap:2px;white-space:nowrap;border:1px solid rgba(255,255,255,0.09);background:linear-gradient(180deg,#142b34,#0e1e25);border-radius:999px;padding:7px 8px 7px 14px;color:#f4f9f9}
+      .nl-logo{flex:none;margin-right:8px;display:inline-flex}
+      .nl-status{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:0.01em;color:#fbbf24;padding:6px 5px;border-radius:8px;transition:background .15s ease}
+      .nl-status:hover,.nl-status[aria-expanded='true']{background:rgba(251,191,36,0.12)}
+      .nl-tip{display:none;align-self:flex-start;width:min(300px,calc(var(--nl-vw,100vw) - 26px));background:linear-gradient(180deg,#132832 0%,#0e1e25 100%);border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:12px 14px;font-size:12px;line-height:1.5;color:#d5e3e6;animation:nl-rise .2s cubic-bezier(.34,1.4,.4,1) both}
+      .nl-tip.open{display:block}
+      .nl-tip a{display:flex;width:fit-content;align-items:center;gap:4px;margin-top:8px;color:#32e6e2;text-decoration:none;font-weight:650}
+      .nl-tip a:hover{text-decoration:underline}
+      .nl-sep{width:1px;height:18px;background:rgba(255,255,255,0.09);margin:0 10px 0 12px;flex:none}
+      .nl-btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border:0;background:transparent;color:#d5e3e6;font-family:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;transition:background .15s ease,color .15s ease}
+      .nl-btn svg{color:#32e6e2}
+      .nl-btn:hover{background:rgba(255,255,255,0.07);color:#f4f9f9}
+      .nl-btn[aria-expanded='true']{background:rgba(255,255,255,0.1);color:#f4f9f9}
+      .nl-publish{display:inline-flex;align-items:center;gap:7px;text-decoration:none;margin-left:6px;background:#05bdba;color:#02191b;font-size:13px;font-weight:700;padding:8px 15px;border-radius:999px;transition:background .15s ease,transform .15s cubic-bezier(.34,1.4,.4,1)}
+      .nl-publish:hover{background:#32e6e2;transform:translateY(-1px)}
+      .nl-min{margin-left:6px}
+
+      /* ——— Minimized ——— */
+      .nl-bar,.nl-mini{min-height:52px}
+      .nl-mini{display:none;align-items:center;gap:2px;border:1px solid rgba(255,255,255,0.09);background:linear-gradient(180deg,#142b34,#0e1e25);border-radius:999px;padding:5px 5px 5px 13px;cursor:pointer}
+      .nl-mini-state .nl-mini{display:flex}
+      .nl-mini-state .nl-bar,.nl-mini-state .nl-popover,.nl-mini-state .nl-tip{display:none}
+      .nl-mini-brand{display:inline-flex;align-items:center;gap:7px;padding-right:8px}
+      .nl-mini-lock{display:inline-flex;color:#fbbf24}
+
+      /* ——— Narrow layout ——— */
+      .nl-narrow .nl-shrinks{position:absolute;width:1px;height:1px;overflow:hidden;
+        clip-path:inset(50%);white-space:nowrap}
+      .nl-narrow .nl-status{gap:0}
+      .nl-narrow .nl-bar{padding:6px 6px 6px 10px}
+      .nl-narrow .nl-logo{margin-right:6px}
+      .nl-narrow .nl-sep{margin:0 6px 0 8px}
+      .nl-narrow .nl-btn{padding:8px 9px}
+      .nl-narrow .nl-publish{margin-left:4px;padding:8px 11px}
+    &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+      &lt;div class=&quot;nl-wrap&quot;&gt;
+        &lt;section class=&quot;nl-popover&quot; id=&quot;nl-pop&quot; aria-label=&quot;Pre-launch tools&quot;&gt;
+          &lt;div class=&quot;nl-popover-head&quot;&gt;
+            &lt;span class=&quot;nl-popover-icon&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M7.98407 9.625L8.58935 11.0952C8.62792 11.1889 8.71922 11.25 8.82053 11.25H9.77587C9.88268 11.25 9.95527 11.1415 9.91454 11.0428L7.3828 4.90468C7.3442 4.81107 7.25294 4.75 7.15169 4.75H6.34295C6.24163 4.75 6.15033 4.81115 6.11177 4.90484L3.58524 11.0429C3.54461 11.1416 3.61719 11.25 3.72395 11.25H4.67399C4.7753 11.25 4.86659 11.1889 4.90516 11.0952L5.51045 9.625H7.98407ZM7.46943 8.375L6.74726 6.62092L6.02508 8.375H7.46943Z&quot;/&gt;&lt;path d=&quot;M10.75 11.25C10.6119 11.25 10.5 11.1381 10.5 11V5C10.5 4.86193 10.6119 4.75 10.75 4.75H11.5C11.6381 4.75 11.75 4.86193 11.75 5V11C11.75 11.1381 11.6381 11.25 11.5 11.25H10.75Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M0 5.5C0 2.73858 2.23858 0.5 5 0.5H11C13.7614 0.5 16 2.73858 16 5.5V10.5C16 13.2614 13.7614 15.5 11 15.5H5C2.23858 15.5 0 13.2614 0 10.5V5.5ZM5 1.75H11C13.0711 1.75 14.75 3.42893 14.75 5.5V10.5C14.75 12.5711 13.0711 14.25 11 14.25H5C2.92893 14.25 1.25 12.5711 1.25 10.5V5.5C1.25 3.42893 2.92893 1.75 5 1.75Z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+            &lt;span class=&quot;nl-popover-title&quot;&gt;Pre-launch tools&lt;/span&gt;
+            &lt;button type=&quot;button&quot; class=&quot;nl-icon-btn nl-tap&quot; id=&quot;nl-pop-close&quot; aria-label=&quot;Close&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;nl-popover-body&quot;&gt;
+            
+      &lt;div class=&quot;nl-task&quot;&gt;
+        &lt;div class=&quot;nl-task-meta&quot;&gt;&lt;div class=&quot;nl-task-title&quot;&gt;SEO / GEO audit&lt;/div&gt;&lt;div class=&quot;nl-task-desc&quot;&gt;Check that Google and AI assistants can find and read your site.&lt;/div&gt;&lt;/div&gt;
+        &lt;a class=&quot;nl-task-run&quot; href=&quot;https://app.netlify.com/projects/30dcd897-219d-4fd8-ab17-18e3aab1cb2b/overview?promptTemplate=d7bd9353-a6a3-442d-86f0-9b15488f68c3&amp;from_hud=private&amp;hud_action=ar_task&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5.68 9.925 4.607 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1zM9.96 9.925 8.886 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M9.005 2.52v1.296h2.657a3.19 3.19 0 0 1 3.191 3.192v3.356a3.19 3.19 0 0 1-3.191 3.191H4.338a3.19 3.19 0 0 1-3.191-3.19V7.007a3.19 3.19 0 0 1 3.191-3.192h2.836V2.52l.229-.245h1.373zM4.338 5.316c-.934 0-1.691.758-1.691 1.692v3.356c0 .934.758 1.691 1.691 1.691h7.324c.933 0 1.69-.757 1.691-1.69V7.007c0-.934-.757-1.692-1.691-1.692z&quot;/&gt;&lt;/svg&gt; Run&lt;/a&gt;
+      &lt;/div&gt;
+            
+      &lt;div class=&quot;nl-task&quot;&gt;
+        &lt;div class=&quot;nl-task-meta&quot;&gt;&lt;div class=&quot;nl-task-title&quot;&gt;Performance check&lt;/div&gt;&lt;div class=&quot;nl-task-desc&quot;&gt;See how fast your pages load, and what is slowing them down.&lt;/div&gt;&lt;/div&gt;
+        &lt;a class=&quot;nl-task-run&quot; href=&quot;https://app.netlify.com/projects/30dcd897-219d-4fd8-ab17-18e3aab1cb2b/overview?promptTemplate=f8ef80a5-be9b-494d-9fac-a4ac5d5689a4&amp;from_hud=private&amp;hud_action=ar_task&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5.68 9.925 4.607 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1zM9.96 9.925 8.886 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M9.005 2.52v1.296h2.657a3.19 3.19 0 0 1 3.191 3.192v3.356a3.19 3.19 0 0 1-3.191 3.191H4.338a3.19 3.19 0 0 1-3.191-3.19V7.007a3.19 3.19 0 0 1 3.191-3.192h2.836V2.52l.229-.245h1.373zM4.338 5.316c-.934 0-1.691.758-1.691 1.692v3.356c0 .934.758 1.691 1.691 1.691h7.324c.933 0 1.69-.757 1.691-1.69V7.007c0-.934-.757-1.692-1.691-1.692z&quot;/&gt;&lt;/svg&gt; Run&lt;/a&gt;
+      &lt;/div&gt;
+            
+      &lt;div class=&quot;nl-task&quot;&gt;
+        &lt;div class=&quot;nl-task-meta&quot;&gt;&lt;div class=&quot;nl-task-title&quot;&gt;Security audit&lt;/div&gt;&lt;div class=&quot;nl-task-desc&quot;&gt;Look for common weak spots, like out-of-date code or open settings.&lt;/div&gt;&lt;/div&gt;
+        &lt;a class=&quot;nl-task-run&quot; href=&quot;https://app.netlify.com/projects/30dcd897-219d-4fd8-ab17-18e3aab1cb2b/overview?promptTemplate=5f50f746-2ba1-4a3d-8a47-1a515f4420eb&amp;from_hud=private&amp;hud_action=ar_task&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M5.68 9.925 4.607 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1zM9.96 9.925 8.886 8.85l-.013-.379 1.1-1.1.38.012 1.075 1.075.012.379-1.1 1.1z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M9.005 2.52v1.296h2.657a3.19 3.19 0 0 1 3.191 3.192v3.356a3.19 3.19 0 0 1-3.191 3.191H4.338a3.19 3.19 0 0 1-3.191-3.19V7.007a3.19 3.19 0 0 1 3.191-3.192h2.836V2.52l.229-.245h1.373zM4.338 5.316c-.934 0-1.691.758-1.691 1.692v3.356c0 .934.758 1.691 1.691 1.691h7.324c.933 0 1.69-.757 1.691-1.69V7.007c0-.934-.757-1.692-1.691-1.692z&quot;/&gt;&lt;/svg&gt; Run&lt;/a&gt;
+      &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/section&gt;
+        &lt;div class=&quot;nl-mini&quot; id=&quot;nl-mini&quot;&gt;
+          &lt;span class=&quot;nl-mini-brand&quot;&gt;&lt;svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;-45.625 -47.625 456.25 456.25&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M122.608 207.222V298.975C122.608 301.415 123.574 303.775 125.317 305.518L177.467 357.668C181.06 361.261 186.932 361.261 190.525 357.668L232.675 315.519C236.268 311.926 236.268 306.053 232.675 302.434L133.119 202.878C129.231 198.99 122.608 201.726 122.608 207.222Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M232.675 44.8449L190.525 2.69468C186.932 -0.898228 181.06 -0.898228 177.467 2.69468L125.317 54.846C123.574 56.5889 122.608 58.922 122.608 61.362V153.115C122.608 158.584 129.231 161.346 133.119 157.459L232.675 57.9031C236.268 54.3101 236.268 48.4385 232.675 44.8187V44.8449Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M307.482 126.543L151.056 174.243C145.238 176.012 145.238 184.243 151.056 186.013L307.482 233.713C310.726 234.705 314.319 233.82 316.706 231.407L361.483 186.629C365.076 183.036 365.076 177.165 361.483 173.545L316.706 128.767C314.292 126.354 310.753 125.469 307.482 126.462V126.515V126.543Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path d=&quot;M48.6878 131.481L6.52195 173.647C2.91992 177.249 2.91992 183.089 6.52195 186.691L48.6883 228.857C52.2903 232.459 58.1302 232.459 61.7322 228.857L103.898 186.691C107.5 183.089 107.5 177.249 103.898 173.647L61.7317 131.481C58.1297 127.879 52.2899 127.879 48.6878 131.481Z&quot; fill=&quot;white&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;nl-mini-lock&quot;&gt;&lt;svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; fill-rule=&quot;evenodd&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 1.5A3.5 3.5 0 0 0 4.5 5v2H4A1.5 1.5 0 0 0 2.5 8.5v4A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5v-4A1.5 1.5 0 0 0 12 7h-.5V5A3.5 3.5 0 0 0 8 1.5zm2 5.5V5a2 2 0 1 0-4 0v2h4z&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/span&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-icon-btn nl-tap nl-mini-open&quot; id=&quot;nl-mini-open&quot;
+                  aria-label=&quot;Show Netlify site tools&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M12 4.5 8.5 8 12 11.5M7.5 4.5 4 8 7.5 11.5&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-icon-btn nl-tap nl-mini-hide&quot; id=&quot;nl-mini-hide&quot;
+                  aria-label=&quot;Hide Netlify tools on this site&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.9&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;section class=&quot;nl-tip&quot; id=&quot;nl-tip&quot; aria-label=&quot;Project visibility&quot;&gt;
+          This project is private - only your team and people you invite can view it.
+          &lt;a href=&quot;https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/&quot;
+             target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Learn more &lt;span aria-hidden=&quot;true&quot;&gt;&amp;#8599;&lt;/span&gt;&lt;/a&gt;
+        &lt;/section&gt;
+        &lt;div class=&quot;nl-bar&quot; role=&quot;toolbar&quot; aria-label=&quot;Netlify site tools&quot;&gt;
+          &lt;span class=&quot;nl-logo&quot;&gt;&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;-45.625 -47.625 456.25 456.25&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M122.608 207.222V298.975C122.608 301.415 123.574 303.775 125.317 305.518L177.467 357.668C181.06 361.261 186.932 361.261 190.525 357.668L232.675 315.519C236.268 311.926 236.268 306.053 232.675 302.434L133.119 202.878C129.231 198.99 122.608 201.726 122.608 207.222Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M232.675 44.8449L190.525 2.69468C186.932 -0.898228 181.06 -0.898228 177.467 2.69468L125.317 54.846C123.574 56.5889 122.608 58.922 122.608 61.362V153.115C122.608 158.584 129.231 161.346 133.119 157.459L232.675 57.9031C236.268 54.3101 236.268 48.4385 232.675 44.8187V44.8449Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M307.482 126.543L151.056 174.243C145.238 176.012 145.238 184.243 151.056 186.013L307.482 233.713C310.726 234.705 314.319 233.82 316.706 231.407L361.483 186.629C365.076 183.036 365.076 177.165 361.483 173.545L316.706 128.767C314.292 126.354 310.753 125.469 307.482 126.462V126.515V126.543Z&quot; fill=&quot;white&quot;/&gt;
+    &lt;path d=&quot;M48.6878 131.481L6.52195 173.647C2.91992 177.249 2.91992 183.089 6.52195 186.691L48.6883 228.857C52.2903 232.459 58.1302 232.459 61.7322 228.857L103.898 186.691C107.5 183.089 107.5 177.249 103.898 173.647L61.7317 131.481C58.1297 127.879 52.2899 127.879 48.6878 131.481Z&quot; fill=&quot;white&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-status&quot; id=&quot;nl-status&quot;
+                  aria-expanded=&quot;false&quot; aria-controls=&quot;nl-tip&quot;&gt;&lt;svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; fill-rule=&quot;evenodd&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M8 1.5A3.5 3.5 0 0 0 4.5 5v2H4A1.5 1.5 0 0 0 2.5 8.5v4A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5v-4A1.5 1.5 0 0 0 12 7h-.5V5A3.5 3.5 0 0 0 8 1.5zm2 5.5V5a2 2 0 1 0-4 0v2h4z&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;nl-shrinks&quot;&gt;Private&lt;/span&gt;&lt;/button&gt;
+          &lt;span class=&quot;nl-sep&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+          &lt;a class=&quot;nl-btn&quot; href=&quot;https://app.netlify.com/projects/30dcd897-219d-4fd8-ab17-18e3aab1cb2b/overview?modal=share&amp;from_hud=private&amp;hud_action=share&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M7.5636 8C6.94548 8.31953 6.24382 8.5 5.5 8.5C4.75618 8.5 4.05452 8.31953 3.4364 8H1.5L0.5 9V13L1.5 14H9.5L10.5 13V9L9.5 8H7.5636ZM8.87868 9.5H7.90075C7.16414 9.82186 6.35125 10 5.5 10C4.64875 10 3.83586 9.82186 3.09925 9.5H2.12132L2 9.62132V12.3787L2.12132 12.5H8.87868L9 12.3787V9.62132L8.87868 9.5Z&quot;/&gt;&lt;path d=&quot;M13.9999 10.1213V11.8463L12.2043 11.8481L12.0039 12.0357V13.1606L12.2043 13.3481H13.7955L13.7975 13.3463H14.7024L15.4999 12.5V9.5L14.5001 8.5001L12.2043 8.49976L12.0039 8.68726V9.81225L12.2043 9.99976L13.8786 10L13.9999 10.1213Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M5.5 7C6.88071 7 8 5.88071 8 4.5C8 3.11929 6.88071 2 5.5 2C4.11929 2 3 3.11929 3 4.5C3 5.88071 4.11929 7 5.5 7ZM5.5 5.5C6.05228 5.5 6.5 5.05228 6.5 4.5C6.5 3.94772 6.05228 3.5 5.5 3.5C4.94772 3.5 4.5 3.94772 4.5 4.5C4.5 5.05228 4.94772 5.5 5.5 5.5Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M13.7 5.1C13.7 6.25937 12.7594 7.2 11.6 7.2C10.4406 7.2 9.5 6.25937 9.5 5.1C9.5 3.94062 10.4406 3 11.6 3C12.7594 3 13.7 3.94062 13.7 5.1ZM11.6 5.7C11.9309 5.7 12.2 5.43095 12.2 5.1C12.2 4.76905 11.9309 4.5 11.6 4.5C11.2691 4.5 11 4.76905 11 5.1C11 5.43095 11.2691 5.7 11.6 5.7Z&quot;/&gt;&lt;/svg&gt;
+            &lt;span class=&quot;nl-shrinks&quot;&gt;Share&lt;/span&gt;&lt;/a&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-btn&quot; id=&quot;nl-tools&quot; aria-expanded=&quot;false&quot; aria-controls=&quot;nl-pop&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M7.98407 9.625L8.58935 11.0952C8.62792 11.1889 8.71922 11.25 8.82053 11.25H9.77587C9.88268 11.25 9.95527 11.1415 9.91454 11.0428L7.3828 4.90468C7.3442 4.81107 7.25294 4.75 7.15169 4.75H6.34295C6.24163 4.75 6.15033 4.81115 6.11177 4.90484L3.58524 11.0429C3.54461 11.1416 3.61719 11.25 3.72395 11.25H4.67399C4.7753 11.25 4.86659 11.1889 4.90516 11.0952L5.51045 9.625H7.98407ZM7.46943 8.375L6.74726 6.62092L6.02508 8.375H7.46943Z&quot;/&gt;&lt;path d=&quot;M10.75 11.25C10.6119 11.25 10.5 11.1381 10.5 11V5C10.5 4.86193 10.6119 4.75 10.75 4.75H11.5C11.6381 4.75 11.75 4.86193 11.75 5V11C11.75 11.1381 11.6381 11.25 11.5 11.25H10.75Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M0 5.5C0 2.73858 2.23858 0.5 5 0.5H11C13.7614 0.5 16 2.73858 16 5.5V10.5C16 13.2614 13.7614 15.5 11 15.5H5C2.23858 15.5 0 13.2614 0 10.5V5.5ZM5 1.75H11C13.0711 1.75 14.75 3.42893 14.75 5.5V10.5C14.75 12.5711 13.0711 14.25 11 14.25H5C2.92893 14.25 1.25 12.5711 1.25 10.5V5.5C1.25 3.42893 2.92893 1.75 5 1.75Z&quot;/&gt;&lt;/svg&gt;
+            &lt;span class=&quot;nl-shrinks&quot;&gt;Pre-launch tools&lt;/span&gt;&lt;/button&gt;
+          &lt;a class=&quot;nl-publish&quot; href=&quot;https://app.netlify.com/projects/30dcd897-219d-4fd8-ab17-18e3aab1cb2b/overview?modal=go-live&amp;from_hud=private&amp;hud_action=make_public&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M11.072 6C10.8557 5.99995 10.6443 5.93576 10.4644 5.81554C10.2846 5.69533 10.1444 5.52449 10.0617 5.32463C9.97895 5.12477 9.95733 4.90486 9.99956 4.69271C10.0418 4.48056 10.146 4.2857 10.299 4.13276C10.4519 3.97982 10.6468 3.87568 10.859 3.8335C11.0711 3.79132 11.291 3.81299 11.4909 3.89578C11.6907 3.97857 11.8615 4.11876 11.9817 4.29862C12.1019 4.47848 12.166 4.68994 12.166 4.90625C12.1658 5.19633 12.0505 5.47447 11.8454 5.67956C11.6402 5.88464 11.3621 5.9999 11.072 6Z&quot;/&gt;&lt;path fill-rule=&quot;evenodd&quot; clip-rule=&quot;evenodd&quot; d=&quot;M3.59279 4.5H6.77473L8.48034 2.74577L10.1619 1L14.4308 1.00686L15 1.59031V6.01763L11.5291 9.61732L11.78 12.4852L11.1608 13.7165L8.58695 15.2986L7.59043 14.7959L7.31674 11.6676L4.624 8.875H1.65598L1.06836 7.92609L2.42011 5.22418L3.59279 4.5ZM8.7673 11.037L8.96573 13.305L10.0122 12.6618L10.2486 12.1917L10.1476 11.037L8.7673 11.037ZM8.43037 10.6616L12.036 6.93056L13.5 5.41225V2.50537L10.7987 2.50103L10.0283 3.30089L5.69627 7.82603L8.43037 10.6616ZM5.27424 7.38834L5.35943 6H4.01862L3.57089 6.27649L3.02131 7.375H5.26138L5.27424 7.38834Z&quot;/&gt;&lt;path d=&quot;M2.05008 10.9935L3.79156 9.6874L4.81429 10.7954L3.17932 12.0216L2.95615 13.1374L4.07201 12.9143L5.28155 11.3016L6.31603 12.4222L5.10008 14.0435L4.64717 14.3289L2.14717 14.8289L1.26465 13.9464L1.76465 11.4464L2.05008 10.9935Z&quot;/&gt;&lt;/svg&gt; Make public&lt;/a&gt;
+          &lt;button type=&quot;button&quot; class=&quot;nl-icon-btn nl-tap nl-min&quot; id=&quot;nl-min&quot;
+                  aria-label=&quot;Minimize Netlify tools&quot;&gt;&lt;svg width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 16 16&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M4 4.5 7.5 8 4 11.5M8.5 4.5 12 8 8.5 11.5&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;script&gt;
+        
+    function nlSend(){
+      var wrap=document.querySelector('.nl-wrap'),boxes=[];
+      for(var i=0;i&lt;wrap.children.length;i++){
+        var c=wrap.children[i];
+        if(!c.offsetWidth||!c.offsetHeight)continue;
+        boxes.push({x:c.offsetLeft-wrap.offsetLeft+8,
+                    y:c.offsetTop-wrap.offsetTop+8,
+                    w:c.offsetWidth,h:c.offsetHeight});
+      }
+      parent.postMessage({nlHud:'resize',
+        width:wrap.offsetWidth+26,
+        height:wrap.offsetHeight+26,
+        boxes:boxes},'*');
+    }
+    function nlSendSoon(){requestAnimationFrame(nlSend);}
+    window.addEventListener('load',nlSend);
+    window.addEventListener('message',function(e){
+      if(e.source!==parent||!e.data||e.data.nlHud!=='viewport')return;
+      var s=document.documentElement.style;
+      s.setProperty('--nl-vw',e.data.w+'px');
+      s.setProperty('--nl-vh',e.data.h+'px');
+      document.documentElement.classList.toggle('nl-narrow',e.data.w&lt;600);
+      nlSendSoon();
+    });
+    var nlCoarse=window.matchMedia('(pointer: coarse)').matches;
+    function nlSubmit(form){
+      if(form.requestSubmit)return form.requestSubmit();
+      if(form.checkValidity&amp;&amp;!form.checkValidity())
+        return form.reportValidity&amp;&amp;form.reportValidity();
+      form.submit();
+    }
+  
+        var btn=document.getElementById('nl-tools'),pop=document.getElementById('nl-pop');
+        function setOpen(open){
+          pop.classList.toggle('open',open);
+          btn.setAttribute('aria-expanded',open?'true':'false');
+          nlSendSoon();
+        }
+        btn.addEventListener('click',function(){setOpen(!pop.classList.contains('open'));});
+        document.getElementById('nl-pop-close').addEventListener('click',function(){setOpen(false);btn.focus();});
+
+        var statusBtn=document.getElementById('nl-status'),tip=document.getElementById('nl-tip'),tipTimer=null;
+        function setTip(open){
+          tip.classList.toggle('open',open);
+          statusBtn.setAttribute('aria-expanded',open?'true':'false');
+          nlSendSoon();
+        }
+        function openTip(){clearTimeout(tipTimer);setTip(true);}
+        function closeTipSoon(){clearTimeout(tipTimer);tipTimer=setTimeout(function(){setTip(false);},200);}
+        if(!nlCoarse){
+          statusBtn.addEventListener('mouseenter',openTip);
+          statusBtn.addEventListener('mouseleave',closeTipSoon);
+          tip.addEventListener('mouseenter',openTip);
+          tip.addEventListener('mouseleave',closeTipSoon);
+        }
+        statusBtn.addEventListener('focus',function(){
+          var keyboard;
+          try{keyboard=statusBtn.matches(':focus-visible');}catch(e){keyboard=!nlCoarse;}
+          if(keyboard)openTip();
+        });
+        statusBtn.addEventListener('blur',closeTipSoon);
+        statusBtn.addEventListener('click',function(){
+          clearTimeout(tipTimer);
+          setTip(nlCoarse ? !tip.classList.contains('open') : true);
+        });
+
+        var root=document.documentElement;
+        function setStage(value){
+          root.classList.toggle('nl-mini-state',value==='mini');
+          if(value==='mini'){setOpen(false);setTip(false);}
+          parent.postMessage({nlHud:'state',value:value},'*');
+          nlSendSoon();
+        }
+        document.getElementById('nl-min').addEventListener('click',function(){
+          setStage('mini');
+          document.getElementById('nl-mini-open').focus();
+        });
+        document.getElementById('nl-mini').addEventListener('click',function(e){
+          if(e.target.closest('#nl-mini-hide'))return;
+          setStage('');
+          document.getElementById('nl-min').focus();
+        });
+        document.getElementById('nl-mini-hide').addEventListener('click',function(){
+          parent.postMessage({nlHud:'state',value:'hidden'},'*');
+        });
+        document.addEventListener('keydown',function(e){
+          if(e.key!=='Escape')return;
+          if(tip.classList.contains('open')){setTip(false);statusBtn.focus();return;}
+          if(pop.classList.contains('open')){setOpen(false);btn.focus();}
+        });
+      &lt;/script&gt;
+    &lt;/body&gt;&lt;/html&gt;" style="position: fixed; bottom: 0px; right: 0px; border: 0px; margin: 0px; padding: 0px; background: none; color-scheme: dark; z-index: 2147483645; width: 156px; height: 78px; clip-path: path(&quot;M 3 3 H 143 V 65 H 3 Z&quot;);" data-nl-ready="1"></iframe></body></html>
