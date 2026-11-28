@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>(function(){
+<html lang="en" __gcrremoteframetoken="6606d754f53895e4d5553bc2243efc32"><head><script>(function(){
 function slug(s){
   try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
   catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
@@ -1170,7 +1170,7 @@ document.addEventListener('click',function(event){
     }
   </style>
 </head>
-<body>
+<body data-__gcrweb-annotatedpagecontent-processed="358D1BB722E9BD55F3A2075BEF9724A2">
   <div class="app-shell">
     <!-- Top Header -->
     <header class="top-header">
@@ -1190,7 +1190,7 @@ document.addEventListener('click',function(event){
 
       <div class="header-actions">
         <button type="button" class="btn btn-secondary" data-action="refresh-all">↻ Refresh</button>
-        <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn is-armed" data-action="toggle-sound-alert" title="Toggle live stream sound chime">🔊 Sound Armed</button>
+        <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn" data-action="toggle-sound-alert" title="Toggle live stream sound chime">🔇 Sound Off</button>
         <button type="button" class="btn btn-secondary" data-action="export-updated-html" title="Download index.html with your current channels, favorites, and order baked in">
           ⬇ Export index.html
         </button>
@@ -1227,13 +1227,13 @@ document.addEventListener('click',function(event){
     <section class="toolbar" aria-label="Dashboard filters and sorting">
       <div class="filter-pills" role="tablist">
         <button type="button" class="pill-btn active" data-action="set-filter" data-filter="all">
-          All (<span id="countAll">13</span>)
+          All (<span id="countAll">9</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="unwatched">
           Unwatched (<span id="countUnwatched">8</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="watched">
-          Watched (<span id="countWatched">5</span>)
+          Watched (<span id="countWatched">1</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="favorites">
           ★ Favorites (<span id="countFavorites">0</span>)
@@ -1242,17 +1242,17 @@ document.addEventListener('click',function(event){
           🔴 Live (<span id="countLive">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="short">
-          ⚡ Shorts (<span id="countShorts">3</span>)
+          ⚡ Shorts (<span id="countShorts">2</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="video">
-          🎬 Videos (<span id="countVideos">10</span>)
+          🎬 Videos (<span id="countVideos">7</span>)
         </button>
       </div>
 
       <div class="toolbar-right">
         <button type="button" id="sortOrderBtn" class="sort-btn" data-action="toggle-sort">Sort: Custom Order</button>
         <div class="search-box">
-          <input type="text" id="searchInput" class="search-input" placeholder="Search creator, @handle, or title..." aria-label="Search creators">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search creator, @handle, or title..." aria-label="Search creators" __gcruniqueid="6">
           <button type="button" id="searchClearBtn" class="search-clear" data-action="clear-search" aria-label="Clear search">×</button>
         </div>
       </div>
@@ -1279,15 +1279,15 @@ document.addEventListener('click',function(event){
         <h2 id="addModalTitle">Add YouTube Creator</h2>
         <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">×</button>
       </div>
-      <form id="addChannelForm">
+      <form id="addChannelForm" __gcruniqueid="1">
         <div class="form-field">
           <label for="channelHandleInput">YouTube Handle, Channel URL, or Channel ID *</label>
-          <input type="text" id="channelHandleInput" class="form-input" placeholder="e.g. @Veritasium, youtube.com/@Veritasium, or UC..." required="">
+          <input type="text" id="channelHandleInput" class="form-input" placeholder="e.g. @Veritasium, youtube.com/@Veritasium, or UC..." required="" __gcruniqueid="2">
           <p class="form-hint">Adds immediately to your dashboard and detects Live, Short (via UUSH playlist), or horizontal Video automatically when synced.</p>
         </div>
         <div class="form-field">
           <label for="channelNameInput">Display Name (Optional)</label>
-          <input type="text" id="channelNameInput" class="form-input" placeholder="e.g. Veritasium">
+          <input type="text" id="channelNameInput" class="form-input" placeholder="e.g. Veritasium" __gcruniqueid="3">
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-action="close-modals">Cancel</button>
@@ -1304,10 +1304,10 @@ document.addEventListener('click',function(event){
         <h2 id="apiModalTitle">YouTube API &amp; Live Alerts</h2>
         <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">×</button>
       </div>
-      <form id="apiSettingsForm">
+      <form id="apiSettingsForm" __gcruniqueid="4">
         <div class="form-field">
           <label for="apiKeyInput">YouTube Data API v3 Key</label>
-          <input type="text" id="apiKeyInput" class="form-input" placeholder="AIzaSy..." autocomplete="off">
+          <input type="text" id="apiKeyInput" class="form-input" placeholder="AIzaSy..." autocomplete="off" __gcruniqueid="5">
           <p class="form-hint">
             Stored locally in your browser. Leave blank for Preview Mode (opens each creator's newest-first /videos or /shorts page).
           </p>
@@ -1383,75 +1383,12 @@ document.addEventListener('click',function(event){
     /* STARTER_CREATORS_START */
     const STARTER_CREATORS = [
           {
-                "id": "creator-1795852056535",
-                "name": "Jonny DIY",
-                "customName": false,
-                "handle": "@jonnydiy",
-                "channelId": "UCqKBj1cg2agtDD-hiqy6lAg",
-                "color": "#059669",
-                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_lvI4d06pTNSs3nRDphbhJDGoaJW_aNPB0Nka_LupbHlQ=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "-C0ozZCGwjo",
-                      "title": "How to Clean a Bathroom Exhaust Fan - Quick & Easy DIY!",
-                      "views": "1.2K views",
-                      "likes": "43",
-                      "publishedText": "6d ago",
-                      "duration": "5:34",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/-C0ozZCGwjo/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "creator-1795851841700",
-                "name": "Andrei Jikh",
-                "customName": false,
-                "handle": "@andreijikh",
-                "channelId": "UCGy7SkBjcIAgTiwkXEtPnYg",
-                "color": "#4f46e5",
-                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_ldXUfcuEwHnjU5vc9I6i-aTCPS0AuLBajd_RoNKhhHGnY=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "short",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "eHGEV_aIWdM",
-                      "title": "The New Monetary Order",
-                      "views": "14.4K views",
-                      "likes": "679",
-                      "publishedText": "8h ago",
-                      "duration": "1:09",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/eHGEV_aIWdM/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "creator-1795817404436",
-                "name": "Ascension PCA",
-                "customName": false,
-                "handle": "@ascensionpca",
-                "channelId": "UC8Wh1CNNx6jkKLdM16faRjA",
-                "color": "#d97706",
-                "avatarUrl": "https://yt3.ggpht.com/8bAZegLTEweT6433mUCLdmEgDBFePlSfMbyveZUyUlMxAIrHsnibxnaARtI-9kAAtPIsskQBVIQ=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "nxIVs6dI5xw",
-                      "title": "Sunday Worship November 29, 2026",
-                      "views": "0 views",
-                      "likes": "—",
-                      "publishedText": "6h ago",
-                      "duration": "NEW",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/nxIVs6dI5xw/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "creator-1795815642204",
+                "id": "creator-1795885849221",
                 "name": "Oink",
                 "customName": false,
                 "handle": "@oinkforinfluencers",
                 "channelId": "UCl7I2WEOMGQqh59iG1QbhdQ",
-                "color": "#0d9488",
+                "color": "#2563eb",
                 "avatarUrl": "https://yt3.ggpht.com/6ugZVDxpv6jWEfUg5crqv3uOGx3H2e4LB3kQoE-gQs-JB1wMjjt70AK8Nm1n56MYJJM2c-6wJQ=s88-c-k-c0x00ffffff-no-rj",
                 "isFavorite": false,
                 "format": "short",
@@ -1459,41 +1396,20 @@ document.addEventListener('click',function(event){
                 "video": {
                       "videoId": "OFjQuGqyJ-I",
                       "title": "Should you use Amazon's AI video titles? #amazoninfluencer",
-                      "views": "351 views",
+                      "views": "382 views",
                       "likes": "12",
-                      "publishedText": "2d ago",
+                      "publishedText": "3d ago",
                       "duration": "1:19",
                       "thumbnailUrl": "https://i.ytimg.com/vi/OFjQuGqyJ-I/maxresdefault.jpg"
                 }
           },
           {
-                "id": "trevor-nace",
-                "name": "Trevor Nace",
-                "customName": false,
-                "handle": "@trevornace",
-                "channelId": "UCU5pjAzVVE68WbU9KbAB6QA",
-                "color": "#4f46e5",
-                "avatarUrl": "https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "QY4K6IjurkE",
-                      "title": "How To Make Your iPhone Keyboard Bigger And Easier To Type",
-                      "views": "32.9K views",
-                      "likes": "630",
-                      "publishedText": "9h ago",
-                      "duration": "4:36",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/QY4K6IjurkE/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "creator-1795808135680",
+                "id": "creator-1795880881880",
                 "name": "Fix369",
                 "customName": false,
                 "handle": "@fix.369",
                 "channelId": "UChKxV8Ak8729MwJ5F7Er0Eg",
-                "color": "#4f46e5",
+                "color": "#0284c7",
                 "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mu1-G1dMKDDzQRkuIF7zDuyTsi-vBwr21tawXoww20Ng=s88-c-k-c0x00ffffff-no-rj",
                 "isFavorite": false,
                 "format": "video",
@@ -1501,32 +1417,11 @@ document.addEventListener('click',function(event){
                 "video": {
                       "videoId": "NFIcX_woo-g",
                       "title": "GTA 6: How to Change Helmet Style on PS5 & Xbox | Tutorial",
-                      "views": "174 views",
-                      "likes": "2",
-                      "publishedText": "10h ago",
+                      "views": "559 views",
+                      "likes": "3",
+                      "publishedText": "1d ago",
                       "duration": "1:20",
                       "thumbnailUrl": "https://i.ytimg.com/vi/NFIcX_woo-g/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "captain-steeeve",
-                "name": "Captain Steeeve",
-                "customName": false,
-                "handle": "@captainsteeeve",
-                "channelId": "UCx8Thl4BbkOwslTGXzPJx0A",
-                "color": "#2563eb",
-                "avatarUrl": "https://yt3.ggpht.com/ZthWZhdCwkSh01U1B6THjpfsYhwIgoe5Qpsuioi8y5xVpYX3AHOPa7ShZD01eK4if02t5ya9UQ=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "o5TxikOMESM",
-                      "title": "A Go-Around Turns Into a Fuel Emergency at JFK",
-                      "views": "164.2K views",
-                      "likes": "5.2K",
-                      "publishedText": "12h ago",
-                      "duration": "15:36",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/o5TxikOMESM/maxresdefault.jpg"
                 }
           },
           {
@@ -1544,8 +1439,8 @@ document.addEventListener('click',function(event){
                       "videoId": "1-lMqXJGbEs",
                       "title": "THIS IS HOW IT ENDED (Mongol Rally Finale)",
                       "views": "1.2M views",
-                      "likes": "35.9K",
-                      "publishedText": "6d ago",
+                      "likes": "36.2K",
+                      "publishedText": "1w ago",
                       "duration": "49:22",
                       "thumbnailUrl": "https://i.ytimg.com/vi/1-lMqXJGbEs/maxresdefault.jpg"
                 }
@@ -1564,11 +1459,32 @@ document.addEventListener('click',function(event){
                 "video": {
                       "videoId": "jfe151aVv6U",
                       "title": "I Stayed at the World’s Best Hotel!",
-                      "views": "578.9K views",
-                      "likes": "18.4K",
-                      "publishedText": "5d ago",
+                      "views": "604.6K views",
+                      "likes": "18.7K",
+                      "publishedText": "6d ago",
                       "duration": "28:36",
                       "thumbnailUrl": "https://i.ytimg.com/vi/jfe151aVv6U/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "trevor-nace",
+                "name": "Trevor Nace",
+                "customName": false,
+                "handle": "@trevornace",
+                "channelId": "UCU5pjAzVVE68WbU9KbAB6QA",
+                "color": "#4f46e5",
+                "avatarUrl": "https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "8bpjDoniR-Y",
+                      "title": "What To Do If Your AirPods / AirPods Pro Won't Connect?",
+                      "views": "86 views",
+                      "likes": "12",
+                      "publishedText": "41m ago",
+                      "duration": "2:40",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/8bpjDoniR-Y/maxresdefault.jpg"
                 }
           },
           {
@@ -1585,9 +1501,9 @@ document.addEventListener('click',function(event){
                 "video": {
                       "videoId": "V9H3mmB6fBM",
                       "title": "The Sun Deleted Her",
-                      "views": "783.6K views",
-                      "likes": "16K",
-                      "publishedText": "11h ago",
+                      "views": "1.3M views",
+                      "likes": "23.4K",
+                      "publishedText": "1d ago",
                       "duration": "15:15",
                       "thumbnailUrl": "https://i.ytimg.com/vi/V9H3mmB6fBM/maxresdefault.jpg"
                 }
@@ -1606,9 +1522,9 @@ document.addEventListener('click',function(event){
                 "video": {
                       "videoId": "KfLqv_aqybY",
                       "title": "How many times I've been asked for a free phone.",
-                      "views": "4M views",
-                      "likes": "188.4K",
-                      "publishedText": "1d ago",
+                      "views": "4.3M views",
+                      "likes": "202.2K",
+                      "publishedText": "2d ago",
                       "duration": "1:00",
                       "thumbnailUrl": "https://i.ytimg.com/vi/KfLqv_aqybY/maxresdefault.jpg"
                 }
@@ -1627,9 +1543,9 @@ document.addEventListener('click',function(event){
                 "video": {
                       "videoId": "ZvqYNSnsIDY",
                       "title": "Welcome to MKBHQ! The Ultimate Video Studio Tour",
-                      "views": "2.2M views",
-                      "likes": "72.6K",
-                      "publishedText": "13h ago",
+                      "views": "3.2M views",
+                      "likes": "93.6K",
+                      "publishedText": "1d ago",
                       "duration": "30:22",
                       "thumbnailUrl": "https://i.ytimg.com/vi/ZvqYNSnsIDY/maxresdefault.jpg"
                 }
@@ -1648,9 +1564,9 @@ document.addEventListener('click',function(event){
                 "video": {
                       "videoId": "wr6Qmp1jDkE",
                       "title": "We grew something special this year...",
-                      "views": "686.8K views",
-                      "likes": "10.8K",
-                      "publishedText": "4d ago",
+                      "views": "711.6K views",
+                      "likes": "11K",
+                      "publishedText": "5d ago",
                       "duration": "26:23",
                       "thumbnailUrl": "https://i.ytimg.com/vi/wr6Qmp1jDkE/maxresdefault.jpg"
                 }
