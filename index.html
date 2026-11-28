@@ -1,8 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="en"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CreatorPulse — YouTube Favorite Creators Dashboard</title>
   <style>
     /* -------------------- Design Tokens & Reset -------------------- */
@@ -948,6 +1026,8 @@
       border-radius: var(--radius-lg);
       padding: 22px;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal-header {
@@ -1097,7 +1177,7 @@
     <!-- Top Header -->
     <header class="top-header">
       <div class="brand-group">
-        <div class="brand-logo" aria-hidden="true">&#9654;</div>
+        <div class="brand-logo" aria-hidden="true">▶</div>
         <div class="brand-title-wrap">
           <h1>
             <span>CreatorPulse</span>
@@ -1111,15 +1191,13 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary" data-action="refresh-all">&#8635; Refresh</button>
-        <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn" data-action="toggle-sound-alert" title="Toggle live stream sound chime">
-          &#128263; Sound Off
-        </button>
+        <button type="button" class="btn btn-secondary" data-action="refresh-all">↻ Refresh</button>
+        <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn" data-action="toggle-sound-alert" title="Toggle live stream sound chime">🔇 Sound Off</button>
         <button type="button" class="btn btn-secondary" data-action="export-updated-html" title="Download index.html with your current channels, favorites, and order baked in">
-          &#11015; Export index.html
+          ⬇ Export index.html
         </button>
         <button type="button" class="btn btn-primary" data-action="open-add-modal">+ Add Channel</button>
-        <button type="button" class="btn btn-secondary" data-action="open-api-modal">&#9881; API &amp; Alerts</button>
+        <button type="button" class="btn btn-secondary" data-action="open-api-modal">⚙ API &amp; Alerts</button>
         <button type="button" class="btn btn-secondary" data-action="reset-watched">Reset Watched</button>
       </div>
     </header>
@@ -1144,48 +1222,40 @@
         <strong id="alertBannerBadge">Notice:</strong>
         <span id="alertBannerText"></span>
       </div>
-      <button type="button" class="alert-dismiss" data-action="dismiss-banner" aria-label="Dismiss notice">&times;</button>
+      <button type="button" class="alert-dismiss" data-action="dismiss-banner" aria-label="Dismiss notice">×</button>
     </div>
 
     <!-- Filter, Sort & Search Toolbar -->
     <section class="toolbar" aria-label="Dashboard filters and sorting">
       <div class="filter-pills" role="tablist">
         <button type="button" class="pill-btn active" data-action="set-filter" data-filter="all">
-          All (<span id="countAll">11</span>)
+          All (<span id="countAll">12</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="unwatched">
-          Unwatched (<span id="countUnwatched">11</span>)
+          Unwatched (<span id="countUnwatched">12</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="watched">
           Watched (<span id="countWatched">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="favorites">
-          &#9733; Favorites (<span id="countFavorites">0</span>)
+          ★ Favorites (<span id="countFavorites">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="live">
-          &#128308; Live (<span id="countLive">0</span>)
+          🔴 Live (<span id="countLive">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="short">
-          &#9889; Shorts (<span id="countShorts">0</span>)
+          ⚡ Shorts (<span id="countShorts">4</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="video">
-          &#127916; Videos (<span id="countVideos">0</span>)
+          🎬 Videos (<span id="countVideos">8</span>)
         </button>
       </div>
 
       <div class="toolbar-right">
-        <button type="button" id="sortOrderBtn" class="sort-btn" data-action="toggle-sort">
-          Sort: Custom Order
-        </button>
+        <button type="button" id="sortOrderBtn" class="sort-btn" data-action="toggle-sort">Sort: Custom Order</button>
         <div class="search-box">
-          <input
-            type="text"
-            id="searchInput"
-            class="search-input"
-            placeholder="Search creator, @handle, or title..."
-            aria-label="Search creators"
-          />
-          <button type="button" id="searchClearBtn" class="search-clear" data-action="clear-search" aria-label="Clear search">&times;</button>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search creator, @handle, or title..." aria-label="Search creators">
+          <button type="button" id="searchClearBtn" class="search-clear" data-action="clear-search" aria-label="Clear search">×</button>
         </div>
       </div>
     </section>
@@ -1209,28 +1279,17 @@
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="addModalTitle">Add YouTube Creator</h2>
-        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">&times;</button>
+        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">×</button>
       </div>
       <form id="addChannelForm">
         <div class="form-field">
           <label for="channelHandleInput">YouTube Handle, Channel URL, or Channel ID *</label>
-          <input
-            type="text"
-            id="channelHandleInput"
-            class="form-input"
-            placeholder="e.g. @Veritasium, youtube.com/@Veritasium, or UC..."
-            required
-          />
+          <input type="text" id="channelHandleInput" class="form-input" placeholder="e.g. @Veritasium, youtube.com/@Veritasium, or UC..." required="">
           <p class="form-hint">Adds immediately to your dashboard and detects Live, Short (via UUSH playlist), or horizontal Video automatically when synced.</p>
         </div>
         <div class="form-field">
           <label for="channelNameInput">Display Name (Optional)</label>
-          <input
-            type="text"
-            id="channelNameInput"
-            class="form-input"
-            placeholder="e.g. Veritasium"
-          />
+          <input type="text" id="channelNameInput" class="form-input" placeholder="e.g. Veritasium">
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-action="close-modals">Cancel</button>
@@ -1245,18 +1304,12 @@
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="apiModalTitle">YouTube API &amp; Live Alerts</h2>
-        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">&times;</button>
+        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">×</button>
       </div>
       <form id="apiSettingsForm">
         <div class="form-field">
           <label for="apiKeyInput">YouTube Data API v3 Key</label>
-          <input
-            type="text"
-            id="apiKeyInput"
-            class="form-input"
-            placeholder="AIzaSy..."
-            autocomplete="off"
-          />
+          <input type="text" id="apiKeyInput" class="form-input" placeholder="AIzaSy..." autocomplete="off">
           <p class="form-hint">
             Stored locally in your browser. Leave blank for Preview Mode (opens each creator's newest-first /videos or /shorts page).
           </p>
@@ -1271,28 +1324,33 @@
         <h3>Live Stream &amp; Browser Alerts</h3>
         <div class="alert-setting-row">
           <label class="alert-setting-label" for="soundAlertToggle">
-            <input type="checkbox" id="soundAlertToggle" />
+            <input type="checkbox" id="soundAlertToggle">
             <span>Live Stream Sound Alert (Chime)</span>
           </label>
           <button type="button" class="btn btn-secondary" data-action="test-chime" style="padding: 5px 10px; font-size: 0.76rem;">
-            &#128266; Test Chime
+            🔊 Test Chime
           </button>
         </div>
 
-        <h3 style="margin-top: 14px;">Sync Across Devices via Netlify Drop</h3>
+        <h3 style="margin-top: 14px;">Sync Across Devices via GitHub</h3>
         <p class="form-hint" style="margin-bottom: 10px;">
-          Downloads a ready-to-deploy <strong>index.html</strong> with your current channels, Favorite stars, and custom card order baked into the starter lineup (your API key stays private and is never exported). Drag and drop it into Netlify Deploys so every device loads your updated list automatically.
+          Export <strong>index.html</strong> with your current channels, Favorite stars, and card order baked in, then upload it to GitHub. Other devices automatically pull the updated hosted lineup when opened—or tap <strong>Reload Hosted Lineup</strong> below anytime.
         </p>
-        <button type="button" class="btn btn-secondary" data-action="export-updated-html" style="width: 100%; margin-bottom: 6px;">
-          &#11015; Export Updated index.html for Netlify
-        </button>
+        <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 6px;">
+          <button type="button" class="btn btn-secondary" data-action="export-updated-html">
+            ⬇ Export Updated index.html
+          </button>
+          <button type="button" class="btn btn-secondary" data-action="reload-hosted-lineup">
+            ↻ Reload Hosted Lineup From GitHub
+          </button>
+        </div>
 
         <h3 style="margin-top: 14px;">Test Alerts, Notifications &amp; Live Spotlight</h3>
         <div class="sim-buttons">
-          <button type="button" class="btn btn-secondary" data-action="sim-live">&#128308; Simulate Live Stream</button>
-          <button type="button" class="btn btn-secondary" data-action="sim-upload">&#127381; Simulate New Upload</button>
+          <button type="button" class="btn btn-secondary" data-action="sim-live">🔴 Simulate Live Stream</button>
+          <button type="button" class="btn btn-secondary" data-action="sim-upload">🆕 Simulate New Upload</button>
           <button type="button" class="btn btn-secondary" data-action="enable-notifications" style="grid-column: span 2;">
-            &#128276; Enable Browser Notifications
+            🔔 Enable Browser Notifications
           </button>
         </div>
       </div>
@@ -1324,6 +1382,7 @@
 
     const KEYS = {
       CREATORS: 'creatorpulse_creators_v5',
+      STARTER_SIG: 'creatorpulse_starter_sig_v5',
       WATCHED: 'creatorpulse_watched_v5',
       SETTINGS: 'creatorpulse_settings_v5'
     };
@@ -1331,258 +1390,258 @@
     /* -------------------- Starter Creators (Auto-Updated on Export) -------------------- */
     /* STARTER_CREATORS_START */
     const STARTER_CREATORS = [
-      {
-        id: 'creator-1795907349256',
-        name: 'State Azure',
-        customName: false,
-        handle: '@stateazure',
-        channelId: 'UClKIjbgtWGzHtXhBDS_I0pg',
-        color: '#4f46e5',
-        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_nMGLMDVbeft-QGexvHnSex5GB9vZiC_FZut352RKYtksI=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'video',
-        simulatedLive: false,
-        video: {
-          videoId: 'oZPcUBcipeE',
-          title: 'The K2-155d Signal (Dark Ambient)',
-          views: '8.5K views',
-          likes: '228',
-          publishedText: '3w ago',
-          duration: '6:34',
-          thumbnailUrl: 'https://i.ytimg.com/vi/oZPcUBcipeE/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'creator-1795907304673',
-        name: 'Firebox Stove',
-        customName: false,
-        handle: '@fireboxstove',
-        channelId: 'UC6mqP1-mgcJeAfdDu4C_qyA',
-        color: '#d97706',
-        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mQGKgFMSk8zxeJxdHQXjvw5evBx0chsjobxp8W-ZtpTjk=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'short',
-        simulatedLive: false,
-        video: {
-          videoId: 'ZKNxXGQWVK8',
-          title: 'Quality Time in a Sandstone Wilderness #shorts',
-          views: '1K views',
-          likes: '78',
-          publishedText: '6h ago',
-          duration: '1:01',
-          thumbnailUrl: 'https://i.ytimg.com/vi/ZKNxXGQWVK8/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'creator-1795907175707',
-        name: 'What If',
-        customName: false,
-        handle: '@whatifscienceshow',
-        channelId: 'UCphTF9wHwhCt-BzIq-s4V-g',
-        color: '#0d9488',
-        avatarUrl: 'https://yt3.ggpht.com/WP_MOFBiMTT1ZN-rDZ85RzxSu-JXwf1e-Dyz6MwUy2arqo2uotw-MH5EeaMCAOtMFblM52QO=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'short',
-        simulatedLive: false,
-        video: {
-          videoId: 'Wls_mDPcW9M',
-          title: 'What If Earth Collided With Mars? #Shorts #Earth #Mars #Space #Science',
-          views: '35.9K views',
-          likes: '1.1K',
-          publishedText: '7h ago',
-          duration: '2:55',
-          thumbnailUrl: 'https://i.ytimg.com/vi/Wls_mDPcW9M/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'creator-1795885849221',
-        name: 'Oink',
-        customName: false,
-        handle: '@oinkforinfluencers',
-        channelId: 'UCl7I2WEOMGQqh59iG1QbhdQ',
-        color: '#2563eb',
-        avatarUrl: 'https://yt3.ggpht.com/6ugZVDxpv6jWEfUg5crqv3uOGx3H2e4LB3kQoE-gQs-JB1wMjjt70AK8Nm1n56MYJJM2c-6wJQ=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'short',
-        simulatedLive: false,
-        video: {
-          videoId: 'OFjQuGqyJ-I',
-          title: "Should you use Amazon's AI video titles? #amazoninfluencer",
-          views: '382 views',
-          likes: '12',
-          publishedText: '3d ago',
-          duration: '1:19',
-          thumbnailUrl: 'https://i.ytimg.com/vi/OFjQuGqyJ-I/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'creator-1795880881880',
-        name: 'Fix369',
-        customName: false,
-        handle: '@fix.369',
-        channelId: 'UChKxV8Ak8729MwJ5F7Er0Eg',
-        color: '#0284c7',
-        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mu1-G1dMKDDzQRkuIF7zDuyTsi-vBwr21tawXoww20Ng=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'video',
-        simulatedLive: false,
-        video: {
-          videoId: 'NFIcX_woo-g',
-          title: 'GTA 6: How to Change Helmet Style on PS5 & Xbox | Tutorial',
-          views: '579 views',
-          likes: '3',
-          publishedText: '1d ago',
-          duration: '1:20',
-          thumbnailUrl: 'https://i.ytimg.com/vi/NFIcX_woo-g/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'kara-and-nate',
-        name: 'Kara and Nate',
-        customName: false,
-        handle: '@karaandnate',
-        channelId: 'UC4ijq8Cg-8zQKx8OH12dUSw',
-        color: '#0d9488',
-        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mpCv-nGurUMcHMNljVnKPO6g7bF79U6Bn1N9klH5Uq6ZY=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'video',
-        simulatedLive: false,
-        video: {
-          videoId: '1-lMqXJGbEs',
-          title: 'THIS IS HOW IT ENDED (Mongol Rally Finale)',
-          views: '1.2M views',
-          likes: '36.2K',
-          publishedText: '1w ago',
-          duration: '49:22',
-          thumbnailUrl: 'https://i.ytimg.com/vi/1-lMqXJGbEs/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'walk-with-me-tim',
-        name: 'Walk With Me Tim',
-        customName: false,
-        handle: '@walkwithmetim',
-        channelId: 'UCds9ox_aTIGDCpB6rODmS7w',
-        color: '#d97706',
-        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_k1-LwJXmmrvf4S08xjzVFJPHrAi3UrBVwAgyAhs4i9cw=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'video',
-        simulatedLive: false,
-        video: {
-          videoId: 'jfe151aVv6U',
-          title: 'I Stayed at the World’s Best Hotel!',
-          views: '605.7K views',
-          likes: '18.7K',
-          publishedText: '6d ago',
-          duration: '28:36',
-          thumbnailUrl: 'https://i.ytimg.com/vi/jfe151aVv6U/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'trevor-nace',
-        name: 'Trevor Nace',
-        customName: false,
-        handle: '@trevornace',
-        channelId: 'UCU5pjAzVVE68WbU9KbAB6QA',
-        color: '#4f46e5',
-        avatarUrl: 'https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'video',
-        simulatedLive: false,
-        video: {
-          videoId: '8bpjDoniR-Y',
-          title: "What To Do If Your AirPods / AirPods Pro Won't Connect?",
-          views: '118 views',
-          likes: '15',
-          publishedText: '1h ago',
-          duration: '2:40',
-          thumbnailUrl: 'https://i.ytimg.com/vi/8bpjDoniR-Y/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'daily-dose-of-internet',
-        name: 'Daily Dose Of Internet',
-        customName: false,
-        handle: '@dailydoseofinternet',
-        channelId: 'UCdC0An4ZPNr_YiFiYoVbwaw',
-        color: '#0284c7',
-        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mVwCEqEf7Z9yboWxEOFXZMQWIRWMmgZy8ILLAj8_VnOfo=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'video',
-        simulatedLive: false,
-        video: {
-          videoId: 'V9H3mmB6fBM',
-          title: 'The Sun Deleted Her',
-          views: '1.3M views',
-          likes: '23.5K',
-          publishedText: '1d ago',
-          duration: '15:15',
-          thumbnailUrl: 'https://i.ytimg.com/vi/V9H3mmB6fBM/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'mrwhosetheboss',
-        name: 'Mrwhosetheboss',
-        customName: false,
-        handle: '@mrwhosetheboss',
-        channelId: 'UCMiJRAwDNSNzuYeN2uWa0pA',
-        color: '#7c3aed',
-        avatarUrl: 'https://yt3.ggpht.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'short',
-        simulatedLive: false,
-        video: {
-          videoId: 'KfLqv_aqybY',
-          title: "How many times I've been asked for a free phone.",
-          views: '4.3M views',
-          likes: '202.4K',
-          publishedText: '2d ago',
-          duration: '1:00',
-          thumbnailUrl: 'https://i.ytimg.com/vi/KfLqv_aqybY/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'mkbhd',
-        name: 'Marques Brownlee',
-        customName: false,
-        handle: '@mkbhd',
-        channelId: 'UCBJycsmduvYEL83R_U4JriQ',
-        color: '#dc2626',
-        avatarUrl: 'https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'video',
-        simulatedLive: false,
-        video: {
-          videoId: 'ZvqYNSnsIDY',
-          title: 'Welcome to MKBHQ! The Ultimate Video Studio Tour',
-          views: '3.3M views',
-          likes: '93.9K',
-          publishedText: '1d ago',
-          duration: '30:22',
-          thumbnailUrl: 'https://i.ytimg.com/vi/ZvqYNSnsIDY/maxresdefault.jpg'
-        }
-      },
-      {
-        id: 'jerryrigeverything',
-        name: 'JerryRigEverything',
-        customName: false,
-        handle: '@jerryrigeverything',
-        channelId: 'UCWFKCr40YwOZQx8FHU_ZqqQ',
-        color: '#475569',
-        avatarUrl: 'https://yt3.ggpht.com/ebXyJhsgpfIHg4PXw3eSFTeSx6Ud1us26Gwgshe9jPBvSu82SpQkFmc1GK7q2Go2KJePYQ5Icg=s88-c-k-c0x00ffffff-no-rj',
-        isFavorite: false,
-        format: 'video',
-        simulatedLive: false,
-        video: {
-          videoId: 'wr6Qmp1jDkE',
-          title: 'We grew something special this year...',
-          views: '712.5K views',
-          likes: '11K',
-          publishedText: '5d ago',
-          duration: '26:23',
-          thumbnailUrl: 'https://i.ytimg.com/vi/wr6Qmp1jDkE/maxresdefault.jpg'
-        }
-      }
+          {
+                "id": "creator-1795907349256",
+                "name": "State Azure",
+                "customName": false,
+                "handle": "@stateazure",
+                "channelId": "UClKIjbgtWGzHtXhBDS_I0pg",
+                "color": "#4f46e5",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_nMGLMDVbeft-QGexvHnSex5GB9vZiC_FZut352RKYtksI=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "oZPcUBcipeE",
+                      "title": "The K2-155d Signal (Dark Ambient)",
+                      "views": "8.5K views",
+                      "likes": "228",
+                      "publishedText": "3w ago",
+                      "duration": "6:34",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/oZPcUBcipeE/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "creator-1795907304673",
+                "name": "Firebox Stove",
+                "customName": false,
+                "handle": "@fireboxstove",
+                "channelId": "UC6mqP1-mgcJeAfdDu4C_qyA",
+                "color": "#d97706",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mQGKgFMSk8zxeJxdHQXjvw5evBx0chsjobxp8W-ZtpTjk=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "short",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "ZKNxXGQWVK8",
+                      "title": "Quality Time in a Sandstone Wilderness #shorts",
+                      "views": "1K views",
+                      "likes": "78",
+                      "publishedText": "6h ago",
+                      "duration": "1:01",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/ZKNxXGQWVK8/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "creator-1795907175707",
+                "name": "What If",
+                "customName": false,
+                "handle": "@whatifscienceshow",
+                "channelId": "UCphTF9wHwhCt-BzIq-s4V-g",
+                "color": "#0d9488",
+                "avatarUrl": "https://yt3.ggpht.com/WP_MOFBiMTT1ZN-rDZ85RzxSu-JXwf1e-Dyz6MwUy2arqo2uotw-MH5EeaMCAOtMFblM52QO=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "short",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "Wls_mDPcW9M",
+                      "title": "What If Earth Collided With Mars? #Shorts #Earth #Mars #Space #Science",
+                      "views": "35.9K views",
+                      "likes": "1.1K",
+                      "publishedText": "7h ago",
+                      "duration": "2:55",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/Wls_mDPcW9M/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "creator-1795885849221",
+                "name": "Oink",
+                "customName": false,
+                "handle": "@oinkforinfluencers",
+                "channelId": "UCl7I2WEOMGQqh59iG1QbhdQ",
+                "color": "#2563eb",
+                "avatarUrl": "https://yt3.ggpht.com/6ugZVDxpv6jWEfUg5crqv3uOGx3H2e4LB3kQoE-gQs-JB1wMjjt70AK8Nm1n56MYJJM2c-6wJQ=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "short",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "OFjQuGqyJ-I",
+                      "title": "Should you use Amazon's AI video titles? #amazoninfluencer",
+                      "views": "382 views",
+                      "likes": "12",
+                      "publishedText": "3d ago",
+                      "duration": "1:19",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/OFjQuGqyJ-I/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "creator-1795880881880",
+                "name": "Fix369",
+                "customName": false,
+                "handle": "@fix.369",
+                "channelId": "UChKxV8Ak8729MwJ5F7Er0Eg",
+                "color": "#0284c7",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mu1-G1dMKDDzQRkuIF7zDuyTsi-vBwr21tawXoww20Ng=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "NFIcX_woo-g",
+                      "title": "GTA 6: How to Change Helmet Style on PS5 & Xbox | Tutorial",
+                      "views": "579 views",
+                      "likes": "3",
+                      "publishedText": "1d ago",
+                      "duration": "1:20",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/NFIcX_woo-g/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "kara-and-nate",
+                "name": "Kara and Nate",
+                "customName": false,
+                "handle": "@karaandnate",
+                "channelId": "UC4ijq8Cg-8zQKx8OH12dUSw",
+                "color": "#0d9488",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mpCv-nGurUMcHMNljVnKPO6g7bF79U6Bn1N9klH5Uq6ZY=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "1-lMqXJGbEs",
+                      "title": "THIS IS HOW IT ENDED (Mongol Rally Finale)",
+                      "views": "1.2M views",
+                      "likes": "36.2K",
+                      "publishedText": "1w ago",
+                      "duration": "49:22",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/1-lMqXJGbEs/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "walk-with-me-tim",
+                "name": "Walk With Me Tim",
+                "customName": false,
+                "handle": "@walkwithmetim",
+                "channelId": "UCds9ox_aTIGDCpB6rODmS7w",
+                "color": "#d97706",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_k1-LwJXmmrvf4S08xjzVFJPHrAi3UrBVwAgyAhs4i9cw=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "jfe151aVv6U",
+                      "title": "I Stayed at the World’s Best Hotel!",
+                      "views": "605.7K views",
+                      "likes": "18.7K",
+                      "publishedText": "6d ago",
+                      "duration": "28:36",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/jfe151aVv6U/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "trevor-nace",
+                "name": "Trevor Nace",
+                "customName": false,
+                "handle": "@trevornace",
+                "channelId": "UCU5pjAzVVE68WbU9KbAB6QA",
+                "color": "#4f46e5",
+                "avatarUrl": "https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "8bpjDoniR-Y",
+                      "title": "What To Do If Your AirPods / AirPods Pro Won't Connect?",
+                      "views": "118 views",
+                      "likes": "15",
+                      "publishedText": "1h ago",
+                      "duration": "2:40",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/8bpjDoniR-Y/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "daily-dose-of-internet",
+                "name": "Daily Dose Of Internet",
+                "customName": false,
+                "handle": "@dailydoseofinternet",
+                "channelId": "UCdC0An4ZPNr_YiFiYoVbwaw",
+                "color": "#0284c7",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mVwCEqEf7Z9yboWxEOFXZMQWIRWMmgZy8ILLAj8_VnOfo=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "V9H3mmB6fBM",
+                      "title": "The Sun Deleted Her",
+                      "views": "1.3M views",
+                      "likes": "23.5K",
+                      "publishedText": "1d ago",
+                      "duration": "15:15",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/V9H3mmB6fBM/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "mrwhosetheboss",
+                "name": "Mrwhosetheboss",
+                "customName": false,
+                "handle": "@mrwhosetheboss",
+                "channelId": "UCMiJRAwDNSNzuYeN2uWa0pA",
+                "color": "#7c3aed",
+                "avatarUrl": "https://yt3.ggpht.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "short",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "KfLqv_aqybY",
+                      "title": "How many times I've been asked for a free phone.",
+                      "views": "4.3M views",
+                      "likes": "202.4K",
+                      "publishedText": "2d ago",
+                      "duration": "1:00",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/KfLqv_aqybY/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "mkbhd",
+                "name": "Marques Brownlee",
+                "customName": false,
+                "handle": "@mkbhd",
+                "channelId": "UCBJycsmduvYEL83R_U4JriQ",
+                "color": "#dc2626",
+                "avatarUrl": "https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "ZvqYNSnsIDY",
+                      "title": "Welcome to MKBHQ! The Ultimate Video Studio Tour",
+                      "views": "3.3M views",
+                      "likes": "93.9K",
+                      "publishedText": "1d ago",
+                      "duration": "30:22",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/ZvqYNSnsIDY/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "jerryrigeverything",
+                "name": "JerryRigEverything",
+                "customName": false,
+                "handle": "@jerryrigeverything",
+                "channelId": "UCWFKCr40YwOZQx8FHU_ZqqQ",
+                "color": "#475569",
+                "avatarUrl": "https://yt3.ggpht.com/ebXyJhsgpfIHg4PXw3eSFTeSx6Ud1us26Gwgshe9jPBvSu82SpQkFmc1GK7q2Go2KJePYQ5Icg=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "wr6Qmp1jDkE",
+                      "title": "We grew something special this year...",
+                      "views": "712.5K views",
+                      "likes": "11K",
+                      "publishedText": "5d ago",
+                      "duration": "26:23",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/wr6Qmp1jDkE/maxresdefault.jpg"
+                }
+          }
     ];
     /* STARTER_CREATORS_END */
 
@@ -1753,7 +1812,14 @@
       };
     }
 
-    /* -------------------- Persistence -------------------- */
+    /* -------------------- Starter Lineup Signature & Persistence -------------------- */
+    function computeStarterSignature(list) {
+      if (!Array.isArray(list)) return '';
+      return list
+        .map((c) => `${c.id || ''}|${c.channelId || c.handle || ''}|${c.isFavorite ? '1' : '0'}`)
+        .join('::');
+    }
+
     function persistCreators() {
       storage.set(KEYS.CREATORS, JSON.stringify(appState.creators));
     }
@@ -1766,27 +1832,22 @@
       storage.set(KEYS.SETTINGS, JSON.stringify(appState.settings));
     }
 
+    function loadHostedStarterLineup(notify = false) {
+      const currentStarterSig = computeStarterSignature(STARTER_CREATORS);
+      appState.creators = JSON.parse(JSON.stringify(STARTER_CREATORS)).map((c) => ({
+        ...c,
+        isFavorite: Boolean(c.isFavorite),
+        format: normalizeFormat(c),
+        simulatedLive: false
+      }));
+      persistCreators();
+      storage.set(KEYS.STARTER_SIG, currentStarterSig);
+      if (notify) {
+        showToast(`Loaded ${appState.creators.length} channels from hosted GitHub lineup`);
+      }
+    }
+
     function initState() {
-      let savedCreators = null;
-      try {
-        const raw = storage.get(KEYS.CREATORS);
-        if (raw) savedCreators = JSON.parse(raw);
-      } catch (e) {
-        savedCreators = null;
-      }
-
-      if (Array.isArray(savedCreators) && savedCreators.length > 0) {
-        appState.creators = savedCreators.map((c) => ({
-          ...c,
-          isFavorite: Boolean(c.isFavorite),
-          format: normalizeFormat(c),
-          simulatedLive: Boolean(c.simulatedLive)
-        }));
-      } else {
-        appState.creators = JSON.parse(JSON.stringify(STARTER_CREATORS));
-        persistCreators();
-      }
-
       try {
         const rawWatched = storage.get(KEYS.WATCHED);
         if (rawWatched) appState.watched = JSON.parse(rawWatched) || {};
@@ -1804,6 +1865,35 @@
         }
       } catch (e) {
         // Keep default settings
+      }
+
+      const currentStarterSig = computeStarterSignature(STARTER_CREATORS);
+      const lastLoadedStarterSig = storage.get(KEYS.STARTER_SIG) || '';
+
+      let savedCreators = null;
+      try {
+        const raw = storage.get(KEYS.CREATORS);
+        if (raw) savedCreators = JSON.parse(raw);
+      } catch (e) {
+        savedCreators = null;
+      }
+
+      // If the hosted HTML file has a newer STARTER_CREATORS lineup than what this device last saw,
+      // automatically adopt the updated hosted lineup while keeping this device's API key & settings.
+      if (currentStarterSig && currentStarterSig !== lastLoadedStarterSig) {
+        loadHostedStarterLineup(false);
+        return;
+      }
+
+      if (Array.isArray(savedCreators) && savedCreators.length > 0) {
+        appState.creators = savedCreators.map((c) => ({
+          ...c,
+          isFavorite: Boolean(c.isFavorite),
+          format: normalizeFormat(c),
+          simulatedLive: Boolean(c.simulatedLive)
+        }));
+      } else {
+        loadHostedStarterLineup(false);
       }
     }
 
@@ -1874,6 +1964,9 @@
         }
 
         rawHtml = rawHtml.replace(markerRegex, replacementBlock);
+
+        // Mark this device as synced to the exported signature too
+        storage.set(KEYS.STARTER_SIG, computeStarterSignature(bakedCreators));
 
         const blob = new Blob([rawHtml], { type: 'text/html;charset=utf-8' });
         const downloadUrl = URL.createObjectURL(blob);
@@ -2048,7 +2141,6 @@
       try {
         const res = await fetch(url);
         if (!res.ok) {
-          // 404 means the channel has no Shorts playlist at all -> definitely not a Short
           if (res.status === 404) return false;
           return null;
         }
@@ -2061,7 +2153,7 @@
 
     /* -------------------- Dedicated Active Live Stream Check -------------------- */
     async function findActiveLiveVideoId(channelId, uploadsPlaylistId, apiKey) {
-      // 1. Check recent uploads (top 5) first — zero extra quota beyond 1 unit
+      // 1. Check recent uploads (top 5) first — zero extra search quota
       if (uploadsPlaylistId) {
         try {
           const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=5&key=${encodeURIComponent(apiKey)}`;
@@ -2232,8 +2324,6 @@
             detectedFormat = 'live';
             durationFormatted = 'LIVE';
           } else if (parsedDur.totalSeconds > 0 && parsedDur.totalSeconds <= 180) {
-            // Sub-3-minute upload: verify against the channel's UUSH Shorts playlist
-            // so horizontal 16:9 videos under 3 min (e.g., Trevor Nace tutorials) stay 'video'
             const inShortsPlaylist = await isVideoInShortsPlaylist(creator.channelId, videoId, apiKey);
             if (inShortsPlaylist === true) {
               detectedFormat = 'short';
@@ -2244,7 +2334,6 @@
             }
             durationFormatted = parsedDur.formatted !== 'NEW' ? parsedDur.formatted : (detectedFormat === 'short' ? 'SHORT' : 'VIDEO');
           } else {
-            // Uploads > 180 seconds are always long-form videos
             detectedFormat = 'video';
             durationFormatted = parsedDur.formatted;
           }
@@ -2263,7 +2352,6 @@
         thumbnailUrl: thumbUrl
       };
 
-      // Trigger browser notification if creator newly went live or posted a brand-new video
       if (detectedFormat === 'live' && prevFormat !== 'live') {
         sendBrowserNotification(`🔴 ${creator.name} is LIVE!`, title);
       } else if (prevVideoId && videoId && prevVideoId !== videoId) {
@@ -2647,6 +2735,13 @@
         syncAllCreators(false);
       } else if (action === 'export-updated-html') {
         exportUpdatedIndexHtml();
+      } else if (action === 'reload-hosted-lineup') {
+        loadHostedStarterLineup(true);
+        renderGrid();
+        closeAllModals();
+        if (hasActiveApiKey()) {
+          syncAllCreators(false);
+        }
       } else if (action === 'toggle-sound-alert') {
         appState.settings.soundAlert = !appState.settings.soundAlert;
         persistSettings();
@@ -3008,5 +3103,5 @@
       syncAllCreators(true);
     }
   </script>
-</body>
-</html>
+
+</body></html>
