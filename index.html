@@ -1179,9 +1179,9 @@ document.addEventListener('click',function(event){
         <div class="brand-title-wrap">
           <h1>
             <span>CreatorPulse</span>
-            <span id="modePill" class="status-pill">
+            <span id="modePill" class="status-pill is-live-api">
               <span class="dot"></span>
-              <span id="modePillText">Preview Mode (Sample Data)</span>
+              <span id="modePillText">Live API</span>
             </span>
           </h1>
           <p class="brand-subtitle">Track favorite YouTube creators, horizontal videos, Shorts, and live streams</p>
@@ -1190,7 +1190,7 @@ document.addEventListener('click',function(event){
 
       <div class="header-actions">
         <button type="button" class="btn btn-secondary" data-action="refresh-all">↻ Refresh</button>
-        <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn" data-action="toggle-sound-alert" title="Toggle live stream sound chime">🔇 Sound Off</button>
+        <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn is-armed" data-action="toggle-sound-alert" title="Toggle live stream sound chime">🔊 Sound Armed</button>
         <button type="button" class="btn btn-secondary" data-action="export-updated-html" title="Download index.html with your current channels, favorites, and order baked in">
           ⬇ Export index.html
         </button>
@@ -1227,13 +1227,13 @@ document.addEventListener('click',function(event){
     <section class="toolbar" aria-label="Dashboard filters and sorting">
       <div class="filter-pills" role="tablist">
         <button type="button" class="pill-btn active" data-action="set-filter" data-filter="all">
-          All (<span id="countAll">8</span>)
+          All (<span id="countAll">13</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="unwatched">
           Unwatched (<span id="countUnwatched">8</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="watched">
-          Watched (<span id="countWatched">0</span>)
+          Watched (<span id="countWatched">5</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="favorites">
           ★ Favorites (<span id="countFavorites">0</span>)
@@ -1242,10 +1242,10 @@ document.addEventListener('click',function(event){
           🔴 Live (<span id="countLive">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="short">
-          ⚡ Shorts (<span id="countShorts">1</span>)
+          ⚡ Shorts (<span id="countShorts">3</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="video">
-          🎬 Videos (<span id="countVideos">7</span>)
+          🎬 Videos (<span id="countVideos">10</span>)
         </button>
       </div>
 
@@ -1383,171 +1383,276 @@ document.addEventListener('click',function(event){
     /* STARTER_CREATORS_START */
     const STARTER_CREATORS = [
           {
-                "id": "kara-and-nate",
-                "name": "Kara and Nate",
+                "id": "creator-1795852056535",
+                "name": "Jonny DIY",
                 "customName": false,
-                "handle": "@KaraandNate",
-                "channelId": "",
-                "color": "#0d9488",
-                "avatarUrl": "",
+                "handle": "@jonnydiy",
+                "channelId": "UCqKBj1cg2agtDD-hiqy6lAg",
+                "color": "#059669",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_lvI4d06pTNSs3nRDphbhJDGoaJW_aNPB0Nka_LupbHlQ=s88-c-k-c0x00ffffff-no-rj",
                 "isFavorite": false,
                 "format": "video",
                 "simulatedLive": false,
                 "video": {
-                      "videoId": "",
-                      "title": "72 Hours Inside the World’s Most Remote Luxury Train Journey",
-                      "views": "618K views",
-                      "likes": "24K",
-                      "publishedText": "2 days ago",
-                      "duration": "26:15",
-                      "thumbnailUrl": ""
+                      "videoId": "-C0ozZCGwjo",
+                      "title": "How to Clean a Bathroom Exhaust Fan - Quick & Easy DIY!",
+                      "views": "1.2K views",
+                      "likes": "43",
+                      "publishedText": "6d ago",
+                      "duration": "5:34",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/-C0ozZCGwjo/maxresdefault.jpg"
                 }
           },
           {
-                "id": "walk-with-me-tim",
-                "name": "Walk With Me Tim",
+                "id": "creator-1795851841700",
+                "name": "Andrei Jikh",
                 "customName": false,
-                "handle": "@WalkWithMeTim",
-                "channelId": "",
+                "handle": "@andreijikh",
+                "channelId": "UCGy7SkBjcIAgTiwkXEtPnYg",
+                "color": "#4f46e5",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_ldXUfcuEwHnjU5vc9I6i-aTCPS0AuLBajd_RoNKhhHGnY=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "short",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "eHGEV_aIWdM",
+                      "title": "The New Monetary Order",
+                      "views": "14.4K views",
+                      "likes": "679",
+                      "publishedText": "8h ago",
+                      "duration": "1:09",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/eHGEV_aIWdM/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "creator-1795817404436",
+                "name": "Ascension PCA",
+                "customName": false,
+                "handle": "@ascensionpca",
+                "channelId": "UC8Wh1CNNx6jkKLdM16faRjA",
                 "color": "#d97706",
-                "avatarUrl": "",
+                "avatarUrl": "https://yt3.ggpht.com/8bAZegLTEweT6433mUCLdmEgDBFePlSfMbyveZUyUlMxAIrHsnibxnaARtI-9kAAtPIsskQBVIQ=s88-c-k-c0x00ffffff-no-rj",
                 "isFavorite": false,
                 "format": "video",
                 "simulatedLive": false,
                 "video": {
-                      "videoId": "",
-                      "title": "I Stayed in a $4,500/Night Penthouse Suite — Was It Worth It?",
-                      "views": "389K views",
-                      "likes": "15K",
-                      "publishedText": "2 days ago",
-                      "duration": "22:40",
-                      "thumbnailUrl": ""
+                      "videoId": "nxIVs6dI5xw",
+                      "title": "Sunday Worship November 29, 2026",
+                      "views": "0 views",
+                      "likes": "—",
+                      "publishedText": "6h ago",
+                      "duration": "NEW",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/nxIVs6dI5xw/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "creator-1795815642204",
+                "name": "Oink",
+                "customName": false,
+                "handle": "@oinkforinfluencers",
+                "channelId": "UCl7I2WEOMGQqh59iG1QbhdQ",
+                "color": "#0d9488",
+                "avatarUrl": "https://yt3.ggpht.com/6ugZVDxpv6jWEfUg5crqv3uOGx3H2e4LB3kQoE-gQs-JB1wMjjt70AK8Nm1n56MYJJM2c-6wJQ=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "short",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "OFjQuGqyJ-I",
+                      "title": "Should you use Amazon's AI video titles? #amazoninfluencer",
+                      "views": "351 views",
+                      "likes": "12",
+                      "publishedText": "2d ago",
+                      "duration": "1:19",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/OFjQuGqyJ-I/maxresdefault.jpg"
                 }
           },
           {
                 "id": "trevor-nace",
                 "name": "Trevor Nace",
                 "customName": false,
-                "handle": "@TrevorNace",
-                "channelId": "",
+                "handle": "@trevornace",
+                "channelId": "UCU5pjAzVVE68WbU9KbAB6QA",
                 "color": "#4f46e5",
-                "avatarUrl": "",
+                "avatarUrl": "https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj",
                 "isFavorite": false,
                 "format": "video",
                 "simulatedLive": false,
                 "video": {
-                      "videoId": "",
-                      "title": "How to Fix iPhone Battery Drain Fast After iOS Update (2-Min Guide)",
-                      "views": "96K views",
-                      "likes": "4.1K",
-                      "publishedText": "6 hours ago",
-                      "duration": "2:18",
-                      "thumbnailUrl": ""
+                      "videoId": "QY4K6IjurkE",
+                      "title": "How To Make Your iPhone Keyboard Bigger And Easier To Type",
+                      "views": "32.9K views",
+                      "likes": "630",
+                      "publishedText": "9h ago",
+                      "duration": "4:36",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/QY4K6IjurkE/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "creator-1795808135680",
+                "name": "Fix369",
+                "customName": false,
+                "handle": "@fix.369",
+                "channelId": "UChKxV8Ak8729MwJ5F7Er0Eg",
+                "color": "#4f46e5",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mu1-G1dMKDDzQRkuIF7zDuyTsi-vBwr21tawXoww20Ng=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "NFIcX_woo-g",
+                      "title": "GTA 6: How to Change Helmet Style on PS5 & Xbox | Tutorial",
+                      "views": "174 views",
+                      "likes": "2",
+                      "publishedText": "10h ago",
+                      "duration": "1:20",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/NFIcX_woo-g/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "captain-steeeve",
+                "name": "Captain Steeeve",
+                "customName": false,
+                "handle": "@captainsteeeve",
+                "channelId": "UCx8Thl4BbkOwslTGXzPJx0A",
+                "color": "#2563eb",
+                "avatarUrl": "https://yt3.ggpht.com/ZthWZhdCwkSh01U1B6THjpfsYhwIgoe5Qpsuioi8y5xVpYX3AHOPa7ShZD01eK4if02t5ya9UQ=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "o5TxikOMESM",
+                      "title": "A Go-Around Turns Into a Fuel Emergency at JFK",
+                      "views": "164.2K views",
+                      "likes": "5.2K",
+                      "publishedText": "12h ago",
+                      "duration": "15:36",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/o5TxikOMESM/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "kara-and-nate",
+                "name": "Kara and Nate",
+                "customName": false,
+                "handle": "@karaandnate",
+                "channelId": "UC4ijq8Cg-8zQKx8OH12dUSw",
+                "color": "#0d9488",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mpCv-nGurUMcHMNljVnKPO6g7bF79U6Bn1N9klH5Uq6ZY=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "1-lMqXJGbEs",
+                      "title": "THIS IS HOW IT ENDED (Mongol Rally Finale)",
+                      "views": "1.2M views",
+                      "likes": "35.9K",
+                      "publishedText": "6d ago",
+                      "duration": "49:22",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/1-lMqXJGbEs/maxresdefault.jpg"
+                }
+          },
+          {
+                "id": "walk-with-me-tim",
+                "name": "Walk With Me Tim",
+                "customName": false,
+                "handle": "@walkwithmetim",
+                "channelId": "UCds9ox_aTIGDCpB6rODmS7w",
+                "color": "#d97706",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_k1-LwJXmmrvf4S08xjzVFJPHrAi3UrBVwAgyAhs4i9cw=s88-c-k-c0x00ffffff-no-rj",
+                "isFavorite": false,
+                "format": "video",
+                "simulatedLive": false,
+                "video": {
+                      "videoId": "jfe151aVv6U",
+                      "title": "I Stayed at the World’s Best Hotel!",
+                      "views": "578.9K views",
+                      "likes": "18.4K",
+                      "publishedText": "5d ago",
+                      "duration": "28:36",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/jfe151aVv6U/maxresdefault.jpg"
                 }
           },
           {
                 "id": "daily-dose-of-internet",
-                "name": "Daily Dose of Internet",
+                "name": "Daily Dose Of Internet",
                 "customName": false,
-                "handle": "@DailyDoseOfInternet",
-                "channelId": "",
+                "handle": "@dailydoseofinternet",
+                "channelId": "UCdC0An4ZPNr_YiFiYoVbwaw",
                 "color": "#0284c7",
-                "avatarUrl": "",
-                "isFavorite": false,
-                "format": "short",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "",
-                      "title": "This Optical Illusion Fooled Everyone #shorts",
-                      "views": "1.9M views",
-                      "likes": "88K",
-                      "publishedText": "1 day ago",
-                      "duration": "0:42",
-                      "thumbnailUrl": ""
-                }
-          },
-          {
-                "id": "the-navigators",
-                "name": "The Navigators",
-                "customName": false,
-                "handle": "@TheNavigators",
-                "channelId": "",
-                "color": "#059669",
-                "avatarUrl": "",
+                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mVwCEqEf7Z9yboWxEOFXZMQWIRWMmgZy8ILLAj8_VnOfo=s88-c-k-c0x00ffffff-no-rj",
                 "isFavorite": false,
                 "format": "video",
                 "simulatedLive": false,
                 "video": {
-                      "videoId": "",
-                      "title": "Off-Grid Overland Expedition Through Mountain Passes",
-                      "views": "112K views",
-                      "likes": "6.7K",
-                      "publishedText": "3 days ago",
-                      "duration": "29:45",
-                      "thumbnailUrl": ""
+                      "videoId": "V9H3mmB6fBM",
+                      "title": "The Sun Deleted Her",
+                      "views": "783.6K views",
+                      "likes": "16K",
+                      "publishedText": "11h ago",
+                      "duration": "15:15",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/V9H3mmB6fBM/maxresdefault.jpg"
                 }
           },
           {
                 "id": "mrwhosetheboss",
                 "name": "Mrwhosetheboss",
                 "customName": false,
-                "handle": "@Mrwhosetheboss",
-                "channelId": "",
+                "handle": "@mrwhosetheboss",
+                "channelId": "UCMiJRAwDNSNzuYeN2uWa0pA",
                 "color": "#7c3aed",
-                "avatarUrl": "",
+                "avatarUrl": "https://yt3.ggpht.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s88-c-k-c0x00ffffff-no-rj",
                 "isFavorite": false,
-                "format": "video",
+                "format": "short",
                 "simulatedLive": false,
                 "video": {
-                      "videoId": "",
-                      "title": "I Bought the Weirdest Future Tech Gadgets on the Internet!",
-                      "views": "2.7M views",
-                      "likes": "124K",
-                      "publishedText": "2 days ago",
-                      "duration": "19:37",
-                      "thumbnailUrl": ""
+                      "videoId": "KfLqv_aqybY",
+                      "title": "How many times I've been asked for a free phone.",
+                      "views": "4M views",
+                      "likes": "188.4K",
+                      "publishedText": "1d ago",
+                      "duration": "1:00",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/KfLqv_aqybY/maxresdefault.jpg"
                 }
           },
           {
                 "id": "mkbhd",
-                "name": "MKBHD",
+                "name": "Marques Brownlee",
                 "customName": false,
                 "handle": "@mkbhd",
-                "channelId": "",
+                "channelId": "UCBJycsmduvYEL83R_U4JriQ",
                 "color": "#dc2626",
-                "avatarUrl": "",
+                "avatarUrl": "https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s88-c-k-c0x00ffffff-no-rj",
                 "isFavorite": false,
                 "format": "video",
                 "simulatedLive": false,
                 "video": {
-                      "videoId": "",
-                      "title": "The Flagship Smartphone Camera Blind Test Results!",
-                      "views": "2.1M views",
-                      "likes": "97K",
-                      "publishedText": "3 days ago",
-                      "duration": "16:48",
-                      "thumbnailUrl": ""
+                      "videoId": "ZvqYNSnsIDY",
+                      "title": "Welcome to MKBHQ! The Ultimate Video Studio Tour",
+                      "views": "2.2M views",
+                      "likes": "72.6K",
+                      "publishedText": "13h ago",
+                      "duration": "30:22",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/ZvqYNSnsIDY/maxresdefault.jpg"
                 }
           },
           {
                 "id": "jerryrigeverything",
                 "name": "JerryRigEverything",
                 "customName": false,
-                "handle": "@JerryRigEverything",
-                "channelId": "",
+                "handle": "@jerryrigeverything",
+                "channelId": "UCWFKCr40YwOZQx8FHU_ZqqQ",
                 "color": "#475569",
-                "avatarUrl": "",
+                "avatarUrl": "https://yt3.ggpht.com/ebXyJhsgpfIHg4PXw3eSFTeSx6Ud1us26Gwgshe9jPBvSu82SpQkFmc1GK7q2Go2KJePYQ5Icg=s88-c-k-c0x00ffffff-no-rj",
                 "isFavorite": false,
                 "format": "video",
                 "simulatedLive": false,
                 "video": {
-                      "videoId": "",
-                      "title": "Flagship Durability Test — Does the Titanium Frame Survive?",
-                      "views": "1.3M views",
-                      "likes": "64K",
-                      "publishedText": "4 days ago",
-                      "duration": "11:53",
-                      "thumbnailUrl": ""
+                      "videoId": "wr6Qmp1jDkE",
+                      "title": "We grew something special this year...",
+                      "views": "686.8K views",
+                      "likes": "10.8K",
+                      "publishedText": "4d ago",
+                      "duration": "26:23",
+                      "thumbnailUrl": "https://i.ytimg.com/vi/wr6Qmp1jDkE/maxresdefault.jpg"
                 }
           }
     ];
