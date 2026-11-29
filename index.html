@@ -1600,6 +1600,9 @@
       </div>
 
       <div class="toolbar-right">
+        <button type="button" id="autoHideWatchedBtn" class="sort-btn is-autohide-on" data-action="toggle-autohide-watched">
+          &#128065; Auto-Hide Watched: On
+        </button>
         <button type="button" id="sortOrderBtn" class="sort-btn is-newest-sort" data-action="toggle-sort">
           Sort: &#127381; Newest Upload
         </button>
@@ -3093,7 +3096,6 @@
           </div>
         </div>
       `).join('');
-    }
     }
 
     function renderLiveSpotlight() {
