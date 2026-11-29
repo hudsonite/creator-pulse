@@ -1,86 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>(function(){
-function slug(s){
-  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
-  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
-}
-function findHashTarget(hash){
-  if(!hash||hash==='#')return null;
-  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
-  var dec=raw;
-  try{dec=decodeURIComponent(raw);}catch(e){}
-  var el=document.getElementById(raw)||document.getElementById(dec);
-  if(el)return el;
-  try{
-    if(typeof CSS!=='undefined'&&CSS.escape){
-      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
-         document.querySelector('[name="'+CSS.escape(dec)+'"]');
-    }else{
-      var named=document.getElementsByName(raw);
-      if(named&&named.length>0)return named[0];
-    }
-  }catch(e){}
-  if(el)return el;
-  var targetSlug=slug(dec);
-  if(targetSlug){
-    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
-    for(var i=0;i<headings.length;i++){
-      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
-    }
-  }
-  return null;
-}
-function getInPageHash(a,href){
-  if(href.charAt(0)==='#')return href;
-  try{
-    var u=new URL(href,window.location.href);
-    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
-      return u.hash;
-    }
-  }catch(e){}
-  return null;
-}
-function findAnchor(target){
-  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
-  return el&&typeof el.closest==='function'?el.closest('a'):null;
-}
-function configureAnchor(a){
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  if(getInPageHash(a,href)!==null)return;
-  var t=a.getAttribute('target');
-  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
-  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
-}
-function configureAllAnchors(){
-  var anchors=document.querySelectorAll('a[href]');
-  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
-}
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
-}else{
-  configureAllAnchors();
-}
-document.addEventListener('click',function(event){
-  var a=findAnchor(event.target);
-  if(a)configureAnchor(a);
-},{capture:true});
-document.addEventListener('click',function(event){
-  if(event.defaultPrevented)return;
-  var a=findAnchor(event.target);
-  if(!a)return;
-  var href=a.getAttribute('href');
-  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-  var hash=getInPageHash(a,href);
-  if(hash===null)return;
-  event.preventDefault();
-  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
-  var targetEl=findHashTarget(hash);
-  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
-});
-})();</script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CreatorPulse — YouTube Favorite Creators Dashboard</title>
   <style>
     /* -------------------- Design Tokens & Reset -------------------- */
@@ -355,23 +277,37 @@ document.addEventListener('click',function(event){
 
     .live-spotlight-item {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 13px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 11px 13px;
       border-radius: var(--radius-md);
       background: rgba(11, 14, 20, 0.72);
       border: 1px solid rgba(255, 42, 75, 0.35);
+      min-width: 0;
+    }
+
+    @media (min-width: 480px) {
+      .live-spotlight-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
     }
 
     .live-item-info {
       min-width: 0;
+      flex: 1;
     }
 
     .live-item-creator {
       font-size: 0.84rem;
       font-weight: 700;
       color: #fecdd3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .live-item-stream-title {
@@ -385,7 +321,7 @@ document.addEventListener('click',function(event){
 
     .btn-live-jump {
       flex-shrink: 0;
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: var(--radius-sm);
       background: var(--accent-red);
       color: #ffffff;
@@ -393,11 +329,118 @@ document.addEventListener('click',function(event){
       font-weight: 700;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
+      white-space: nowrap;
     }
 
     .btn-live-jump:hover {
       background: var(--accent-red-hover);
+    }
+
+    /* -------------------- Fresh Drops (<24h) Spotlight Strip -------------------- */
+    .fresh-strip {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.13) 0%, rgba(19, 24, 35, 0.96) 80%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .fresh-strip.visible {
+      display: block;
+    }
+
+    .fresh-strip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .fresh-strip-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #e0f2fe;
+    }
+
+    .fresh-pill-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .fresh-strip-scroller {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(250px, 290px);
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .fresh-chip-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 14, 20, 0.75);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .fresh-chip-card:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    .fresh-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fresh-chip-creator {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #93c5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fresh-chip-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.35;
+    }
+
+    .fresh-chip-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
     }
 
     /* -------------------- Diagnostics / Alert Banner -------------------- */
@@ -516,6 +559,37 @@ document.addEventListener('click',function(event){
       border-color: rgba(245, 158, 11, 0.5);
       background: rgba(245, 158, 11, 0.12);
       color: #fcd34d;
+    }
+
+    .sort-btn.is-newest-sort {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+    }
+
+    .sort-btn.is-autohide-on {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+
+    .watched-drawer-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .watched-drawer-bar.visible {
+      display: flex;
     }
 
     .search-box {
@@ -1177,7 +1251,7 @@ document.addEventListener('click',function(event){
     <!-- Top Header -->
     <header class="top-header">
       <div class="brand-group">
-        <div class="brand-logo" aria-hidden="true">▶</div>
+        <div class="brand-logo" aria-hidden="true">&#9654;</div>
         <div class="brand-title-wrap">
           <h1>
             <span>CreatorPulse</span>
@@ -1191,13 +1265,15 @@ document.addEventListener('click',function(event){
       </div>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary" data-action="refresh-all">↻ Refresh</button>
-        <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn" data-action="toggle-sound-alert" title="Toggle live stream sound chime">🔇 Sound Off</button>
+        <button type="button" class="btn btn-secondary" data-action="refresh-all">&#8635; Refresh</button>
+        <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn" data-action="toggle-sound-alert" title="Toggle live stream sound chime">
+          &#128263; Sound Off
+        </button>
         <button type="button" class="btn btn-secondary" data-action="export-updated-html" title="Download index.html with your current channels, favorites, and order baked in">
-          ⬇ Export index.html
+          &#11015; Export index.html
         </button>
         <button type="button" class="btn btn-primary" data-action="open-add-modal">+ Add Channel</button>
-        <button type="button" class="btn btn-secondary" data-action="open-api-modal">⚙ API &amp; Alerts</button>
+        <button type="button" class="btn btn-secondary" data-action="open-api-modal">&#9881; API &amp; Alerts</button>
         <button type="button" class="btn btn-secondary" data-action="reset-watched">Reset Watched</button>
       </div>
     </header>
@@ -1216,13 +1292,25 @@ document.addEventListener('click',function(event){
       <div id="liveSpotlightList" class="live-spotlight-list"></div>
     </section>
 
+    <!-- Fresh Drops (<24h Unwatched Uploads) Spotlight Strip -->
+    <section id="freshStrip" class="fresh-strip" aria-label="Fresh Uploads in the Last 24 Hours">
+      <div class="fresh-strip-header">
+        <div class="fresh-strip-title">
+          <span class="fresh-pill-badge">&#127381; FRESH DROPS</span>
+          <span id="freshStripCount">New in the last 24h</span>
+        </div>
+        <button type="button" class="alert-dismiss" data-action="dismiss-fresh-strip" aria-label="Hide Fresh Drops strip" style="font-size: 0.8rem;">Hide</button>
+      </div>
+      <div id="freshStripList" class="fresh-strip-scroller"></div>
+    </section>
+
     <!-- Dismissible Diagnostics & Alerts Banner -->
     <div id="alertBanner" class="alert-banner" role="status">
       <div class="alert-banner-content">
         <strong id="alertBannerBadge">Notice:</strong>
         <span id="alertBannerText"></span>
       </div>
-      <button type="button" class="alert-dismiss" data-action="dismiss-banner" aria-label="Dismiss notice">×</button>
+      <button type="button" class="alert-dismiss" data-action="dismiss-banner" aria-label="Dismiss notice">&times;</button>
     </div>
 
     <!-- Filter, Sort & Search Toolbar -->
@@ -1231,6 +1319,9 @@ document.addEventListener('click',function(event){
         <button type="button" class="pill-btn active" data-action="set-filter" data-filter="all">
           All (<span id="countAll">12</span>)
         </button>
+        <button type="button" class="pill-btn" data-action="set-filter" data-filter="fresh">
+          &#127381; Fresh &lt;24h (<span id="countFresh">0</span>)
+        </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="unwatched">
           Unwatched (<span id="countUnwatched">12</span>)
         </button>
@@ -1238,24 +1329,35 @@ document.addEventListener('click',function(event){
           Watched (<span id="countWatched">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="favorites">
-          ★ Favorites (<span id="countFavorites">0</span>)
+          &#9733; Favorites (<span id="countFavorites">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="live">
-          🔴 Live (<span id="countLive">0</span>)
+          &#128308; Live (<span id="countLive">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="short">
-          ⚡ Shorts (<span id="countShorts">4</span>)
+          &#9889; Shorts (<span id="countShorts">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="video">
-          🎬 Videos (<span id="countVideos">8</span>)
+          &#127916; Videos (<span id="countVideos">0</span>)
         </button>
       </div>
 
       <div class="toolbar-right">
-        <button type="button" id="sortOrderBtn" class="sort-btn" data-action="toggle-sort">Sort: Custom Order</button>
+        <button type="button" id="autoHideWatchedBtn" class="sort-btn is-autohide-on" data-action="toggle-autohide-watched" title="Hide watched creators until they upload a new video">
+          &#128065; Auto-Hide Watched: On
+        </button>
+        <button type="button" id="sortOrderBtn" class="sort-btn" data-action="toggle-sort">
+          Sort: Custom Order
+        </button>
         <div class="search-box">
-          <input type="text" id="searchInput" class="search-input" placeholder="Search creator, @handle, or title..." aria-label="Search creators">
-          <button type="button" id="searchClearBtn" class="search-clear" data-action="clear-search" aria-label="Clear search">×</button>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search creator, @handle, or title..."
+            aria-label="Search creators"
+          />
+          <button type="button" id="searchClearBtn" class="search-clear" data-action="clear-search" aria-label="Clear search">&times;</button>
         </div>
       </div>
     </section>
@@ -1263,6 +1365,14 @@ document.addEventListener('click',function(event){
     <!-- Creators Grid -->
     <main>
       <div id="creatorsGrid" class="creators-grid"></div>
+
+      <div id="watchedDrawerBar" class="watched-drawer-bar">
+        <span id="watchedDrawerText">0 watched channels hidden (they will automatically reappear when they post a new video).</span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-secondary" data-action="set-filter" data-filter="watched" style="padding: 6px 11px; font-size: 0.78rem;">View Watched</button>
+          <button type="button" class="btn btn-secondary" data-action="reset-watched" style="padding: 6px 11px; font-size: 0.78rem;">Restore All</button>
+        </div>
+      </div>
 
       <div id="emptyState" class="empty-state">
         <p style="font-size: 1rem; font-weight: 700;">No creators match your current filter</p>
@@ -1279,17 +1389,28 @@ document.addEventListener('click',function(event){
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="addModalTitle">Add YouTube Creator</h2>
-        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">×</button>
+        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">&times;</button>
       </div>
       <form id="addChannelForm">
         <div class="form-field">
           <label for="channelHandleInput">YouTube Handle, Channel URL, or Channel ID *</label>
-          <input type="text" id="channelHandleInput" class="form-input" placeholder="e.g. @Veritasium, youtube.com/@Veritasium, or UC..." required="">
+          <input
+            type="text"
+            id="channelHandleInput"
+            class="form-input"
+            placeholder="e.g. @Veritasium, youtube.com/@Veritasium, or UC..."
+            required
+          />
           <p class="form-hint">Adds immediately to your dashboard and detects Live, Short (via UUSH playlist), or horizontal Video automatically when synced.</p>
         </div>
         <div class="form-field">
           <label for="channelNameInput">Display Name (Optional)</label>
-          <input type="text" id="channelNameInput" class="form-input" placeholder="e.g. Veritasium">
+          <input
+            type="text"
+            id="channelNameInput"
+            class="form-input"
+            placeholder="e.g. Veritasium"
+          />
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-action="close-modals">Cancel</button>
@@ -1304,12 +1425,18 @@ document.addEventListener('click',function(event){
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="apiModalTitle">YouTube API &amp; Live Alerts</h2>
-        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">×</button>
+        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">&times;</button>
       </div>
       <form id="apiSettingsForm">
         <div class="form-field">
           <label for="apiKeyInput">YouTube Data API v3 Key</label>
-          <input type="text" id="apiKeyInput" class="form-input" placeholder="AIzaSy..." autocomplete="off">
+          <input
+            type="text"
+            id="apiKeyInput"
+            class="form-input"
+            placeholder="AIzaSy..."
+            autocomplete="off"
+          />
           <p class="form-hint">
             Stored locally in your browser. Leave blank for Preview Mode (opens each creator's newest-first /videos or /shorts page).
           </p>
@@ -1321,15 +1448,21 @@ document.addEventListener('click',function(event){
       </form>
 
       <div class="sim-section">
-        <h3>Live Stream &amp; Browser Alerts</h3>
+        <h3>Live Stream &amp; Background Sync</h3>
         <div class="alert-setting-row">
           <label class="alert-setting-label" for="soundAlertToggle">
-            <input type="checkbox" id="soundAlertToggle">
+            <input type="checkbox" id="soundAlertToggle" />
             <span>Live Stream Sound Alert (Chime)</span>
           </label>
           <button type="button" class="btn btn-secondary" data-action="test-chime" style="padding: 5px 10px; font-size: 0.76rem;">
-            🔊 Test Chime
+            &#128266; Test Chime
           </button>
+        </div>
+        <div class="alert-setting-row">
+          <label class="alert-setting-label" for="autoRefreshToggle">
+            <input type="checkbox" id="autoRefreshToggle" />
+            <span>Auto-Check for New Videos &amp; Live (Every 15m)</span>
+          </label>
         </div>
 
         <h3 style="margin-top: 14px;">Sync Across Devices via GitHub</h3>
@@ -1338,19 +1471,19 @@ document.addEventListener('click',function(event){
         </p>
         <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 6px;">
           <button type="button" class="btn btn-secondary" data-action="export-updated-html">
-            ⬇ Export Updated index.html
+            &#11015; Export Updated index.html
           </button>
           <button type="button" class="btn btn-secondary" data-action="reload-hosted-lineup">
-            ↻ Reload Hosted Lineup From GitHub
+            &#8635; Reload Hosted Lineup From GitHub
           </button>
         </div>
 
         <h3 style="margin-top: 14px;">Test Alerts, Notifications &amp; Live Spotlight</h3>
         <div class="sim-buttons">
-          <button type="button" class="btn btn-secondary" data-action="sim-live">🔴 Simulate Live Stream</button>
-          <button type="button" class="btn btn-secondary" data-action="sim-upload">🆕 Simulate New Upload</button>
+          <button type="button" class="btn btn-secondary" data-action="sim-live">&#128308; Simulate Live Stream</button>
+          <button type="button" class="btn btn-secondary" data-action="sim-upload">&#127381; Simulate New Upload</button>
           <button type="button" class="btn btn-secondary" data-action="enable-notifications" style="grid-column: span 2;">
-            🔔 Enable Browser Notifications
+            &#128276; Enable Browser Notifications
           </button>
         </div>
       </div>
@@ -1390,258 +1523,258 @@ document.addEventListener('click',function(event){
     /* -------------------- Starter Creators (Auto-Updated on Export) -------------------- */
     /* STARTER_CREATORS_START */
     const STARTER_CREATORS = [
-          {
-                "id": "creator-1795907349256",
-                "name": "State Azure",
-                "customName": false,
-                "handle": "@stateazure",
-                "channelId": "UClKIjbgtWGzHtXhBDS_I0pg",
-                "color": "#4f46e5",
-                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_nMGLMDVbeft-QGexvHnSex5GB9vZiC_FZut352RKYtksI=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "oZPcUBcipeE",
-                      "title": "The K2-155d Signal (Dark Ambient)",
-                      "views": "8.5K views",
-                      "likes": "228",
-                      "publishedText": "3w ago",
-                      "duration": "6:34",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/oZPcUBcipeE/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "creator-1795907304673",
-                "name": "Firebox Stove",
-                "customName": false,
-                "handle": "@fireboxstove",
-                "channelId": "UC6mqP1-mgcJeAfdDu4C_qyA",
-                "color": "#d97706",
-                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mQGKgFMSk8zxeJxdHQXjvw5evBx0chsjobxp8W-ZtpTjk=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "short",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "ZKNxXGQWVK8",
-                      "title": "Quality Time in a Sandstone Wilderness #shorts",
-                      "views": "1K views",
-                      "likes": "78",
-                      "publishedText": "6h ago",
-                      "duration": "1:01",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/ZKNxXGQWVK8/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "creator-1795907175707",
-                "name": "What If",
-                "customName": false,
-                "handle": "@whatifscienceshow",
-                "channelId": "UCphTF9wHwhCt-BzIq-s4V-g",
-                "color": "#0d9488",
-                "avatarUrl": "https://yt3.ggpht.com/WP_MOFBiMTT1ZN-rDZ85RzxSu-JXwf1e-Dyz6MwUy2arqo2uotw-MH5EeaMCAOtMFblM52QO=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "short",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "Wls_mDPcW9M",
-                      "title": "What If Earth Collided With Mars? #Shorts #Earth #Mars #Space #Science",
-                      "views": "35.9K views",
-                      "likes": "1.1K",
-                      "publishedText": "7h ago",
-                      "duration": "2:55",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/Wls_mDPcW9M/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "creator-1795885849221",
-                "name": "Oink",
-                "customName": false,
-                "handle": "@oinkforinfluencers",
-                "channelId": "UCl7I2WEOMGQqh59iG1QbhdQ",
-                "color": "#2563eb",
-                "avatarUrl": "https://yt3.ggpht.com/6ugZVDxpv6jWEfUg5crqv3uOGx3H2e4LB3kQoE-gQs-JB1wMjjt70AK8Nm1n56MYJJM2c-6wJQ=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "short",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "OFjQuGqyJ-I",
-                      "title": "Should you use Amazon's AI video titles? #amazoninfluencer",
-                      "views": "382 views",
-                      "likes": "12",
-                      "publishedText": "3d ago",
-                      "duration": "1:19",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/OFjQuGqyJ-I/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "creator-1795880881880",
-                "name": "Fix369",
-                "customName": false,
-                "handle": "@fix.369",
-                "channelId": "UChKxV8Ak8729MwJ5F7Er0Eg",
-                "color": "#0284c7",
-                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mu1-G1dMKDDzQRkuIF7zDuyTsi-vBwr21tawXoww20Ng=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "NFIcX_woo-g",
-                      "title": "GTA 6: How to Change Helmet Style on PS5 & Xbox | Tutorial",
-                      "views": "579 views",
-                      "likes": "3",
-                      "publishedText": "1d ago",
-                      "duration": "1:20",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/NFIcX_woo-g/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "kara-and-nate",
-                "name": "Kara and Nate",
-                "customName": false,
-                "handle": "@karaandnate",
-                "channelId": "UC4ijq8Cg-8zQKx8OH12dUSw",
-                "color": "#0d9488",
-                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mpCv-nGurUMcHMNljVnKPO6g7bF79U6Bn1N9klH5Uq6ZY=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "1-lMqXJGbEs",
-                      "title": "THIS IS HOW IT ENDED (Mongol Rally Finale)",
-                      "views": "1.2M views",
-                      "likes": "36.2K",
-                      "publishedText": "1w ago",
-                      "duration": "49:22",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/1-lMqXJGbEs/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "walk-with-me-tim",
-                "name": "Walk With Me Tim",
-                "customName": false,
-                "handle": "@walkwithmetim",
-                "channelId": "UCds9ox_aTIGDCpB6rODmS7w",
-                "color": "#d97706",
-                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_k1-LwJXmmrvf4S08xjzVFJPHrAi3UrBVwAgyAhs4i9cw=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "jfe151aVv6U",
-                      "title": "I Stayed at the World’s Best Hotel!",
-                      "views": "605.7K views",
-                      "likes": "18.7K",
-                      "publishedText": "6d ago",
-                      "duration": "28:36",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/jfe151aVv6U/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "trevor-nace",
-                "name": "Trevor Nace",
-                "customName": false,
-                "handle": "@trevornace",
-                "channelId": "UCU5pjAzVVE68WbU9KbAB6QA",
-                "color": "#4f46e5",
-                "avatarUrl": "https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "8bpjDoniR-Y",
-                      "title": "What To Do If Your AirPods / AirPods Pro Won't Connect?",
-                      "views": "118 views",
-                      "likes": "15",
-                      "publishedText": "1h ago",
-                      "duration": "2:40",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/8bpjDoniR-Y/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "daily-dose-of-internet",
-                "name": "Daily Dose Of Internet",
-                "customName": false,
-                "handle": "@dailydoseofinternet",
-                "channelId": "UCdC0An4ZPNr_YiFiYoVbwaw",
-                "color": "#0284c7",
-                "avatarUrl": "https://yt3.ggpht.com/ytc/AIdro_mVwCEqEf7Z9yboWxEOFXZMQWIRWMmgZy8ILLAj8_VnOfo=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "V9H3mmB6fBM",
-                      "title": "The Sun Deleted Her",
-                      "views": "1.3M views",
-                      "likes": "23.5K",
-                      "publishedText": "1d ago",
-                      "duration": "15:15",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/V9H3mmB6fBM/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "mrwhosetheboss",
-                "name": "Mrwhosetheboss",
-                "customName": false,
-                "handle": "@mrwhosetheboss",
-                "channelId": "UCMiJRAwDNSNzuYeN2uWa0pA",
-                "color": "#7c3aed",
-                "avatarUrl": "https://yt3.ggpht.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "short",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "KfLqv_aqybY",
-                      "title": "How many times I've been asked for a free phone.",
-                      "views": "4.3M views",
-                      "likes": "202.4K",
-                      "publishedText": "2d ago",
-                      "duration": "1:00",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/KfLqv_aqybY/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "mkbhd",
-                "name": "Marques Brownlee",
-                "customName": false,
-                "handle": "@mkbhd",
-                "channelId": "UCBJycsmduvYEL83R_U4JriQ",
-                "color": "#dc2626",
-                "avatarUrl": "https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "ZvqYNSnsIDY",
-                      "title": "Welcome to MKBHQ! The Ultimate Video Studio Tour",
-                      "views": "3.3M views",
-                      "likes": "93.9K",
-                      "publishedText": "1d ago",
-                      "duration": "30:22",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/ZvqYNSnsIDY/maxresdefault.jpg"
-                }
-          },
-          {
-                "id": "jerryrigeverything",
-                "name": "JerryRigEverything",
-                "customName": false,
-                "handle": "@jerryrigeverything",
-                "channelId": "UCWFKCr40YwOZQx8FHU_ZqqQ",
-                "color": "#475569",
-                "avatarUrl": "https://yt3.ggpht.com/ebXyJhsgpfIHg4PXw3eSFTeSx6Ud1us26Gwgshe9jPBvSu82SpQkFmc1GK7q2Go2KJePYQ5Icg=s88-c-k-c0x00ffffff-no-rj",
-                "isFavorite": false,
-                "format": "video",
-                "simulatedLive": false,
-                "video": {
-                      "videoId": "wr6Qmp1jDkE",
-                      "title": "We grew something special this year...",
-                      "views": "712.5K views",
-                      "likes": "11K",
-                      "publishedText": "5d ago",
-                      "duration": "26:23",
-                      "thumbnailUrl": "https://i.ytimg.com/vi/wr6Qmp1jDkE/maxresdefault.jpg"
-                }
-          }
+      {
+        id: 'creator-1795907349256',
+        name: 'State Azure',
+        customName: false,
+        handle: '@stateazure',
+        channelId: 'UClKIjbgtWGzHtXhBDS_I0pg',
+        color: '#4f46e5',
+        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_nMGLMDVbeft-QGexvHnSex5GB9vZiC_FZut352RKYtksI=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        video: {
+          videoId: 'oZPcUBcipeE',
+          title: 'The K2-155d Signal (Dark Ambient)',
+          views: '8.5K views',
+          likes: '228',
+          publishedText: '3w ago',
+          duration: '6:34',
+          thumbnailUrl: 'https://i.ytimg.com/vi/oZPcUBcipeE/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'creator-1795907304673',
+        name: 'Firebox Stove',
+        customName: false,
+        handle: '@fireboxstove',
+        channelId: 'UC6mqP1-mgcJeAfdDu4C_qyA',
+        color: '#d97706',
+        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mQGKgFMSk8zxeJxdHQXjvw5evBx0chsjobxp8W-ZtpTjk=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'short',
+        simulatedLive: false,
+        video: {
+          videoId: 'ZKNxXGQWVK8',
+          title: 'Quality Time in a Sandstone Wilderness #shorts',
+          views: '1K views',
+          likes: '78',
+          publishedText: '6h ago',
+          duration: '1:01',
+          thumbnailUrl: 'https://i.ytimg.com/vi/ZKNxXGQWVK8/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'creator-1795907175707',
+        name: 'What If',
+        customName: false,
+        handle: '@whatifscienceshow',
+        channelId: 'UCphTF9wHwhCt-BzIq-s4V-g',
+        color: '#0d9488',
+        avatarUrl: 'https://yt3.ggpht.com/WP_MOFBiMTT1ZN-rDZ85RzxSu-JXwf1e-Dyz6MwUy2arqo2uotw-MH5EeaMCAOtMFblM52QO=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'short',
+        simulatedLive: false,
+        video: {
+          videoId: 'Wls_mDPcW9M',
+          title: 'What If Earth Collided With Mars? #Shorts #Earth #Mars #Space #Science',
+          views: '35.9K views',
+          likes: '1.1K',
+          publishedText: '7h ago',
+          duration: '2:55',
+          thumbnailUrl: 'https://i.ytimg.com/vi/Wls_mDPcW9M/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'creator-1795885849221',
+        name: 'Oink',
+        customName: false,
+        handle: '@oinkforinfluencers',
+        channelId: 'UCl7I2WEOMGQqh59iG1QbhdQ',
+        color: '#2563eb',
+        avatarUrl: 'https://yt3.ggpht.com/6ugZVDxpv6jWEfUg5crqv3uOGx3H2e4LB3kQoE-gQs-JB1wMjjt70AK8Nm1n56MYJJM2c-6wJQ=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'short',
+        simulatedLive: false,
+        video: {
+          videoId: 'OFjQuGqyJ-I',
+          title: "Should you use Amazon's AI video titles? #amazoninfluencer",
+          views: '382 views',
+          likes: '12',
+          publishedText: '3d ago',
+          duration: '1:19',
+          thumbnailUrl: 'https://i.ytimg.com/vi/OFjQuGqyJ-I/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'creator-1795880881880',
+        name: 'Fix369',
+        customName: false,
+        handle: '@fix.369',
+        channelId: 'UChKxV8Ak8729MwJ5F7Er0Eg',
+        color: '#0284c7',
+        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mu1-G1dMKDDzQRkuIF7zDuyTsi-vBwr21tawXoww20Ng=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        video: {
+          videoId: 'NFIcX_woo-g',
+          title: 'GTA 6: How to Change Helmet Style on PS5 & Xbox | Tutorial',
+          views: '579 views',
+          likes: '3',
+          publishedText: '1d ago',
+          duration: '1:20',
+          thumbnailUrl: 'https://i.ytimg.com/vi/NFIcX_woo-g/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'kara-and-nate',
+        name: 'Kara and Nate',
+        customName: false,
+        handle: '@karaandnate',
+        channelId: 'UC4ijq8Cg-8zQKx8OH12dUSw',
+        color: '#0d9488',
+        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mpCv-nGurUMcHMNljVnKPO6g7bF79U6Bn1N9klH5Uq6ZY=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        video: {
+          videoId: '1-lMqXJGbEs',
+          title: 'THIS IS HOW IT ENDED (Mongol Rally Finale)',
+          views: '1.2M views',
+          likes: '36.2K',
+          publishedText: '1w ago',
+          duration: '49:22',
+          thumbnailUrl: 'https://i.ytimg.com/vi/1-lMqXJGbEs/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'walk-with-me-tim',
+        name: 'Walk With Me Tim',
+        customName: false,
+        handle: '@walkwithmetim',
+        channelId: 'UCds9ox_aTIGDCpB6rODmS7w',
+        color: '#d97706',
+        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_k1-LwJXmmrvf4S08xjzVFJPHrAi3UrBVwAgyAhs4i9cw=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        video: {
+          videoId: 'jfe151aVv6U',
+          title: 'I Stayed at the World’s Best Hotel!',
+          views: '605.7K views',
+          likes: '18.7K',
+          publishedText: '6d ago',
+          duration: '28:36',
+          thumbnailUrl: 'https://i.ytimg.com/vi/jfe151aVv6U/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'trevor-nace',
+        name: 'Trevor Nace',
+        customName: false,
+        handle: '@trevornace',
+        channelId: 'UCU5pjAzVVE68WbU9KbAB6QA',
+        color: '#4f46e5',
+        avatarUrl: 'https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        video: {
+          videoId: '8bpjDoniR-Y',
+          title: "What To Do If Your AirPods / AirPods Pro Won't Connect?",
+          views: '118 views',
+          likes: '15',
+          publishedText: '1h ago',
+          duration: '2:40',
+          thumbnailUrl: 'https://i.ytimg.com/vi/8bpjDoniR-Y/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'daily-dose-of-internet',
+        name: 'Daily Dose Of Internet',
+        customName: false,
+        handle: '@dailydoseofinternet',
+        channelId: 'UCdC0An4ZPNr_YiFiYoVbwaw',
+        color: '#0284c7',
+        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mVwCEqEf7Z9yboWxEOFXZMQWIRWMmgZy8ILLAj8_VnOfo=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        video: {
+          videoId: 'V9H3mmB6fBM',
+          title: 'The Sun Deleted Her',
+          views: '1.3M views',
+          likes: '23.5K',
+          publishedText: '1d ago',
+          duration: '15:15',
+          thumbnailUrl: 'https://i.ytimg.com/vi/V9H3mmB6fBM/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'mrwhosetheboss',
+        name: 'Mrwhosetheboss',
+        customName: false,
+        handle: '@mrwhosetheboss',
+        channelId: 'UCMiJRAwDNSNzuYeN2uWa0pA',
+        color: '#7c3aed',
+        avatarUrl: 'https://yt3.ggpht.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'short',
+        simulatedLive: false,
+        video: {
+          videoId: 'KfLqv_aqybY',
+          title: "How many times I've been asked for a free phone.",
+          views: '4.3M views',
+          likes: '202.4K',
+          publishedText: '2d ago',
+          duration: '1:00',
+          thumbnailUrl: 'https://i.ytimg.com/vi/KfLqv_aqybY/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'mkbhd',
+        name: 'Marques Brownlee',
+        customName: false,
+        handle: '@mkbhd',
+        channelId: 'UCBJycsmduvYEL83R_U4JriQ',
+        color: '#dc2626',
+        avatarUrl: 'https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        video: {
+          videoId: 'ZvqYNSnsIDY',
+          title: 'Welcome to MKBHQ! The Ultimate Video Studio Tour',
+          views: '3.3M views',
+          likes: '93.9K',
+          publishedText: '1d ago',
+          duration: '30:22',
+          thumbnailUrl: 'https://i.ytimg.com/vi/ZvqYNSnsIDY/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'jerryrigeverything',
+        name: 'JerryRigEverything',
+        customName: false,
+        handle: '@jerryrigeverything',
+        channelId: 'UCWFKCr40YwOZQx8FHU_ZqqQ',
+        color: '#475569',
+        avatarUrl: 'https://yt3.ggpht.com/ebXyJhsgpfIHg4PXw3eSFTeSx6Ud1us26Gwgshe9jPBvSu82SpQkFmc1GK7q2Go2KJePYQ5Icg=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        video: {
+          videoId: 'wr6Qmp1jDkE',
+          title: 'We grew something special this year...',
+          views: '712.5K views',
+          likes: '11K',
+          publishedText: '5d ago',
+          duration: '26:23',
+          thumbnailUrl: 'https://i.ytimg.com/vi/wr6Qmp1jDkE/maxresdefault.jpg'
+        }
+      }
     ];
     /* STARTER_CREATORS_END */
 
@@ -1653,17 +1786,21 @@ document.addEventListener('click',function(event){
       watched: {},
       settings: {
         apiKey: '',
-        sortMode: 'custom', // 'custom' | 'favorites-first'
+        sortMode: 'custom', // 'custom' | 'newest-first' | 'favorites-first'
+        autoHideWatched: true,
+        autoRefresh15m: false,
         tabTitleAlert: true,
         soundAlert: false
       },
-      filter: 'all', // 'all' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'short' | 'video'
-      search: ''
+      filter: 'all', // 'all' | 'fresh' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'short' | 'video'
+      search: '',
+      freshStripDismissed: false
     };
 
     const BASE_PAGE_TITLE = 'CreatorPulse — YouTube Favorites';
     let tabTitleTimer = null;
     let tabTitleToggleState = false;
+    let autoRefreshTimer = null;
     let sharedAudioCtx = null;
     const alertedLiveSessionKeys = new Set();
 
@@ -1777,6 +1914,41 @@ document.addEventListener('click',function(event){
       return `${months}mo ago`;
     }
 
+    function getPublishedTimestamp(creator) {
+      if (creator.video?.publishedAt) {
+        const ts = new Date(creator.video.publishedAt).getTime();
+        if (!Number.isNaN(ts)) return ts;
+      }
+      const txt = String(creator.video?.publishedText || '').toLowerCase();
+      const now = Date.now();
+      if (txt.includes('streaming') || txt.includes('just now') || txt.includes('just added')) return now;
+      const m = txt.match(/(\d+)\s*(m|h|d|w|mo)\s*ago/);
+      if (!m) return 0;
+      const val = Number(m[1]);
+      const unit = m[2];
+      const mult = { m: 60e3, h: 3600e3, d: 86400e3, w: 604800e3, mo: 2592000e3 }[unit] || 0;
+      return now - val * mult;
+    }
+
+    function isFreshUpload(creator) {
+      if (normalizeFormat(creator) === 'live') return true;
+      const ts = getPublishedTimestamp(creator);
+      if (!ts) return false;
+      return Date.now() - ts <= 24 * 3600 * 1000;
+    }
+
+    function configureAutoRefreshTimer() {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+      if (appState.settings.autoRefresh15m && hasActiveApiKey()) {
+        autoRefreshTimer = setInterval(() => {
+          syncAllCreators(true);
+        }, 15 * 60 * 1000);
+      }
+    }
+
     function parseChannelInput(rawInput) {
       const val = String(rawInput || '').trim();
       if (!val) return null;
@@ -1878,8 +2050,6 @@ document.addEventListener('click',function(event){
         savedCreators = null;
       }
 
-      // If the hosted HTML file has a newer STARTER_CREATORS lineup than what this device last saw,
-      // automatically adopt the updated hosted lineup while keeping this device's API key & settings.
       if (currentStarterSig && currentStarterSig !== lastLoadedStarterSig) {
         loadHostedStarterLineup(false);
         return;
@@ -1900,7 +2070,6 @@ document.addEventListener('click',function(event){
     /* -------------------- Export Updated index.html -------------------- */
     function exportUpdatedIndexHtml() {
       try {
-        // Clone current creators in their exact order, resetting transient simulated-live state
         const bakedCreators = appState.creators.map((c) => {
           const isSim = Boolean(c.simulatedLive);
           return {
@@ -1926,7 +2095,6 @@ document.addEventListener('click',function(event){
           };
         });
 
-        // Escape closing script tags safely inside serialized JSON
         const serializedJson = JSON.stringify(bakedCreators, null, 6)
           .replace(/<\/script/gi, '<\\/script')
           .split('\n')
@@ -1936,7 +2104,6 @@ document.addEventListener('click',function(event){
         const replacementBlock =
           `/* STARTER_CREATORS_START */\n    const STARTER_CREATORS = ${serializedJson};\n    /* STARTER_CREATORS_END */`;
 
-        // Reconstruct clean HTML from the live document without transient DOM mutations
         const cloneDoc = document.documentElement.cloneNode(true);
         const cloneGrid = cloneDoc.querySelector('#creatorsGrid');
         if (cloneGrid) cloneGrid.innerHTML = '';
@@ -1944,6 +2111,10 @@ document.addEventListener('click',function(event){
         if (cloneSpotlightList) cloneSpotlightList.innerHTML = '';
         const cloneSpotlight = cloneDoc.querySelector('#liveSpotlight');
         if (cloneSpotlight) cloneSpotlight.classList.remove('visible');
+        const cloneFreshList = cloneDoc.querySelector('#freshStripList');
+        if (cloneFreshList) cloneFreshList.innerHTML = '';
+        const cloneFreshStrip = cloneDoc.querySelector('#freshStrip');
+        if (cloneFreshStrip) cloneFreshStrip.classList.remove('visible');
         const cloneBanner = cloneDoc.querySelector('#alertBanner');
         if (cloneBanner) cloneBanner.classList.remove('visible', 'is-warning');
         const cloneToast = cloneDoc.querySelector('#toast');
@@ -1964,8 +2135,6 @@ document.addEventListener('click',function(event){
         }
 
         rawHtml = rawHtml.replace(markerRegex, replacementBlock);
-
-        // Mark this device as synced to the exported signature too
         storage.set(KEYS.STARTER_SIG, computeStarterSignature(bakedCreators));
 
         const blob = new Blob([rawHtml], { type: 'text/html;charset=utf-8' });
@@ -2045,7 +2214,6 @@ document.addEventListener('click',function(event){
 
       try {
         const now = ctx.currentTime;
-        // Pleasant two-tone ascending chime (C6 -> E6)
         const notes = [
           { freq: 1046.5, start: now, duration: 0.22 },
           { freq: 1318.51, start: now + 0.16, duration: 0.36 }
@@ -2081,7 +2249,6 @@ document.addEventListener('click',function(event){
     }
 
     function processLiveAlerts(liveCreators) {
-      // Trigger chime once per newly detected live stream session
       let hasNewLiveSession = false;
       liveCreators.forEach((c) => {
         const sessionKey = `${c.id}:${c.video?.videoId || (c.simulatedLive ? 'sim' : 'live')}`;
@@ -2095,7 +2262,6 @@ document.addEventListener('click',function(event){
         playLiveChime(false);
       }
 
-      // Dynamic browser tab-title alert
       if (!appState.settings.tabTitleAlert || liveCreators.length === 0) {
         if (tabTitleTimer) {
           clearInterval(tabTitleTimer);
@@ -2243,7 +2409,6 @@ document.addEventListener('click',function(event){
 
       if (!uploadsPlaylistId) return creator;
 
-      // Prioritize an active live stream if the creator is currently broadcasting
       const activeLiveVideoId = await findActiveLiveVideoId(creator.channelId, uploadsPlaylistId, apiKey);
 
       const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=1&key=${encodeURIComponent(apiKey)}`;
@@ -2347,16 +2512,18 @@ document.addEventListener('click',function(event){
         title: finalTitle,
         views: viewsText,
         likes: likesText,
+        publishedAt: finalPublishedAt || '',
         publishedText: detectedFormat === 'live' ? 'Streaming now' : timeAgo(finalPublishedAt),
         duration: durationFormatted,
         thumbnailUrl: thumbUrl
       };
 
       if (detectedFormat === 'live' && prevFormat !== 'live') {
-        sendBrowserNotification(`🔴 ${creator.name} is LIVE!`, title);
+        sendBrowserNotification(`🔴 ${creator.name} is LIVE!`, finalTitle);
       } else if (prevVideoId && videoId && prevVideoId !== videoId) {
         delete appState.watched[creator.id];
-        sendBrowserNotification(`New ${detectedFormat === 'short' ? 'Short' : 'Video'} from ${creator.name}`, title);
+        appState.freshStripDismissed = false;
+        sendBrowserNotification(`New ${detectedFormat === 'short' ? 'Short' : 'Video'} from ${creator.name}`, finalTitle);
       }
 
       return creator;
@@ -2463,8 +2630,61 @@ document.addEventListener('click',function(event){
       }).join('');
     }
 
+    function renderFreshStrip() {
+      const strip = document.getElementById('freshStrip');
+      const listEl = document.getElementById('freshStripList');
+      const countEl = document.getElementById('freshStripCount');
+
+      if (appState.freshStripDismissed) {
+        strip.classList.remove('visible');
+        return;
+      }
+
+      const freshCreators = appState.creators
+        .filter((c) => !appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c))
+        .sort((a, b) => getPublishedTimestamp(b) - getPublishedTimestamp(a));
+
+      if (freshCreators.length === 0) {
+        strip.classList.remove('visible');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      strip.classList.add('visible');
+      countEl.textContent =
+        freshCreators.length === 1
+          ? '1 Unwatched Drop in the Last 24h'
+          : `${freshCreators.length} Unwatched Drops in the Last 24h`;
+
+      listEl.innerHTML = freshCreators.map((c) => {
+        const fmt = normalizeFormat(c);
+        const url = getPrimaryVideoUrl(c);
+        return `
+          <a
+            href="${esc(url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="fresh-chip-card"
+            data-action="open-video"
+            data-id="${esc(c.id)}"
+          >
+            <div class="fresh-chip-top">
+              <span class="fresh-chip-creator">${esc(c.name)}</span>
+              ${getFormatBadgeHtml(fmt)}
+            </div>
+            <div class="fresh-chip-title">${esc(c.video?.title || 'New Upload')}</div>
+            <div class="fresh-chip-footer">
+              <span>&#128337; ${esc(c.video?.publishedText || 'Today')}</span>
+              <span>&#9654; Watch</span>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
     function renderGrid() {
       renderLiveSpotlight();
+      renderFreshStrip();
 
       const grid = document.getElementById('creatorsGrid');
       const emptyState = document.getElementById('emptyState');
@@ -2473,11 +2693,13 @@ document.addEventListener('click',function(event){
       const favCount = appState.creators.filter((c) => Boolean(c.isFavorite)).length;
       const watchedCount = appState.creators.filter((c) => Boolean(appState.watched[c.id])).length;
       const unwatchedCount = total - watchedCount;
+      const freshCount = appState.creators.filter((c) => !appState.watched[c.id] && isFreshUpload(c)).length;
       const liveCount = appState.creators.filter((c) => normalizeFormat(c) === 'live').length;
       const shortsCount = appState.creators.filter((c) => normalizeFormat(c) === 'short').length;
       const videosCount = appState.creators.filter((c) => normalizeFormat(c) === 'video').length;
 
       document.getElementById('countAll').textContent = total;
+      document.getElementById('countFresh').textContent = freshCount;
       document.getElementById('countUnwatched').textContent = unwatchedCount;
       document.getElementById('countWatched').textContent = watchedCount;
       document.getElementById('countFavorites').textContent = favCount;
@@ -2485,10 +2707,23 @@ document.addEventListener('click',function(event){
       document.getElementById('countShorts').textContent = shortsCount;
       document.getElementById('countVideos').textContent = videosCount;
 
+      const autoHideBtn = document.getElementById('autoHideWatchedBtn');
+      const isAutoHide = Boolean(appState.settings.autoHideWatched);
+      autoHideBtn.innerHTML = isAutoHide ? '&#128065; Auto-Hide Watched: On' : '&#128065; Auto-Hide Watched: Off';
+      autoHideBtn.classList.toggle('is-autohide-on', isAutoHide);
+
       const sortBtn = document.getElementById('sortOrderBtn');
-      const isFavSort = appState.settings.sortMode === 'favorites-first';
-      sortBtn.textContent = isFavSort ? 'Sort: ★ Favorites First' : 'Sort: Custom Order';
-      sortBtn.classList.toggle('is-fav-sort', isFavSort);
+      const sortMode = appState.settings.sortMode;
+      sortBtn.classList.remove('is-fav-sort', 'is-newest-sort');
+      if (sortMode === 'favorites-first') {
+        sortBtn.textContent = 'Sort: ★ Favorites First';
+        sortBtn.classList.add('is-fav-sort');
+      } else if (sortMode === 'newest-first') {
+        sortBtn.textContent = 'Sort: 🆕 Newest Upload';
+        sortBtn.classList.add('is-newest-sort');
+      } else {
+        sortBtn.textContent = 'Sort: Custom Order';
+      }
 
       document.querySelectorAll('.pill-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.filter === appState.filter);
@@ -2500,6 +2735,12 @@ document.addEventListener('click',function(event){
       let list = appState.creators.filter((c) => {
         const isWatched = Boolean(appState.watched[c.id]);
         const fmt = normalizeFormat(c);
+
+        if (isAutoHide && isWatched && appState.filter !== 'watched' && !query) {
+          return false;
+        }
+
+        if (appState.filter === 'fresh' && (!isFreshUpload(c) || isWatched)) return false;
         if (appState.filter === 'favorites' && !c.isFavorite) return false;
         if (appState.filter === 'watched' && !isWatched) return false;
         if (appState.filter === 'unwatched' && isWatched) return false;
@@ -2514,11 +2755,22 @@ document.addEventListener('click',function(event){
         return true;
       });
 
-      if (isFavSort) {
+      if (sortMode === 'favorites-first') {
         list = [
           ...list.filter((c) => c.isFavorite),
           ...list.filter((c) => !c.isFavorite)
         ];
+      } else if (sortMode === 'newest-first') {
+        list = [...list].sort((a, b) => getPublishedTimestamp(b) - getPublishedTimestamp(a));
+      }
+
+      const drawerBar = document.getElementById('watchedDrawerBar');
+      if (isAutoHide && watchedCount > 0 && appState.filter !== 'watched') {
+        drawerBar.classList.add('visible');
+        document.getElementById('watchedDrawerText').textContent =
+          `${watchedCount} watched ${watchedCount === 1 ? 'channel is' : 'channels are'} tucked away — each automatically reappears when it uploads a new video.`;
+      } else {
+        drawerBar.classList.remove('visible');
       }
 
       if (list.length === 0) {
@@ -2762,13 +3014,27 @@ document.addEventListener('click',function(event){
       } else if (action === 'open-api-modal') {
         document.getElementById('apiKeyInput').value = appState.settings.apiKey || '';
         document.getElementById('soundAlertToggle').checked = Boolean(appState.settings.soundAlert);
+        document.getElementById('autoRefreshToggle').checked = Boolean(appState.settings.autoRefresh15m);
         openModal('apiModal');
       } else if (action === 'close-modals') {
         closeAllModals();
       } else if (action === 'dismiss-banner') {
         hideBanner();
+      } else if (action === 'dismiss-fresh-strip') {
+        appState.freshStripDismissed = true;
+        renderFreshStrip();
+      } else if (action === 'toggle-autohide-watched') {
+        appState.settings.autoHideWatched = !appState.settings.autoHideWatched;
+        persistSettings();
+        renderGrid();
+        showToast(
+          appState.settings.autoHideWatched
+            ? 'Auto-Hide Watched ON — channels reappear when a new video drops'
+            : 'Auto-Hide Watched OFF — showing all channels'
+        );
       } else if (action === 'reset-watched') {
         appState.watched = {};
+        appState.freshStripDismissed = false;
         persistWatched();
         renderGrid();
         showToast('All creators reset to Unwatched');
@@ -2785,7 +3051,9 @@ document.addEventListener('click',function(event){
         document.getElementById('searchInput').value = '';
         renderGrid();
       } else if (action === 'toggle-sort') {
-        appState.settings.sortMode = appState.settings.sortMode === 'favorites-first' ? 'custom' : 'favorites-first';
+        const order = ['custom', 'newest-first', 'favorites-first'];
+        const next = order[(order.indexOf(appState.settings.sortMode) + 1) % order.length];
+        appState.settings.sortMode = next;
         persistSettings();
         renderGrid();
       } else if (action === 'toggle-favorite' && id) {
@@ -2982,8 +3250,10 @@ document.addEventListener('click',function(event){
       const enteredKey = document.getElementById('apiKeyInput').value.trim();
       appState.settings.apiKey = enteredKey;
       appState.settings.soundAlert = document.getElementById('soundAlertToggle').checked;
+      appState.settings.autoRefresh15m = document.getElementById('autoRefreshToggle').checked;
       persistSettings();
       updateSoundBadgeUI();
+      configureAutoRefreshTimer();
       if (appState.settings.soundAlert) {
         unlockAudioContext();
       }
@@ -3098,10 +3368,11 @@ document.addEventListener('click',function(event){
     initState();
     updateModeHeader();
     updateSoundBadgeUI();
+    configureAutoRefreshTimer();
     renderGrid();
     if (hasActiveApiKey()) {
       syncAllCreators(true);
     }
   </script>
-
-</body></html>
+</body>
+</html>
