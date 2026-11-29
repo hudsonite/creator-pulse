@@ -2322,17 +2322,37 @@
     function getPublishedTimestamp(creator) {
       if (creator.video?.publishedAt) {
         const ts = new Date(creator.video.publishedAt).getTime();
-        if (!Number.isNaN(ts)) return ts;
+        if (!Number.isNaN(ts) && ts > 0) return ts;
       }
-      const txt = String(creator.video?.publishedText || '').toLowerCase();
+      const txt = String(creator.video?.publishedText || '').trim().toLowerCase();
       const now = Date.now();
-      if (txt.includes('streaming') || txt.includes('just now') || txt.includes('just added')) return now;
-      const m = txt.match(/(\d+)\s*(m|h|d|w|mo)\s*ago/);
+      if (!txt || txt.includes('streaming') || txt.includes('live now')) return now + 60000;
+      if (txt.includes('just now') || txt.includes('just added') || txt === 'today') return now;
+      if (txt === 'yesterday') return now - 86400e3;
+
+      const m = txt.match(/(\d+)\s*(s|sec|second|m|min|minute|h|hr|hour|d|day|w|wk|week|mo|month|y|yr|year)s?\s*ago/);
       if (!m) return 0;
       const val = Number(m[1]);
       const unit = m[2];
-      const mult = { m: 60e3, h: 3600e3, d: 86400e3, w: 604800e3, mo: 2592000e3 }[unit] || 0;
+      let mult = 0;
+      if (unit.startsWith('s')) mult = 1000;
+      else if (unit === 'm' || unit.startsWith('min')) mult = 60e3;
+      else if (unit.startsWith('h')) mult = 3600e3;
+      else if (unit.startsWith('d')) mult = 86400e3;
+      else if (unit.startsWith('w')) mult = 604800e3;
+      else if (unit.startsWith('mo')) mult = 2592000e3;
+      else if (unit.startsWith('y')) mult = 31536000e3;
       return now - val * mult;
+    }
+
+    function compareCreatorsByNewest(a, b) {
+      const aLive = normalizeFormat(a) === 'live' ? 1 : 0;
+      const bLive = normalizeFormat(b) === 'live' ? 1 : 0;
+      if (aLive !== bLive) return bLive - aLive;
+
+      const diff = getPublishedTimestamp(b) - getPublishedTimestamp(a);
+      if (diff !== 0) return diff;
+      return String(a.name || '').localeCompare(String(b.name || ''));
     }
 
     function isFreshUpload(creator) {
@@ -2516,6 +2536,7 @@
               title: isSim ? `Latest Uploads from ${c.name}` : (c.video?.title || `Latest Uploads from ${c.name}`),
               views: c.video?.views || 'Newest uploads',
               likes: c.video?.likes || '—',
+              publishedAt: isSim ? new Date().toISOString() : (c.video?.publishedAt || ''),
               publishedText: isSim ? 'Recently' : (c.video?.publishedText || 'Recently'),
               duration: isSim ? 'VIDEO' : (c.video?.duration || 'VIDEO'),
               thumbnailUrl: isSim ? '' : (c.video?.thumbnailUrl || '')
@@ -3157,7 +3178,7 @@
 
       const freshCreators = appState.creators
         .filter((c) => !appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c))
-        .sort((a, b) => getPublishedTimestamp(b) - getPublishedTimestamp(a));
+        .sort(compareCreatorsByNewest);
 
       if (freshCreators.length === 0) {
         strip.classList.remove('visible');
@@ -3283,7 +3304,7 @@
           ...list.filter((c) => !c.isFavorite)
         ];
       } else if (sortMode === 'newest-first') {
-        list = [...list].sort((a, b) => getPublishedTimestamp(b) - getPublishedTimestamp(a));
+        list = [...list].sort(compareCreatorsByNewest);
       }
 
       const drawerBar = document.getElementById('watchedDrawerBar');
