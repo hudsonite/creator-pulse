@@ -203,6 +203,52 @@
       border-color: var(--border-strong);
     }
 
+    .sync-timestamp {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    /* -------------------- Category Filter Bar -------------------- */
+    .category-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .category-bar-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cat-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.14s ease;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .cat-pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+
     /* -------------------- Top Live Now Spotlight Banner -------------------- */
     .live-spotlight {
       display: none;
@@ -860,6 +906,39 @@
       text-overflow: ellipsis;
     }
 
+    .creator-subs {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #7dd3fc;
+      margin-top: 1px;
+    }
+
+    .creator-note-line {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 2px solid var(--accent-blue);
+      padding: 4px 8px;
+      border-radius: 0 6px 6px 0;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .category-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+
     /* Format Badges (LIVE, SHORT, VIDEO) */
     .format-badge {
       display: inline-flex;
@@ -1028,6 +1107,78 @@
       color: var(--text-secondary);
     }
 
+    /* Recent 3 Uploads Drawer per Card */
+    .recent-uploads-box {
+      margin-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 8px;
+    }
+
+    .recent-toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .recent-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+
+    .recent-list {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .recent-list.open {
+      display: flex;
+    }
+
+    .recent-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: rgba(11, 14, 20, 0.65);
+      border: 1px solid rgba(38, 48, 68, 0.7);
+      font-size: 0.76rem;
+    }
+
+    .recent-item-row:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .recent-item-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .recent-item-age {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Card Bottom CTA Row */
+    .card-cta-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 7px;
+    }
+
     /* Primary Card CTA */
     .btn-watch-primary {
       width: 100%;
@@ -1055,6 +1206,108 @@
 
     .btn-watch-primary.is-live-cta:hover {
       background: var(--accent-red-hover);
+    }
+
+    .btn-card-sub {
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-card-sub:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-pill);
+    }
+
+    .btn-card-sub.in-queue {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+
+    /* -------------------- Slide-Out Watch Queue Drawer -------------------- */
+    .queue-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.72);
+      backdrop-filter: blur(3px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 55;
+    }
+
+    .queue-drawer-backdrop.open {
+      display: flex;
+    }
+
+    .queue-drawer {
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .queue-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* -------------------- In-App Embedded Video Player Modal -------------------- */
+    .player-modal-card {
+      width: 100%;
+      max-width: 860px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .player-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .player-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
 
     /* -------------------- Empty State -------------------- */
@@ -1259,6 +1512,7 @@
               <span class="dot"></span>
               <span id="modePillText">Preview Mode (Sample Data)</span>
             </span>
+            <span id="lastSyncedLabel" class="sync-timestamp"></span>
           </h1>
           <p class="brand-subtitle">Track favorite YouTube creators, horizontal videos, Shorts, and live streams</p>
         </div>
@@ -1266,6 +1520,9 @@
 
       <div class="header-actions">
         <button type="button" class="btn btn-secondary" data-action="refresh-all">&#8635; Refresh</button>
+        <button type="button" id="queueHeaderBtn" class="btn btn-secondary" data-action="open-queue-drawer">
+          &#128203; Queue (<span id="queueCountBadge">0</span>)
+        </button>
         <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn" data-action="toggle-sound-alert" title="Toggle live stream sound chime">
           &#128263; Sound Off
         </button>
@@ -1343,11 +1600,8 @@
       </div>
 
       <div class="toolbar-right">
-        <button type="button" id="autoHideWatchedBtn" class="sort-btn is-autohide-on" data-action="toggle-autohide-watched" title="Hide watched creators until they upload a new video">
-          &#128065; Auto-Hide Watched: On
-        </button>
-        <button type="button" id="sortOrderBtn" class="sort-btn" data-action="toggle-sort">
-          Sort: Custom Order
+        <button type="button" id="sortOrderBtn" class="sort-btn is-newest-sort" data-action="toggle-sort">
+          Sort: &#127381; Newest Upload
         </button>
         <div class="search-box">
           <input
@@ -1361,6 +1615,9 @@
         </div>
       </div>
     </section>
+
+    <!-- Dynamic Category Tags Filter Row -->
+    <div id="categoryFilterBar" class="category-bar" aria-label="Category tags"></div>
 
     <!-- Creators Grid -->
     <main>
@@ -1412,11 +1669,98 @@
             placeholder="e.g. Veritasium"
           />
         </div>
+        <div class="form-field">
+          <label for="channelCategoryInput">Category Tag (Optional)</label>
+          <input
+            type="text"
+            id="channelCategoryInput"
+            class="form-input"
+            placeholder="e.g. Tech, Travel, Outdoors, Ambient"
+          />
+        </div>
+        <div class="form-field">
+          <label for="channelNoteInput">Personal Note (Optional)</label>
+          <input
+            type="text"
+            id="channelNoteInput"
+            class="form-input"
+            placeholder="e.g. Best hotel reviews &amp; flight vlogs"
+          />
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-action="close-modals">Cancel</button>
           <button type="submit" class="btn btn-primary" id="addChannelSubmitBtn">+ Add Channel</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Edit Channel Tag & Note Modal -->
+  <div id="editChannelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="editModalTitle">Edit Channel Tag &amp; Note</h2>
+        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="editChannelForm">
+        <input type="hidden" id="editChannelIdInput" />
+        <div class="form-field">
+          <label for="editChannelNameInput">Display Name</label>
+          <input type="text" id="editChannelNameInput" class="form-input" required />
+        </div>
+        <div class="form-field">
+          <label for="editChannelCategoryInput">Category Tag</label>
+          <input type="text" id="editChannelCategoryInput" class="form-input" placeholder="e.g. Tech, Travel, Outdoors, Science" />
+        </div>
+        <div class="form-field">
+          <label for="editChannelNoteInput">Personal Note</label>
+          <input type="text" id="editChannelNoteInput" class="form-input" placeholder="Why do you follow this creator?" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-action="close-modals">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- In-App Embedded Video Player Modal -->
+  <div id="playerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
+    <div class="player-modal-card">
+      <div class="modal-header">
+        <h2 id="playerModalTitle" style="font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 12px;">Watch Video</h2>
+        <div style="display: flex; gap: 8px; flex-shrink: 0;">
+          <a id="playerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 6px 11px; font-size: 0.78rem;">Open on YouTube &#8599;</a>
+          <button type="button" class="mini-btn" data-action="close-player-modal" aria-label="Close player">&times;</button>
+        </div>
+      </div>
+      <div class="player-frame-wrap">
+        <iframe
+          id="embeddedPlayerFrame"
+          src=""
+          title="YouTube video player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Watch Later Queue Slide-Out Drawer -->
+  <div id="queueDrawerBackdrop" class="queue-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="queueDrawerTitle">
+    <div class="queue-drawer">
+      <div>
+        <div class="modal-header">
+          <h2 id="queueDrawerTitle">&#128203; Watch Later Queue</h2>
+          <button type="button" class="mini-btn" data-action="close-queue-drawer" aria-label="Close queue">&times;</button>
+        </div>
+        <p class="form-hint" style="margin-bottom: 12px;">Save videos from multiple creators to watch back-to-back tonight.</p>
+      </div>
+      <div id="queueDrawerList" class="queue-list"></div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+        <button type="button" class="btn btn-secondary" data-action="clear-queue">Clear Queue</button>
+        <button type="button" class="btn btn-primary" data-action="close-queue-drawer">Done</button>
+      </div>
     </div>
   </div>
 
@@ -1430,15 +1774,20 @@
       <form id="apiSettingsForm">
         <div class="form-field">
           <label for="apiKeyInput">YouTube Data API v3 Key</label>
-          <input
-            type="text"
-            id="apiKeyInput"
-            class="form-input"
-            placeholder="AIzaSy..."
-            autocomplete="off"
-          />
+          <div style="display: flex; gap: 6px;">
+            <input
+              type="password"
+              id="apiKeyInput"
+              class="form-input"
+              placeholder="AIzaSy..."
+              autocomplete="off"
+            />
+            <button type="button" id="toggleApiKeyVisBtn" class="btn btn-secondary" data-action="toggle-api-visibility" style="padding: 0 12px; font-size: 0.78rem; flex-shrink: 0;">
+              Show
+            </button>
+          </div>
           <p class="form-hint">
-            Stored locally in your browser. Leave blank for Preview Mode (opens each creator's newest-first /videos or /shorts page).
+            Stored privately in your browser's localStorage (masked for shoulder-surfing privacy and never exported to GitHub).
           </p>
         </div>
         <div class="modal-actions">
@@ -1517,6 +1866,7 @@
       CREATORS: 'creatorpulse_creators_v5',
       STARTER_SIG: 'creatorpulse_starter_sig_v5',
       WATCHED: 'creatorpulse_watched_v5',
+      QUEUE: 'creatorpulse_queue_v5',
       SETTINGS: 'creatorpulse_settings_v5'
     };
 
@@ -1529,11 +1879,15 @@
         customName: false,
         handle: '@stateazure',
         channelId: 'UClKIjbgtWGzHtXhBDS_I0pg',
+        category: 'Ambient',
+        note: 'Live generative synth & dark ambient sessions',
+        subscriberText: '',
         color: '#4f46e5',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_nMGLMDVbeft-QGexvHnSex5GB9vZiC_FZut352RKYtksI=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'oZPcUBcipeE',
           title: 'The K2-155d Signal (Dark Ambient)',
@@ -1550,11 +1904,15 @@
         customName: false,
         handle: '@fireboxstove',
         channelId: 'UC6mqP1-mgcJeAfdDu4C_qyA',
+        category: 'Outdoors',
+        note: 'Backcountry bushcraft & camp cooking',
+        subscriberText: '',
         color: '#d97706',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mQGKgFMSk8zxeJxdHQXjvw5evBx0chsjobxp8W-ZtpTjk=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'ZKNxXGQWVK8',
           title: 'Quality Time in a Sandstone Wilderness #shorts',
@@ -1571,11 +1929,15 @@
         customName: false,
         handle: '@whatifscienceshow',
         channelId: 'UCphTF9wHwhCt-BzIq-s4V-g',
+        category: 'Science',
+        note: '',
+        subscriberText: '',
         color: '#0d9488',
         avatarUrl: 'https://yt3.ggpht.com/WP_MOFBiMTT1ZN-rDZ85RzxSu-JXwf1e-Dyz6MwUy2arqo2uotw-MH5EeaMCAOtMFblM52QO=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'Wls_mDPcW9M',
           title: 'What If Earth Collided With Mars? #Shorts #Earth #Mars #Space #Science',
@@ -1592,11 +1954,15 @@
         customName: false,
         handle: '@oinkforinfluencers',
         channelId: 'UCl7I2WEOMGQqh59iG1QbhdQ',
+        category: 'Creator Tools',
+        note: '',
+        subscriberText: '',
         color: '#2563eb',
         avatarUrl: 'https://yt3.ggpht.com/6ugZVDxpv6jWEfUg5crqv3uOGx3H2e4LB3kQoE-gQs-JB1wMjjt70AK8Nm1n56MYJJM2c-6wJQ=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'OFjQuGqyJ-I',
           title: "Should you use Amazon's AI video titles? #amazoninfluencer",
@@ -1613,11 +1979,15 @@
         customName: false,
         handle: '@fix.369',
         channelId: 'UChKxV8Ak8729MwJ5F7Er0Eg',
+        category: 'Tech',
+        note: '',
+        subscriberText: '',
         color: '#0284c7',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mu1-G1dMKDDzQRkuIF7zDuyTsi-vBwr21tawXoww20Ng=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'NFIcX_woo-g',
           title: 'GTA 6: How to Change Helmet Style on PS5 & Xbox | Tutorial',
@@ -1634,11 +2004,15 @@
         customName: false,
         handle: '@karaandnate',
         channelId: 'UC4ijq8Cg-8zQKx8OH12dUSw',
+        category: 'Travel',
+        note: '',
+        subscriberText: '',
         color: '#0d9488',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mpCv-nGurUMcHMNljVnKPO6g7bF79U6Bn1N9klH5Uq6ZY=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: '1-lMqXJGbEs',
           title: 'THIS IS HOW IT ENDED (Mongol Rally Finale)',
@@ -1655,11 +2029,15 @@
         customName: false,
         handle: '@walkwithmetim',
         channelId: 'UCds9ox_aTIGDCpB6rODmS7w',
+        category: 'Travel',
+        note: 'Hotel & resort reviews',
+        subscriberText: '',
         color: '#d97706',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_k1-LwJXmmrvf4S08xjzVFJPHrAi3UrBVwAgyAhs4i9cw=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'jfe151aVv6U',
           title: 'I Stayed at the World’s Best Hotel!',
@@ -1676,11 +2054,15 @@
         customName: false,
         handle: '@trevornace',
         channelId: 'UCU5pjAzVVE68WbU9KbAB6QA',
+        category: 'Tech',
+        note: '',
+        subscriberText: '',
         color: '#4f46e5',
         avatarUrl: 'https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: '8bpjDoniR-Y',
           title: "What To Do If Your AirPods / AirPods Pro Won't Connect?",
@@ -1697,11 +2079,15 @@
         customName: false,
         handle: '@dailydoseofinternet',
         channelId: 'UCdC0An4ZPNr_YiFiYoVbwaw',
+        category: 'Entertainment',
+        note: '',
+        subscriberText: '',
         color: '#0284c7',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mVwCEqEf7Z9yboWxEOFXZMQWIRWMmgZy8ILLAj8_VnOfo=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'V9H3mmB6fBM',
           title: 'The Sun Deleted Her',
@@ -1718,11 +2104,15 @@
         customName: false,
         handle: '@mrwhosetheboss',
         channelId: 'UCMiJRAwDNSNzuYeN2uWa0pA',
+        category: 'Tech',
+        note: '',
+        subscriberText: '',
         color: '#7c3aed',
         avatarUrl: 'https://yt3.ggpht.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'KfLqv_aqybY',
           title: "How many times I've been asked for a free phone.",
@@ -1739,11 +2129,15 @@
         customName: false,
         handle: '@mkbhd',
         channelId: 'UCBJycsmduvYEL83R_U4JriQ',
+        category: 'Tech',
+        note: '',
+        subscriberText: '',
         color: '#dc2626',
         avatarUrl: 'https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'ZvqYNSnsIDY',
           title: 'Welcome to MKBHQ! The Ultimate Video Studio Tour',
@@ -1760,11 +2154,15 @@
         customName: false,
         handle: '@jerryrigeverything',
         channelId: 'UCWFKCr40YwOZQx8FHU_ZqqQ',
+        category: 'Tech',
+        note: '',
+        subscriberText: '',
         color: '#475569',
         avatarUrl: 'https://yt3.ggpht.com/ebXyJhsgpfIHg4PXw3eSFTeSx6Ud1us26Gwgshe9jPBvSu82SpQkFmc1GK7q2Go2KJePYQ5Icg=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: 'wr6Qmp1jDkE',
           title: 'We grew something special this year...',
@@ -1784,15 +2182,19 @@
     const appState = {
       creators: [],
       watched: {},
+      watchQueue: [],
+      expandedRecentIds: new Set(),
       settings: {
         apiKey: '',
-        sortMode: 'custom', // 'custom' | 'newest-first' | 'favorites-first'
+        sortMode: 'newest-first', // 'newest-first' | 'custom' | 'favorites-first'
         autoHideWatched: true,
         autoRefresh15m: false,
         tabTitleAlert: true,
-        soundAlert: false
+        soundAlert: false,
+        lastSyncedAt: 0
       },
       filter: 'all', // 'all' | 'fresh' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'short' | 'video'
+      categoryFilter: 'all',
       search: '',
       freshStripDismissed: false
     };
@@ -1988,7 +2390,7 @@
     function computeStarterSignature(list) {
       if (!Array.isArray(list)) return '';
       return list
-        .map((c) => `${c.id || ''}|${c.channelId || c.handle || ''}|${c.isFavorite ? '1' : '0'}`)
+        .map((c) => `${c.id || ''}|${c.channelId || c.handle || ''}|${c.isFavorite ? '1' : '0'}|${c.category || ''}|${c.note || ''}`)
         .join('::');
     }
 
@@ -2000,6 +2402,10 @@
       storage.set(KEYS.WATCHED, JSON.stringify(appState.watched));
     }
 
+    function persistQueue() {
+      storage.set(KEYS.QUEUE, JSON.stringify(appState.watchQueue));
+    }
+
     function persistSettings() {
       storage.set(KEYS.SETTINGS, JSON.stringify(appState.settings));
     }
@@ -2008,6 +2414,10 @@
       const currentStarterSig = computeStarterSignature(STARTER_CREATORS);
       appState.creators = JSON.parse(JSON.stringify(STARTER_CREATORS)).map((c) => ({
         ...c,
+        category: c.category || '',
+        note: c.note || '',
+        subscriberText: c.subscriberText || '',
+        recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos : [],
         isFavorite: Boolean(c.isFavorite),
         format: normalizeFormat(c),
         simulatedLive: false
@@ -2025,6 +2435,13 @@
         if (rawWatched) appState.watched = JSON.parse(rawWatched) || {};
       } catch (e) {
         appState.watched = {};
+      }
+
+      try {
+        const rawQueue = storage.get(KEYS.QUEUE);
+        if (rawQueue) appState.watchQueue = JSON.parse(rawQueue) || [];
+      } catch (e) {
+        appState.watchQueue = [];
       }
 
       try {
@@ -2058,6 +2475,10 @@
       if (Array.isArray(savedCreators) && savedCreators.length > 0) {
         appState.creators = savedCreators.map((c) => ({
           ...c,
+          category: c.category || '',
+          note: c.note || '',
+          subscriberText: c.subscriberText || '',
+          recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos : [],
           isFavorite: Boolean(c.isFavorite),
           format: normalizeFormat(c),
           simulatedLive: Boolean(c.simulatedLive)
@@ -2078,11 +2499,15 @@
             customName: Boolean(c.customName),
             handle: c.handle || '',
             channelId: c.channelId || '',
+            category: c.category || '',
+            note: c.note || '',
+            subscriberText: c.subscriberText || '',
             color: c.color || '#2563eb',
             avatarUrl: c.avatarUrl || '',
             isFavorite: Boolean(c.isFavorite),
             format: isSim ? 'video' : normalizeFormat(c),
             simulatedLive: false,
+            recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos.slice(0, 3) : [],
             video: {
               videoId: isSim ? '' : (c.video?.videoId || ''),
               title: isSim ? `Latest Uploads from ${c.name}` : (c.video?.title || `Latest Uploads from ${c.name}`),
@@ -2115,6 +2540,12 @@
         if (cloneFreshList) cloneFreshList.innerHTML = '';
         const cloneFreshStrip = cloneDoc.querySelector('#freshStrip');
         if (cloneFreshStrip) cloneFreshStrip.classList.remove('visible');
+        const cloneQueueList = cloneDoc.querySelector('#queueDrawerList');
+        if (cloneQueueList) cloneQueueList.innerHTML = '';
+        const cloneQueueDrawer = cloneDoc.querySelector('#queueDrawerBackdrop');
+        if (cloneQueueDrawer) cloneQueueDrawer.classList.remove('open');
+        const clonePlayerFrame = cloneDoc.querySelector('#embeddedPlayerFrame');
+        if (clonePlayerFrame) clonePlayerFrame.setAttribute('src', '');
         const cloneBanner = cloneDoc.querySelector('#alertBanner');
         if (cloneBanner) cloneBanner.classList.remove('visible', 'is-warning');
         const cloneToast = cloneDoc.querySelector('#toast');
@@ -2375,10 +2806,10 @@
 
       let channelUrl = '';
       if (creator.channelId) {
-        channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&id=${encodeURIComponent(creator.channelId)}&key=${encodeURIComponent(apiKey)}`;
+        channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&id=${encodeURIComponent(creator.channelId)}&key=${encodeURIComponent(apiKey)}`;
       } else {
         const handleParam = creator.handle.replace(/^@/, '');
-        channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&forHandle=${encodeURIComponent(handleParam)}&key=${encodeURIComponent(apiKey)}`;
+        channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&forHandle=${encodeURIComponent(handleParam)}&key=${encodeURIComponent(apiKey)}`;
       }
 
       const chRes = await fetch(channelUrl);
@@ -2406,19 +2837,33 @@
       if (channelItem.snippet?.thumbnails?.default?.url) {
         creator.avatarUrl = channelItem.snippet.thumbnails.default.url;
       }
+      if (channelItem.statistics && !channelItem.statistics.hiddenSubscriberCount && channelItem.statistics.subscriberCount) {
+        creator.subscriberText = `${formatCompactNumber(channelItem.statistics.subscriberCount)} subscribers`;
+      }
 
       if (!uploadsPlaylistId) return creator;
 
       const activeLiveVideoId = await findActiveLiveVideoId(creator.channelId, uploadsPlaylistId, apiKey);
 
-      const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=1&key=${encodeURIComponent(apiKey)}`;
+      const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=3&key=${encodeURIComponent(apiKey)}`;
       const plRes = await fetch(plUrl);
       const plJson = await plRes.json();
       if (!plRes.ok || plJson.error) {
         throw new Error(plJson?.error?.message || `Playlist HTTP ${plRes.status}`);
       }
 
-      const latestItem = plJson.items && plJson.items[0];
+      const playlistItems = Array.isArray(plJson.items) ? plJson.items : [];
+      creator.recentVideos = playlistItems.map((it) => {
+        const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '';
+        const pub = it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || '';
+        return {
+          videoId: vid,
+          title: it.snippet?.title || 'Recent Upload',
+          publishedText: timeAgo(pub)
+        };
+      }).filter((r) => r.videoId);
+
+      const latestItem = playlistItems[0];
       if (!latestItem && !activeLiveVideoId) return creator;
 
       const videoId =
@@ -2554,6 +2999,8 @@
 
       persistCreators();
       persistWatched();
+      appState.settings.lastSyncedAt = Date.now();
+      persistSettings();
       renderGrid();
 
       if (successCount > 0 && !firstError) {
@@ -2574,13 +3021,79 @@
     function updateModeHeader() {
       const pill = document.getElementById('modePill');
       const text = document.getElementById('modePillText');
+      const syncLabel = document.getElementById('lastSyncedLabel');
       if (hasActiveApiKey()) {
         pill.classList.add('is-live-api');
         text.textContent = 'Live API';
+        syncLabel.textContent = appState.settings.lastSyncedAt
+          ? `• Synced ${timeAgo(new Date(appState.settings.lastSyncedAt).toISOString())}`
+          : '';
       } else {
         pill.classList.remove('is-live-api');
         text.textContent = 'Preview Mode (Sample Data)';
+        syncLabel.textContent = '';
       }
+    }
+
+    function renderCategoryBar() {
+      const bar = document.getElementById('categoryFilterBar');
+      if (!bar) return;
+      const cats = Array.from(
+        new Set(
+          appState.creators
+            .map((c) => (c.category || '').trim())
+            .filter(Boolean)
+        )
+      ).sort((a, b) => a.localeCompare(b));
+
+      if (cats.length === 0) {
+        bar.innerHTML = '';
+        return;
+      }
+
+      if (appState.categoryFilter !== 'all' && !cats.includes(appState.categoryFilter)) {
+        appState.categoryFilter = 'all';
+      }
+
+      bar.innerHTML = `
+        <span class="category-bar-label">Topics:</span>
+        <button type="button" class="cat-pill ${appState.categoryFilter === 'all' ? 'active' : ''}" data-action="set-category" data-category="all">All Topics</button>
+        ${cats.map((cat) => `
+          <button type="button" class="cat-pill ${appState.categoryFilter === cat ? 'active' : ''}" data-action="set-category" data-category="${esc(cat)}">${esc(cat)}</button>
+        `).join('')}
+      `;
+    }
+
+    function renderQueueDrawer() {
+      const countBadge = document.getElementById('queueCountBadge');
+      if (countBadge) countBadge.textContent = appState.watchQueue.length;
+
+      const listEl = document.getElementById('queueDrawerList');
+      if (!listEl) return;
+
+      if (appState.watchQueue.length === 0) {
+        listEl.innerHTML = `
+          <div style="text-align: center; padding: 36px 12px; color: var(--text-secondary); font-size: 0.85rem;">
+            Your Watch Later queue is empty.<br/>Tap <strong>+ Queue</strong> on any creator card to line up videos for tonight.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = appState.watchQueue.map((item, idx) => `
+        <div class="queue-item">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="font-size: 0.76rem; font-weight: 700; color: #7dd3fc;">#${idx + 1} • ${esc(item.creatorName)}</span>
+            <button type="button" class="mini-btn remove-btn" data-action="remove-queue-item" data-index="${idx}" title="Remove from queue">&times;</button>
+          </div>
+          <div style="font-size: 0.84rem; font-weight: 700; line-height: 1.35;">${esc(item.title)}</div>
+          <div style="display: flex; gap: 6px; margin-top: 4px;">
+            ${item.videoId ? `<button type="button" class="btn btn-primary" data-action="play-in-app" data-video-id="${esc(item.videoId)}" data-title="${esc(item.title)}" data-url="${esc(item.url)}" data-creator-id="${esc(item.creatorId)}" style="padding: 6px 10px; font-size: 0.76rem; flex: 1;">&#9654; Play Here</button>` : ''}
+            <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-action="open-video" data-id="${esc(item.creatorId)}" style="padding: 6px 10px; font-size: 0.76rem; flex: 1;">YouTube &#8599;</a>
+          </div>
+        </div>
+      `).join('');
+    }
     }
 
     function renderLiveSpotlight() {
@@ -2683,8 +3196,11 @@
     }
 
     function renderGrid() {
+      updateModeHeader();
       renderLiveSpotlight();
       renderFreshStrip();
+      renderCategoryBar();
+      renderQueueDrawer();
 
       const grid = document.getElementById('creatorsGrid');
       const emptyState = document.getElementById('emptyState');
@@ -2740,6 +3256,10 @@
           return false;
         }
 
+        if (appState.categoryFilter !== 'all' && (c.category || '').trim() !== appState.categoryFilter) {
+          return false;
+        }
+
         if (appState.filter === 'fresh' && (!isFreshUpload(c) || isWatched)) return false;
         if (appState.filter === 'favorites' && !c.isFavorite) return false;
         if (appState.filter === 'watched' && !isWatched) return false;
@@ -2749,7 +3269,7 @@
         if (appState.filter === 'video' && fmt !== 'video') return false;
 
         if (query) {
-          const hay = `${c.name} ${c.handle} ${c.video?.title || ''} ${fmt}`.toLowerCase();
+          const hay = `${c.name} ${c.handle} ${c.category || ''} ${c.note || ''} ${c.video?.title || ''} ${fmt}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }
         return true;
@@ -2803,6 +3323,9 @@
         }
 
         const durationLabel = isLive ? 'LIVE NOW' : (c.video?.duration || (fmt === 'short' ? 'SHORT' : 'VIDEO'));
+        const isQueued = appState.watchQueue.some((q) => q.creatorId === c.id && q.title === (c.video?.title || ''));
+        const extraRecent = Array.isArray(c.recentVideos) ? c.recentVideos.slice(1, 3) : [];
+        const isRecentExpanded = appState.expandedRecentIds.has(c.id);
 
         return `
           <article
@@ -2811,13 +3334,31 @@
             draggable="true"
           >
             <div>
-              <!-- Top Reorder, Favorite, Watched & Remove Bar -->
+              <!-- Top Reorder, Sync, Edit, Favorite, Watched & Remove Bar -->
               <div class="card-top-controls">
                 <span class="drag-handle" title="Drag to reorder card" aria-label="Drag handle">
                   &#8942;&#8942; <span>Move</span>
                 </span>
 
                 <div class="card-mini-buttons">
+                  <button
+                    type="button"
+                    class="mini-btn"
+                    data-action="sync-single-creator"
+                    data-id="${esc(c.id)}"
+                    title="Sync only ${esc(c.name)}"
+                    aria-label="Sync ${esc(c.name)}"
+                  >&#8635;</button>
+
+                  <button
+                    type="button"
+                    class="mini-btn"
+                    data-action="open-edit-modal"
+                    data-id="${esc(c.id)}"
+                    title="Edit category tag &amp; note"
+                    aria-label="Edit ${esc(c.name)}"
+                  >&#9998;</button>
+
                   <button
                     type="button"
                     class="mini-btn"
@@ -2887,13 +3428,17 @@
                       <span class="creator-name">${esc(c.name)}</span>
                     </div>
                     <div class="creator-handle">${esc(c.handle || c.channelId)}</div>
+                    ${c.subscriberText ? `<div class="creator-subs">${esc(c.subscriberText)}</div>` : ''}
                   </div>
                 </a>
               </div>
 
-              <!-- Format Classification & Data Source Badges -->
+              ${c.note ? `<div class="creator-note-line"><span>${esc(c.note)}</span></div>` : ''}
+
+              <!-- Format Classification, Category & Data Source Badges -->
               <div class="meta-badges-row">
                 ${getFormatBadgeHtml(fmt)}
+                ${c.category ? `<span class="category-chip">${esc(c.category)}</span>` : ''}
                 <span class="data-source-tag ${direct ? 'is-live-data' : ''}">
                   ${direct ? 'Live YouTube Data' : 'Sample Stats &middot; Newest Tab'}
                 </span>
@@ -2939,22 +3484,67 @@
                     <span>&#128077; ${esc(c.video?.likes || '—')}</span>
                     <span>&#128337; ${esc(c.video?.publishedText || 'Recently')}</span>
                   </div>
+
+                  ${extraRecent.length > 0 ? `
+                    <div class="recent-uploads-box">
+                      <button type="button" class="recent-toggle-btn" data-action="toggle-recent-list" data-id="${esc(c.id)}">
+                        <span>+${extraRecent.length} More Recent Uploads</span>
+                        <span>${isRecentExpanded ? '&#9650;' : '&#9660;'}</span>
+                      </button>
+                      <div class="recent-list ${isRecentExpanded ? 'open' : ''}">
+                        ${extraRecent.map((rv) => `
+                          <a
+                            href="https://www.youtube.com/watch?v=${encodeURIComponent(rv.videoId)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="recent-item-row"
+                          >
+                            <span class="recent-item-title">${esc(rv.title)}</span>
+                            <span class="recent-item-age">${esc(rv.publishedText)}</span>
+                          </a>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
                 </div>
               </div>
             </div>
 
-            <!-- Primary CTA Button -->
-            <a
-              href="${esc(primaryUrl)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-watch-primary ${isLive ? 'is-live-cta' : ''}"
-              data-action="open-video"
-              data-id="${esc(c.id)}"
-            >
-              <span>&#9654;</span>
-              <span>${esc(ctaLabel)}</span>
-            </a>
+            <!-- Primary CTA & Queue / In-App Player Row -->
+            <div class="card-cta-row">
+              <a
+                href="${esc(primaryUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-watch-primary ${isLive ? 'is-live-cta' : ''}"
+                data-action="open-video"
+                data-id="${esc(c.id)}"
+              >
+                <span>&#9654;</span>
+                <span>${esc(ctaLabel)}</span>
+              </a>
+
+              ${c.video?.videoId ? `
+                <button
+                  type="button"
+                  class="btn-card-sub"
+                  data-action="play-in-app"
+                  data-video-id="${esc(c.video.videoId)}"
+                  data-title="${esc(c.video.title || c.name)}"
+                  data-url="${esc(primaryUrl)}"
+                  data-creator-id="${esc(c.id)}"
+                  title="Play embedded right here"
+                >Embed</button>
+              ` : ''}
+
+              <button
+                type="button"
+                class="btn-card-sub ${isQueued ? 'in-queue' : ''}"
+                data-action="toggle-queue"
+                data-id="${esc(c.id)}"
+                title="${isQueued ? 'Remove from Watch Queue' : 'Add to Watch Later Queue'}"
+              >${isQueued ? '&#10003; Queued' : '+ Queue'}</button>
+            </div>
           </article>
         `;
       }).join('');
@@ -2967,13 +3557,20 @@
 
     function closeAllModals() {
       document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+      const frame = document.getElementById('embeddedPlayerFrame');
+      if (frame) frame.src = '';
     }
 
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', async (e) => {
       unlockAudioContext();
 
       if (e.target.classList.contains('modal-backdrop')) {
         closeAllModals();
+        return;
+      }
+
+      if (e.target.id === 'queueDrawerBackdrop') {
+        document.getElementById('queueDrawerBackdrop').classList.remove('open');
         return;
       }
 
@@ -2985,6 +3582,106 @@
 
       if (action === 'refresh-all') {
         syncAllCreators(false);
+      } else if (action === 'sync-single-creator' && id) {
+        const creator = appState.creators.find((c) => c.id === id);
+        if (!creator) return;
+        if (!hasActiveApiKey()) {
+          showToast('Add a YouTube API key in ⚙ API & Alerts to sync live data');
+          return;
+        }
+        showToast(`Syncing ${creator.name}...`);
+        try {
+          await fetchCreatorLiveData(creator, appState.settings.apiKey.trim());
+          persistCreators();
+          persistWatched();
+          renderGrid();
+          showToast(`Synced ${creator.name}`);
+        } catch (err) {
+          showToast(`Sync failed: ${err.message}`);
+        }
+      } else if (action === 'open-queue-drawer') {
+        renderQueueDrawer();
+        document.getElementById('queueDrawerBackdrop').classList.add('open');
+      } else if (action === 'close-queue-drawer') {
+        document.getElementById('queueDrawerBackdrop').classList.remove('open');
+      } else if (action === 'toggle-queue' && id) {
+        const creator = appState.creators.find((c) => c.id === id);
+        if (!creator) return;
+        const title = creator.video?.title || `Latest from ${creator.name}`;
+        const existingIdx = appState.watchQueue.findIndex((q) => q.creatorId === id && q.title === title);
+        if (existingIdx >= 0) {
+          appState.watchQueue.splice(existingIdx, 1);
+          showToast(`Removed ${creator.name} from Watch Queue`);
+        } else {
+          appState.watchQueue.push({
+            creatorId: creator.id,
+            creatorName: creator.name,
+            videoId: creator.video?.videoId || '',
+            title,
+            url: getPrimaryVideoUrl(creator)
+          });
+          showToast(`Added ${creator.name} to Watch Queue`);
+        }
+        persistQueue();
+        renderGrid();
+      } else if (action === 'remove-queue-item') {
+        const idx = Number(actionEl.dataset.index);
+        if (Number.isInteger(idx) && idx >= 0) {
+          appState.watchQueue.splice(idx, 1);
+          persistQueue();
+          renderGrid();
+        }
+      } else if (action === 'clear-queue') {
+        appState.watchQueue = [];
+        persistQueue();
+        renderGrid();
+        showToast('Watch Queue cleared');
+      } else if (action === 'play-in-app') {
+        const videoId = actionEl.dataset.videoId;
+        const title = actionEl.dataset.title || 'Watch Video';
+        const extUrl = actionEl.dataset.url || `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+        const creatorId = actionEl.dataset.creatorId;
+        if (!videoId) return;
+        document.getElementById('queueDrawerBackdrop').classList.remove('open');
+        document.getElementById('playerModalTitle').textContent = title;
+        document.getElementById('playerExternalLink').href = extUrl;
+        document.getElementById('embeddedPlayerFrame').src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+        openModal('playerModal');
+        if (creatorId) {
+          appState.watched[creatorId] = true;
+          persistWatched();
+          renderGrid();
+        }
+      } else if (action === 'close-player-modal') {
+        closeAllModals();
+      } else if (action === 'toggle-recent-list' && id) {
+        if (appState.expandedRecentIds.has(id)) {
+          appState.expandedRecentIds.delete(id);
+        } else {
+          appState.expandedRecentIds.add(id);
+        }
+        renderGrid();
+      } else if (action === 'set-category') {
+        appState.categoryFilter = actionEl.dataset.category || 'all';
+        renderGrid();
+      } else if (action === 'open-edit-modal' && id) {
+        const creator = appState.creators.find((c) => c.id === id);
+        if (!creator) return;
+        document.getElementById('editChannelIdInput').value = creator.id;
+        document.getElementById('editChannelNameInput').value = creator.name || '';
+        document.getElementById('editChannelCategoryInput').value = creator.category || '';
+        document.getElementById('editChannelNoteInput').value = creator.note || '';
+        openModal('editChannelModal');
+      } else if (action === 'toggle-api-visibility') {
+        const inp = document.getElementById('apiKeyInput');
+        const btn = document.getElementById('toggleApiKeyVisBtn');
+        if (inp.type === 'password') {
+          inp.type = 'text';
+          btn.textContent = 'Hide';
+        } else {
+          inp.type = 'password';
+          btn.textContent = 'Show';
+        }
       } else if (action === 'export-updated-html') {
         exportUpdatedIndexHtml();
       } else if (action === 'reload-hosted-lineup') {
@@ -3012,7 +3709,10 @@
         openModal('addChannelModal');
         setTimeout(() => document.getElementById('channelHandleInput').focus(), 40);
       } else if (action === 'open-api-modal') {
-        document.getElementById('apiKeyInput').value = appState.settings.apiKey || '';
+        const keyInp = document.getElementById('apiKeyInput');
+        keyInp.type = 'password';
+        keyInp.value = appState.settings.apiKey || '';
+        document.getElementById('toggleApiKeyVisBtn').textContent = 'Show';
         document.getElementById('soundAlertToggle').checked = Boolean(appState.settings.soundAlert);
         document.getElementById('autoRefreshToggle').checked = Boolean(appState.settings.autoRefresh15m);
         openModal('apiModal');
@@ -3043,6 +3743,7 @@
         renderGrid();
       } else if (action === 'clear-filters') {
         appState.filter = 'all';
+        appState.categoryFilter = 'all';
         appState.search = '';
         document.getElementById('searchInput').value = '';
         renderGrid();
@@ -3051,7 +3752,7 @@
         document.getElementById('searchInput').value = '';
         renderGrid();
       } else if (action === 'toggle-sort') {
-        const order = ['custom', 'newest-first', 'favorites-first'];
+        const order = ['newest-first', 'custom', 'favorites-first'];
         const next = order[(order.indexOf(appState.settings.sortMode) + 1) % order.length];
         appState.settings.sortMode = next;
         persistSettings();
@@ -3175,6 +3876,8 @@
       e.preventDefault();
       const rawInput = document.getElementById('channelHandleInput').value;
       const customName = document.getElementById('channelNameInput').value.trim();
+      const category = document.getElementById('channelCategoryInput').value.trim();
+      const note = document.getElementById('channelNoteInput').value.trim();
       const parsed = parseChannelInput(rawInput);
 
       if (!parsed) {
@@ -3204,11 +3907,15 @@
         customName: Boolean(customName),
         handle: parsed.handle,
         channelId: parsed.channelId,
+        category,
+        note,
+        subscriberText: '',
         color,
         avatarUrl: '',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        recentVideos: [],
         video: {
           videoId: '',
           title: `Latest Uploads from ${customName || parsed.label}`,
@@ -3222,6 +3929,7 @@
 
       appState.creators.unshift(newCreator);
       appState.filter = 'all';
+      appState.categoryFilter = 'all';
       appState.search = '';
       document.getElementById('searchInput').value = '';
       persistCreators();
@@ -3242,6 +3950,25 @@
           );
         }
       }
+    });
+
+    // Edit Channel Category Tag & Note Form Submission
+    document.getElementById('editChannelForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editChannelIdInput').value;
+      const creator = appState.creators.find((c) => c.id === id);
+      if (!creator) return;
+      const newName = document.getElementById('editChannelNameInput').value.trim();
+      if (newName) {
+        creator.name = newName;
+        creator.customName = true;
+      }
+      creator.category = document.getElementById('editChannelCategoryInput').value.trim();
+      creator.note = document.getElementById('editChannelNoteInput').value.trim();
+      persistCreators();
+      renderGrid();
+      closeAllModals();
+      showToast(`Updated ${creator.name}`);
     });
 
     // Save API Key & Alert Settings Form Submission
