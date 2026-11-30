@@ -52,7 +52,7 @@
       text-decoration: none;
     }
 
-    button, input {
+    button, input, select {
       font-family: inherit;
     }
 
@@ -215,10 +215,21 @@
       border-color: rgba(16, 185, 129, 0.7);
     }
 
-    .sync-timestamp {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-left: 4px;
+    .sync-timestamp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .sync-timestamp-pill:empty {
+      display: none;
     }
 
     /* -------------------- Category & Watch-Budget Filter Bars -------------------- */
@@ -1882,6 +1893,22 @@
       border-color: var(--accent-blue);
     }
 
+    .form-select {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .form-select:focus {
+      border-color: var(--accent-blue);
+    }
+
     .form-hint {
       font-size: 0.75rem;
       color: var(--text-muted);
@@ -2023,7 +2050,7 @@
               <span class="dot"></span>
               <span id="modePillText">Preview Mode (Sample Data)</span>
             </span>
-            <span id="lastSyncedLabel" class="sync-timestamp"></span>
+            <span id="lastSyncedLabel" class="sync-timestamp-pill"></span>
           </h1>
           <p class="brand-subtitle">Track favorite YouTube creators, horizontal videos, Shorts, and live streams</p>
         </div>
@@ -2384,7 +2411,20 @@
           <p class="form-hint" style="margin-top: 6px;">Batched channel lookups use ~2–3 units per channel (allowing 200+ full refreshes per day even with 50+ channels).</p>
         </div>
 
-        <h3>Playback, Alerts &amp; Background Sync</h3>
+        <h3>Playback, Alerts &amp; Auto-Check Schedule</h3>
+        <div class="alert-setting-row">
+          <label class="alert-setting-label" for="autoRefreshSelect">
+            <span>&#128337; Auto-Check Schedule</span>
+          </label>
+          <select id="autoRefreshSelect" class="form-select" aria-label="Auto-check interval">
+            <option value="0">Off (Manual Only)</option>
+            <option value="1">Every 1 hour</option>
+            <option value="3">Every 3 hours</option>
+            <option value="6">Every 6 hours</option>
+            <option value="12">Every 12 hours</option>
+            <option value="24">Every 24 hours</option>
+          </select>
+        </div>
         <div class="alert-setting-row">
           <label class="alert-setting-label" for="preferExternalYouTubeToggle">
             <input type="checkbox" id="preferExternalYouTubeToggle" />
@@ -2399,12 +2439,6 @@
           <button type="button" class="btn btn-secondary" data-action="test-chime" style="padding: 5px 10px; font-size: 0.76rem;">
             &#128266; Test Chime
           </button>
-        </div>
-        <div class="alert-setting-row">
-          <label class="alert-setting-label" for="autoRefreshToggle">
-            <input type="checkbox" id="autoRefreshToggle" />
-            <span>Auto-Check for New Videos &amp; Live (Every 15m)</span>
-          </label>
         </div>
 
         <h3 style="margin-top: 14px;">Sync Across Devices via GitHub</h3>
@@ -3169,7 +3203,7 @@
         apiKey: '',
         sortMode: 'newest-first', // 'newest-first' | 'breakout-first' | 'custom' | 'favorites-first'
         autoHideWatched: true,
-        autoRefresh15m: false,
+        autoRefreshHours: 0, // 0 = Off | 1 | 3 | 6 | 12 | 24
         tabTitleAlert: true,
         soundAlert: false,
         preferExternalYouTube: false,
@@ -3394,6 +3428,30 @@
       return `${months}mo ago`;
     }
 
+    function formatDetailedElapsed(timestampMs) {
+      const diffSec = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000));
+      if (diffSec < 60) {
+        return `${diffSec} ${diffSec === 1 ? 'second' : 'seconds'} ago`;
+      }
+      const totalMins = Math.floor(diffSec / 60);
+      if (totalMins < 60) {
+        return `${totalMins} ${totalMins === 1 ? 'minute' : 'minutes'} ago`;
+      }
+      const hrs = Math.floor(totalMins / 60);
+      const remMins = totalMins % 60;
+      if (hrs < 24) {
+        if (remMins === 0) {
+          return `${hrs} ${hrs === 1 ? 'hour' : 'hours'} ago`;
+        }
+        return `${hrs} ${hrs === 1 ? 'hour' : 'hours'}, ${remMins} ${remMins === 1 ? 'minute' : 'minutes'} ago`;
+      }
+      const days = Math.floor(hrs / 24);
+      const remHrs = hrs % 24;
+      return remHrs > 0
+        ? `${days}d ${remHrs}h ago`
+        : `${days} ${days === 1 ? 'day' : 'days'} ago`;
+    }
+
     function formatScheduledTime(isoDate) {
       if (!isoDate) return 'Scheduled';
       const d = new Date(isoDate);
@@ -3551,10 +3609,11 @@
         clearInterval(autoRefreshTimer);
         autoRefreshTimer = null;
       }
-      if (appState.settings.autoRefresh15m && hasActiveApiKey()) {
+      const hours = Number(appState.settings.autoRefreshHours || 0);
+      if (hours > 0 && hasActiveApiKey()) {
         autoRefreshTimer = setInterval(() => {
           syncAllCreators(true, true);
-        }, 15 * 60 * 1000);
+        }, hours * 60 * 60 * 1000);
       }
     }
 
@@ -3676,6 +3735,9 @@
           const parsed = JSON.parse(rawSettings);
           if (parsed && typeof parsed === 'object') {
             appState.settings = { ...appState.settings, ...parsed };
+            if (typeof appState.settings.autoRefreshHours !== 'number') {
+              appState.settings.autoRefreshHours = parsed.autoRefresh15m ? 1 : 0;
+            }
           }
         }
       } catch (e) {
@@ -4095,7 +4157,6 @@
         if (v.id) videoDetailMap.set(v.id, v);
       });
 
-      // Classify each of the last 3 uploads with format & exact runtime using already-fetched metadata
       creator.recentVideos = playlistItems.slice(0, 3).map((it) => {
         const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '';
         const pub = it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || '';
@@ -4423,7 +4484,9 @@
 
       if (syncLabel) {
         if (appState.settings.lastSyncedAt && hasActiveApiKey()) {
-          syncLabel.textContent = `• Synced ${timeAgo(new Date(appState.settings.lastSyncedAt).toISOString())}`;
+          const schedHours = Number(appState.settings.autoRefreshHours || 0);
+          const schedSuffix = schedHours > 0 ? ` • Auto: ${schedHours}h` : '';
+          syncLabel.innerHTML = `&#128337; Refreshed ${esc(formatDetailedElapsed(appState.settings.lastSyncedAt))}${esc(schedSuffix)}`;
         } else {
           syncLabel.textContent = '';
         }
@@ -5309,9 +5372,9 @@
         keyInput.type = 'password';
         keyInput.value = appState.settings.apiKey || '';
         document.getElementById('toggleApiKeyVisBtn').textContent = 'Show';
+        document.getElementById('autoRefreshSelect').value = String(appState.settings.autoRefreshHours || 0);
         document.getElementById('preferExternalYouTubeToggle').checked = Boolean(appState.settings.preferExternalYouTube);
         document.getElementById('soundAlertToggle').checked = Boolean(appState.settings.soundAlert);
-        document.getElementById('autoRefreshToggle').checked = Boolean(appState.settings.autoRefresh15m);
         updateQuotaMeterUI();
         openModal('apiModal');
       } else if (action === 'close-modals') {
@@ -5583,9 +5646,9 @@
       e.preventDefault();
       const enteredKey = document.getElementById('apiKeyInput').value.trim();
       appState.settings.apiKey = enteredKey;
+      appState.settings.autoRefreshHours = Number(document.getElementById('autoRefreshSelect').value || 0);
       appState.settings.preferExternalYouTube = document.getElementById('preferExternalYouTubeToggle').checked;
       appState.settings.soundAlert = document.getElementById('soundAlertToggle').checked;
-      appState.settings.autoRefresh15m = document.getElementById('autoRefreshToggle').checked;
       persistSettings();
       updateSoundBadgeUI();
       configureAutoRefreshTimer();
@@ -5717,11 +5780,15 @@
     configureAutoRefreshTimer();
     renderGrid();
     setInterval(() => {
+      updateModeHeader();
+    }, 10 * 1000);
+    setInterval(() => {
       renderGrid();
     }, 60 * 1000);
     if (hasActiveApiKey()) {
-      const fifteenMinsMs = 15 * 60 * 1000;
-      const recentlySynced = appState.settings.lastSyncedAt && (Date.now() - appState.settings.lastSyncedAt < fifteenMinsMs);
+      const schedHours = Number(appState.settings.autoRefreshHours || 0);
+      const minElapsedMs = (schedHours > 0 ? schedHours * 60 : 15) * 60 * 1000;
+      const recentlySynced = appState.settings.lastSyncedAt && (Date.now() - appState.settings.lastSyncedAt < minElapsedMs);
       if (!recentlySynced) {
         syncAllCreators(true, true);
       }
