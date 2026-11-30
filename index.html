@@ -25,6 +25,7 @@
       --accent-gold: #f59e0b;
       --accent-blue: #38bdf8;
       --accent-emerald: #10b981;
+      --accent-purple: #a855f7;
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 8px;
@@ -201,6 +202,17 @@
     .btn-secondary:hover {
       background: var(--bg-pill);
       border-color: var(--border-strong);
+    }
+
+    .btn-smart-sync {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .btn-smart-sync:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(16, 185, 129, 0.7);
     }
 
     .sync-timestamp {
@@ -453,6 +465,7 @@
       background: rgba(11, 14, 20, 0.75);
       border: 1px solid var(--border-subtle);
       transition: border-color 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
     }
 
     .fresh-chip-card:hover {
@@ -493,6 +506,90 @@
       justify-content: space-between;
       font-size: 0.72rem;
       color: var(--text-secondary);
+    }
+
+    /* -------------------- Cross-Channel Topic Radar -------------------- */
+    .topic-radar-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16) 0%, rgba(19, 24, 35, 0.96) 80%);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+
+    .topic-radar-banner.visible {
+      display: block;
+    }
+
+    .radar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .radar-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #f3e8ff;
+    }
+
+    .radar-pill-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.25);
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      color: #d8b4fe;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .radar-clusters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .radar-cluster-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 14, 20, 0.78);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+
+    .radar-cluster-btn:hover {
+      border-color: #c084fc;
+      background: rgba(168, 85, 247, 0.18);
+    }
+
+    .radar-cluster-btn.active {
+      border-color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.3);
+      color: #ffffff;
+    }
+
+    .radar-count-chip {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.28);
+      color: #e9d5ff;
+      font-size: 0.71rem;
+      font-weight: 800;
     }
 
     /* -------------------- Diagnostics / Alert Banner -------------------- */
@@ -585,6 +682,17 @@
       border-color: #f1f5f9;
     }
 
+    .pill-btn.pill-breakout {
+      border-color: rgba(249, 115, 22, 0.42);
+      color: #fdba74;
+    }
+
+    .pill-btn.pill-breakout.active {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      color: #ffffff;
+      border-color: #f97316;
+    }
+
     .toolbar-right {
       display: flex;
       flex-wrap: wrap;
@@ -617,6 +725,12 @@
       border-color: rgba(56, 189, 248, 0.5);
       background: rgba(56, 189, 248, 0.12);
       color: #7dd3fc;
+    }
+
+    .sort-btn.is-breakout-sort {
+      border-color: rgba(249, 115, 22, 0.55);
+      background: rgba(249, 115, 22, 0.14);
+      color: #fdba74;
     }
 
     .sort-btn.is-autohide-on {
@@ -727,6 +841,16 @@
 
     .creator-card.is-fresh-24h:hover {
       border-color: rgba(56, 189, 248, 0.9);
+    }
+
+    .creator-card.is-breakout {
+      border-color: rgba(249, 115, 22, 0.72);
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.11) 0%, var(--bg-card) 45%);
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.25), 0 12px 28px -10px rgba(249, 115, 22, 0.3);
+    }
+
+    .creator-card.is-breakout:hover {
+      border-color: rgba(249, 115, 22, 0.95);
     }
 
     .creator-card.is-favorite {
@@ -971,6 +1095,22 @@
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
     }
 
+    .breakout-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: rgba(249, 115, 22, 0.22);
+      color: #fed7aa;
+      border: 1px solid rgba(249, 115, 22, 0.65);
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.25);
+    }
+
     /* Format Badges (LIVE, SHORT, VIDEO) */
     .format-badge {
       display: inline-flex;
@@ -1047,6 +1187,7 @@
       gap: 6px;
       padding: 12px;
       overflow: hidden;
+      cursor: pointer;
     }
 
     .video-thumb-banner img {
@@ -1122,6 +1263,7 @@
       line-height: 1.38;
       color: var(--text-primary);
       transition: color 0.15s ease;
+      cursor: pointer;
     }
 
     .video-title-link:hover {
@@ -1133,9 +1275,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 12px;
+      gap: 6px 10px;
       margin-top: 8px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-secondary);
     }
 
@@ -1146,6 +1288,21 @@
       border: 1px solid rgba(56, 189, 248, 0.42);
       color: #7dd3fc;
       font-weight: 700;
+    }
+
+    .stat-velocity-pill {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    .stat-velocity-pill.is-hot-velocity {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.48);
+      color: #fcd34d;
     }
 
     /* Recent 3 Uploads Drawer per Card */
@@ -1193,6 +1350,7 @@
       background: rgba(11, 14, 20, 0.65);
       border: 1px solid rgba(38, 48, 68, 0.7);
       font-size: 0.76rem;
+      cursor: pointer;
     }
 
     .recent-item-row:hover {
@@ -1223,14 +1381,14 @@
     /* Primary Card CTA */
     .btn-watch-primary {
       width: 100%;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: var(--radius-sm);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 6px;
       background: #f8fafc;
       color: #0b0e14;
       transition: background 0.15s ease;
@@ -1250,9 +1408,9 @@
     }
 
     .btn-card-sub {
-      padding: 10px 11px;
+      padding: 10px 10px;
       border-radius: var(--radius-sm);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 700;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -1322,15 +1480,104 @@
       gap: 6px;
     }
 
-    /* -------------------- In-App Embedded Video Player Modal -------------------- */
+    /* -------------------- In-App Embedded Video Player, Theater & Audio-Only Modal -------------------- */
+    .player-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 9, 0.9);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 58;
+    }
+
+    .player-modal-backdrop.open {
+      display: flex;
+    }
+
+    .player-modal-backdrop.is-theater {
+      padding: 0;
+      background: #000000;
+    }
+
     .player-modal-card {
       width: 100%;
-      max-width: 860px;
+      max-width: 920px;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .player-modal-backdrop.is-theater .player-modal-card {
+      max-width: 100vw;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      padding: 12px 16px;
+      background: #04060a;
+    }
+
+    .player-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .player-title-group {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-title-group h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub-meta {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .player-controls-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .player-mode-btn {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .player-mode-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-pill);
+    }
+
+    .player-mode-btn.active {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: rgba(168, 85, 247, 0.65);
+      color: #e9d5ff;
     }
 
     .player-frame-wrap {
@@ -1341,6 +1588,13 @@
       border-radius: var(--radius-md);
       overflow: hidden;
       border: 1px solid var(--border-subtle);
+      transition: all 0.25s ease;
+    }
+
+    .player-modal-backdrop.is-theater .player-frame-wrap {
+      flex: 1;
+      aspect-ratio: auto;
+      min-height: 0;
     }
 
     .player-frame-wrap iframe {
@@ -1349,6 +1603,85 @@
       width: 100%;
       height: 100%;
       border: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Audio-Only / Podcast & Ambient Listening Overlay */
+    .player-modal-card.is-audio-only .player-frame-wrap {
+      aspect-ratio: auto;
+      height: 185px;
+      background: radial-gradient(circle at top left, rgba(168, 85, 247, 0.24) 0%, #090d16 70%);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .player-modal-card.is-audio-only .player-frame-wrap iframe {
+      opacity: 0.04;
+      pointer-events: none;
+    }
+
+    .audio-only-stage {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .player-modal-card.is-audio-only .audio-only-stage {
+      display: flex;
+    }
+
+    .audio-eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 22px;
+    }
+
+    .audio-eq-bars span {
+      width: 4px;
+      border-radius: 999px;
+      background: #c084fc;
+      animation: eqBounce 1.1s infinite ease-in-out;
+    }
+
+    .audio-eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .audio-eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+    .audio-eq-bars span:nth-child(4) { animation-delay: 0.15s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 6px; opacity: 0.6; }
+      50% { height: 22px; opacity: 1; }
+    }
+
+    .sleep-timer-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .sleep-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .sleep-chip.active {
+      background: rgba(168, 85, 247, 0.35);
+      border-color: #d8b4fe;
+      color: #ffffff;
     }
 
     /* -------------------- Empty State -------------------- */
@@ -1585,7 +1918,10 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary" data-action="refresh-all">&#8635; Refresh</button>
+        <button type="button" class="btn btn-smart-sync" data-action="smart-sync" title="Syncs Starred Favorites &amp; channels not checked in the last 30m (saves ~60% daily API quota)">
+          &#9889; Smart Sync
+        </button>
+        <button type="button" class="btn btn-secondary" data-action="refresh-all" title="Full refresh of every channel">&#8635; Refresh All</button>
         <button type="button" id="queueHeaderBtn" class="btn btn-secondary" data-action="open-queue-drawer">
           &#128203; Queue (<span id="queueCountBadge">0</span>)
         </button>
@@ -1632,6 +1968,20 @@
       <div id="freshStripList" class="fresh-strip-scroller"></div>
     </section>
 
+    <!-- Cross-Channel Topic Radar Banner -->
+    <section id="topicRadarBanner" class="topic-radar-banner" aria-label="Trending Topics Across Creators">
+      <div class="radar-header">
+        <div class="radar-title-wrap">
+          <span class="radar-pill-badge">&#128225; TOPIC RADAR</span>
+          <span>Multiple Creators Covering the Same Topic</span>
+        </div>
+        <button type="button" id="clearRadarBtn" class="btn btn-secondary" data-action="clear-radar-filter" style="padding: 4px 10px; font-size: 0.74rem; display: none;">
+          Clear Radar Filter
+        </button>
+      </div>
+      <div id="topicRadarClusters" class="radar-clusters"></div>
+    </section>
+
     <!-- Dismissible Diagnostics & Alerts Banner -->
     <div id="alertBanner" class="alert-banner" role="status">
       <div class="alert-banner-content">
@@ -1649,6 +1999,9 @@
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="fresh">
           &#127381; Fresh &lt;24h (<span id="countFresh">0</span>)
+        </button>
+        <button type="button" class="pill-btn pill-breakout" data-action="set-filter" data-filter="breakout" title="Videos outperforming their channel's subscriber count">
+          &#128293; Breakout Hits (<span id="countBreakout">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="unwatched">
           Unwatched (<span id="countUnwatched">14</span>)
@@ -1798,16 +2151,28 @@
     </div>
   </div>
 
-  <!-- In-App Embedded Video Player Modal -->
-  <div id="playerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
-    <div class="player-modal-card">
-      <div class="modal-header">
-        <h2 id="playerModalTitle" style="font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 12px;">Watch Video</h2>
-        <div style="display: flex; gap: 8px; flex-shrink: 0;">
-          <a id="playerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 6px 11px; font-size: 0.78rem;">Open on YouTube &#8599;</a>
+  <!-- In-App Embedded Video Player, Theater & Audio-Only Modal -->
+  <div id="playerModal" class="player-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
+    <div id="playerModalCard" class="player-modal-card">
+      <div class="player-top-bar">
+        <div class="player-title-group">
+          <h2 id="playerModalTitle">Watch Video</h2>
+          <div id="playerSubMeta" class="player-sub-meta">Playing inside CreatorPulse</div>
+        </div>
+        <div class="player-controls-group">
+          <button type="button" id="toggleAudioOnlyBtn" class="player-mode-btn" data-action="toggle-audio-only" title="Dim video for podcast or ambient listening">
+            &#127911; Audio-Only
+          </button>
+          <button type="button" id="toggleTheaterBtn" class="player-mode-btn" data-action="toggle-theater-mode" title="Expand to full-screen theater view">
+            &#9974; Theater
+          </button>
+          <a id="playerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="player-mode-btn">
+            YouTube &#8599;
+          </a>
           <button type="button" class="mini-btn" data-action="close-player-modal" aria-label="Close player">&times;</button>
         </div>
       </div>
+
       <div class="player-frame-wrap">
         <iframe
           id="embeddedPlayerFrame"
@@ -1816,6 +2181,21 @@
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowfullscreen
         ></iframe>
+
+        <!-- Audio-Only Stage Overlay -->
+        <div class="audio-only-stage">
+          <div class="audio-eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div style="font-size: 0.92rem; font-weight: 800; color: #f3e8ff;" id="audioOnlyTitle">Audio Listening Mode Active</div>
+          <div style="font-size: 0.76rem; color: #cbd5e1;" id="sleepTimerStatusText">Video dimmed for distraction-free listening • Optional Sleep Timer:</div>
+          <div class="sleep-timer-row">
+            <button type="button" class="sleep-chip" data-action="set-sleep-timer" data-mins="15">15m Sleep</button>
+            <button type="button" class="sleep-chip" data-action="set-sleep-timer" data-mins="30">30m Sleep</button>
+            <button type="button" class="sleep-chip" data-action="set-sleep-timer" data-mins="60">60m Sleep</button>
+            <button type="button" class="sleep-chip" data-action="set-sleep-timer" data-mins="0">Off</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1972,6 +2352,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'U5Fnz5jaBzE',
@@ -2014,6 +2395,7 @@
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'ZM9d5F8nCWY',
@@ -2056,6 +2438,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'mtcuN3xXR0A',
@@ -2098,6 +2481,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'EbcsE5IolnU',
@@ -2140,6 +2524,7 @@
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'Wls_mDPcW9M',
@@ -2182,6 +2567,7 @@
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'OFjQuGqyJ-I',
@@ -2224,6 +2610,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'IsNeX2D9BmM',
@@ -2266,6 +2653,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: '1-lMqXJGbEs',
@@ -2308,6 +2696,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'wzdzOM53vzQ',
@@ -2350,6 +2739,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'Zo7xY7xsqYg',
@@ -2392,6 +2782,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'Skn2FOv4TBA',
@@ -2434,6 +2825,7 @@
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'KfLqv_aqybY',
@@ -2476,6 +2868,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'ZvqYNSnsIDY',
@@ -2518,6 +2911,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [
           {
             videoId: 'oLjVEsWHF4w',
@@ -2559,7 +2953,7 @@
       expandedRecentIds: new Set(),
       settings: {
         apiKey: '',
-        sortMode: 'newest-first', // 'newest-first' | 'custom' | 'favorites-first'
+        sortMode: 'newest-first', // 'newest-first' | 'breakout-first' | 'custom' | 'favorites-first'
         autoHideWatched: true,
         autoRefresh15m: false,
         tabTitleAlert: true,
@@ -2568,10 +2962,17 @@
         quotaDate: '',
         quotaUsed: 0
       },
-      filter: 'all', // 'all' | 'fresh' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'short' | 'video'
+      filter: 'all', // 'all' | 'fresh' | 'breakout' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'short' | 'video'
       categoryFilter: 'all',
+      radarTopicFilter: '',
       search: '',
-      freshStripDismissed: false
+      freshStripDismissed: false,
+      playerState: {
+        isTheater: false,
+        isAudioOnly: false,
+        sleepEndsAt: 0,
+        sleepInterval: null
+      }
     };
 
     const BASE_PAGE_TITLE = 'CreatorPulse — YouTube Favorites';
@@ -2621,7 +3022,7 @@
     }
 
     function getPrimaryVideoUrl(creator) {
-      if (isDirectWatchVideo(creator)) {
+      if (isDirectWatchVideo(creator) || Boolean(creator.video && creator.video.videoId)) {
         return `https://www.youtube.com/watch?v=${encodeURIComponent(creator.video.videoId)}`;
       }
       const base = getChannelBaseUrl(creator);
@@ -2647,6 +3048,62 @@
       if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
       if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
       return String(n);
+    }
+
+    function parseCompactCount(str) {
+      if (typeof str === 'number' && Number.isFinite(str)) return str;
+      const clean = String(str || '').replace(/,/g, '').trim();
+      const m = clean.match(/([\d.]+)\s*([KMB])?/i);
+      if (!m) return 0;
+      const num = parseFloat(m[1]);
+      if (!Number.isFinite(num)) return 0;
+      const suffix = (m[2] || '').toUpperCase();
+      if (suffix === 'B') return num * 1_000_000_000;
+      if (suffix === 'M') return num * 1_000_000;
+      if (suffix === 'K') return num * 1_000;
+      return num;
+    }
+
+    function getBreakoutMetrics(creator) {
+      if (normalizeFormat(creator) === 'live') {
+        return { ratio: 0, isBreakout: false, label: '' };
+      }
+      const subs = parseCompactCount(creator.subscriberText);
+      const views = parseCompactCount(creator.video?.views);
+      if (!subs || subs < 100 || !views) {
+        return { ratio: 0, isBreakout: false, label: '' };
+      }
+      const ratio = views / subs;
+      const isBreakout = ratio >= 0.25;
+      const formattedRatio = ratio >= 10 ? `${Math.round(ratio)}x` : `${ratio.toFixed(1).replace(/\.0$/, '')}x`;
+      const label = ratio >= 1 ? `${formattedRatio} Viral Hit` : `${formattedRatio} Breakout`;
+      return { ratio, isBreakout, label };
+    }
+
+    function getViewsPerHourMetrics(creator) {
+      if (normalizeFormat(creator) === 'live') {
+        return { vph: 0, label: '', isHot: false };
+      }
+      const views = parseCompactCount(creator.video?.views);
+      const pubTs = getPublishedTimestamp(creator);
+      if (!views || !pubTs || pubTs > Date.now()) {
+        return { vph: 0, label: '', isHot: false };
+      }
+      const hoursElapsed = Math.max(0.25, (Date.now() - pubTs) / 3600000);
+      // Show velocity for uploads up to 14 days old
+      if (hoursElapsed > 24 * 14) {
+        return { vph: 0, label: '', isHot: false };
+      }
+      const vph = Math.round(views / hoursElapsed);
+      if (vph < 1) {
+        return { vph: 0, label: '', isHot: false };
+      }
+      const isHot = vph >= 5000;
+      return {
+        vph,
+        label: `${formatCompactNumber(vph)}/hr`,
+        isHot
+      };
     }
 
     function parseIsoDuration(iso) {
@@ -2727,11 +3184,82 @@
       return String(a.name || '').localeCompare(String(b.name || ''));
     }
 
+    function compareCreatorsByBreakout(a, b) {
+      const aRatio = getBreakoutMetrics(a).ratio;
+      const bRatio = getBreakoutMetrics(b).ratio;
+      if (bRatio !== aRatio) return bRatio - aRatio;
+      return compareCreatorsByNewest(a, b);
+    }
+
     function isFreshUpload(creator) {
       if (normalizeFormat(creator) === 'live') return true;
       const ts = getPublishedTimestamp(creator);
       if (!ts) return false;
       return Date.now() - ts <= 24 * 3600 * 1000;
+    }
+
+    /* -------------------- Cross-Channel Topic Radar Detection -------------------- */
+    const RADAR_STOPWORDS = new Set([
+      'the', 'and', 'for', 'with', 'how', 'what', 'why', 'this', 'that', 'from', 'your',
+      'you', 'are', 'was', 'were', 'have', 'has', 'had', 'not', 'but', 'all', 'new',
+      'now', 'out', 'get', 'got', 'can', 'will', 'just', 'into', 'over', 'after', 'before',
+      'about', 'more', 'most', 'some', 'such', 'only', 'own', 'same', 'than', 'too', 'very',
+      'every', 'best', 'step', 'guide', 'shorts', 'short', 'video', 'videos', 'official',
+      'part', 'finale', 'episode', 'world', 'days', 'day', 'time', 'years', 'year', 'make',
+      'use', 'using', 'turn', 'does', 'mean', 'when', 'where', 'who', 'which', 'their', 'they'
+    ]);
+
+    function extractTitleKeywords(title) {
+      const clean = String(title || '')
+        .toLowerCase()
+        .replace(/#[a-z0-9_]+/g, ' ')
+        .replace(/[^a-z0-9\s]/g, ' ');
+      const words = clean.split(/\s+/).filter((w) => w.length >= 2);
+      const tokens = new Set();
+
+      words.forEach((w, idx) => {
+        if ((w === 'ai' || w.length >= 4) && !RADAR_STOPWORDS.has(w)) {
+          tokens.add(w);
+        }
+        // Also capture 2-word named phrases like "gta 6"
+        if (idx < words.length - 1) {
+          const next = words[idx + 1];
+          if (w === 'gta' && /^\d+$/.test(next)) {
+            tokens.add(`${w} ${next}`);
+          }
+        }
+      });
+      return Array.from(tokens);
+    }
+
+    function computeTopicRadarClusters() {
+      const tokenMap = new Map();
+      appState.creators.forEach((c) => {
+        const keywords = extractTitleKeywords(c.video?.title || '');
+        keywords.forEach((kw) => {
+          if (!tokenMap.has(kw)) tokenMap.set(kw, []);
+          tokenMap.get(kw).push(c);
+        });
+      });
+
+      const clusters = [];
+      tokenMap.forEach((creatorsList, keyword) => {
+        if (creatorsList.length >= 2) {
+          const displayLabel =
+            keyword === 'ai'
+              ? 'AI'
+              : keyword === 'gta 6'
+              ? 'GTA 6'
+              : keyword.charAt(0).toUpperCase() + keyword.slice(1);
+          clusters.push({
+            keyword,
+            label: displayLabel,
+            creators: creatorsList
+          });
+        }
+      });
+
+      return clusters.sort((a, b) => b.creators.length - a.creators.length).slice(0, 6);
     }
 
     function trackApiQuota(units) {
@@ -2772,7 +3300,7 @@
       }
       if (appState.settings.autoRefresh15m && hasActiveApiKey()) {
         autoRefreshTimer = setInterval(() => {
-          syncAllCreators(true);
+          syncAllCreators(true, true);
         }, 15 * 60 * 1000);
       }
     }
@@ -2843,6 +3371,7 @@
         category: c.category || '',
         note: c.note || '',
         subscriberText: c.subscriberText || '',
+        lastCheckedAt: Number(c.lastCheckedAt || 0),
         recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos : [],
         isFavorite: Boolean(c.isFavorite),
         format: normalizeFormat(c),
@@ -2904,6 +3433,7 @@
           category: c.category || '',
           note: c.note || '',
           subscriberText: c.subscriberText || '',
+          lastCheckedAt: Number(c.lastCheckedAt || 0),
           recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos : [],
           isFavorite: Boolean(c.isFavorite),
           format: normalizeFormat(c),
@@ -2933,6 +3463,7 @@
             isFavorite: Boolean(c.isFavorite),
             format: isSim ? 'video' : normalizeFormat(c),
             simulatedLive: false,
+            lastCheckedAt: 0,
             recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos.slice(0, 3) : [],
             video: {
               videoId: isSim ? '' : (c.video?.videoId || ''),
@@ -2967,12 +3498,18 @@
         if (cloneFreshList) cloneFreshList.innerHTML = '';
         const cloneFreshStrip = cloneDoc.querySelector('#freshStrip');
         if (cloneFreshStrip) cloneFreshStrip.classList.remove('visible');
+        const cloneRadar = cloneDoc.querySelector('#topicRadarBanner');
+        if (cloneRadar) cloneRadar.classList.remove('visible');
         const cloneQueueList = cloneDoc.querySelector('#queueDrawerList');
         if (cloneQueueList) cloneQueueList.innerHTML = '';
         const cloneQueueDrawer = cloneDoc.querySelector('#queueDrawerBackdrop');
         if (cloneQueueDrawer) cloneQueueDrawer.classList.remove('open');
         const clonePlayerFrame = cloneDoc.querySelector('#embeddedPlayerFrame');
         if (clonePlayerFrame) clonePlayerFrame.setAttribute('src', '');
+        const clonePlayerModal = cloneDoc.querySelector('#playerModal');
+        if (clonePlayerModal) clonePlayerModal.classList.remove('open', 'is-theater');
+        const clonePlayerCard = cloneDoc.querySelector('#playerModalCard');
+        if (clonePlayerCard) clonePlayerCard.classList.remove('is-audio-only');
         const cloneBanner = cloneDoc.querySelector('#alertBanner');
         if (cloneBanner) cloneBanner.classList.remove('visible', 'is-warning');
         const cloneToast = cloneDoc.querySelector('#toast');
@@ -3177,7 +3714,7 @@
     }
 
     /* -------------------- Dedicated Active Live Stream Check -------------------- */
-    async function findActiveLiveVideoId(channelId, uploadsPlaylistId, apiKey) {
+    async function findActiveLiveVideoId(channelId, uploadsPlaylistId, apiKey, allowSearchFallback = true) {
       if (uploadsPlaylistId) {
         try {
           const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=5&key=${encodeURIComponent(apiKey)}`;
@@ -3210,7 +3747,7 @@
         }
       }
 
-      if (channelId) {
+      if (channelId && allowSearchFallback) {
         try {
           const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(channelId)}&eventType=live&type=video&maxResults=1&key=${encodeURIComponent(apiKey)}`;
           trackApiQuota(100);
@@ -3229,7 +3766,7 @@
     }
 
     /* -------------------- YouTube Data API v3 Integration & Format Detection -------------------- */
-    async function fetchCreatorLiveData(creator, apiKey) {
+    async function fetchCreatorLiveData(creator, apiKey, quotaSaverMode = false) {
       const prevVideoId = creator.video?.videoId || '';
       const prevFormat = normalizeFormat(creator);
 
@@ -3273,7 +3810,9 @@
 
       if (!uploadsPlaylistId) return creator;
 
-      const activeLiveVideoId = await findActiveLiveVideoId(creator.channelId, uploadsPlaylistId, apiKey);
+      // In Smart Quota-Saver mode, skip the expensive 100-unit search.list fallback for non-favorites
+      const allowSearchFallback = !quotaSaverMode || Boolean(creator.isFavorite);
+      const activeLiveVideoId = await findActiveLiveVideoId(creator.channelId, uploadsPlaylistId, apiKey, allowSearchFallback);
 
       const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=3&key=${encodeURIComponent(apiKey)}`;
       trackApiQuota(1);
@@ -3384,6 +3923,7 @@
 
       creator.format = detectedFormat;
       creator.simulatedLive = false;
+      creator.lastCheckedAt = Date.now();
       creator.video = {
         videoId,
         title: finalTitle,
@@ -3406,7 +3946,7 @@
       return creator;
     }
 
-    async function syncAllCreators(silent = false) {
+    async function syncAllCreators(silent = false, smartQuotaSaver = false) {
       const apiKey = appState.settings.apiKey.trim();
       updateModeHeader();
 
@@ -3416,13 +3956,38 @@
         return;
       }
 
-      if (!silent) showToast('Syncing latest videos, Shorts & live status...');
+      const now = Date.now();
+      const thirtyMinsMs = 30 * 60 * 1000;
+      const targets = smartQuotaSaver
+        ? appState.creators.filter(
+            (c) =>
+              c.isFavorite ||
+              normalizeFormat(c) === 'live' ||
+              !c.lastCheckedAt ||
+              now - c.lastCheckedAt >= thirtyMinsMs
+          )
+        : appState.creators;
+
+      if (smartQuotaSaver && targets.length === 0) {
+        if (!silent) showToast('⚡ Smart Sync: All channels were checked within the last 30m (0 quota used!)');
+        renderGrid();
+        return;
+      }
+
+      if (!silent) {
+        showToast(
+          smartQuotaSaver
+            ? `⚡ Smart Sync: Checking ${targets.length} priority channels (saving quota)...`
+            : 'Syncing all channels with live YouTube data...'
+        );
+      }
+
       let successCount = 0;
       let firstError = '';
 
-      for (const creator of appState.creators) {
+      for (const creator of targets) {
         try {
-          await fetchCreatorLiveData(creator, apiKey);
+          await fetchCreatorLiveData(creator, apiKey, smartQuotaSaver);
           successCount += 1;
         } catch (err) {
           if (!firstError) firstError = err.message || 'API request failed';
@@ -3438,7 +4003,14 @@
 
       if (successCount > 0 && !firstError) {
         hideBanner();
-        if (!silent) showToast(`Synced ${successCount} channels with live YouTube data`);
+        if (!silent) {
+          const skipped = appState.creators.length - targets.length;
+          showToast(
+            smartQuotaSaver && skipped > 0
+              ? `⚡ Smart Synced ${successCount} channels (skipped ${skipped} recently checked)`
+              : `Synced ${successCount} channels with live YouTube data`
+          );
+        }
       } else if (successCount > 0 && firstError) {
         showBanner('Partial Sync:', `Updated ${successCount} channels (${firstError}).`, 'warning');
       } else if (firstError) {
@@ -3448,6 +4020,96 @@
           'warning'
         );
       }
+    }
+
+    /* -------------------- In-App Player, Theater Mode & Audio-Only Sleep Timer -------------------- */
+    function clearPlayerSleepTimer() {
+      if (appState.playerState.sleepInterval) {
+        clearInterval(appState.playerState.sleepInterval);
+        appState.playerState.sleepInterval = null;
+      }
+      appState.playerState.sleepEndsAt = 0;
+      document.querySelectorAll('.sleep-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.dataset.mins === '0');
+      });
+      const statusEl = document.getElementById('sleepTimerStatusText');
+      if (statusEl) {
+        statusEl.textContent = 'Video dimmed for distraction-free listening • Optional Sleep Timer:';
+      }
+    }
+
+    function setPlayerSleepTimer(minutes) {
+      clearPlayerSleepTimer();
+      const mins = Number(minutes || 0);
+      document.querySelectorAll('.sleep-chip').forEach((chip) => {
+        chip.classList.toggle('active', Number(chip.dataset.mins) === mins);
+      });
+      if (mins <= 0) return;
+
+      appState.playerState.sleepEndsAt = Date.now() + mins * 60 * 1000;
+      const statusEl = document.getElementById('sleepTimerStatusText');
+      const updateCountdown = () => {
+        const remainingMs = appState.playerState.sleepEndsAt - Date.now();
+        if (remainingMs <= 0) {
+          closePlayerModal();
+          showToast('Sleep timer finished — playback stopped');
+          return;
+        }
+        const remMins = Math.floor(remainingMs / 60000);
+        const remSecs = Math.floor((remainingMs % 60000) / 1000);
+        if (statusEl) {
+          statusEl.textContent = `Sleep timer active — stopping in ${remMins}:${String(remSecs).padStart(2, '0')}`;
+        }
+      };
+      updateCountdown();
+      appState.playerState.sleepInterval = setInterval(updateCountdown, 1000);
+    }
+
+    function openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, startAudioOnly = false }) {
+      if (!videoId) {
+        window.open(externalUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (creatorId) {
+        appState.watched[creatorId] = true;
+        persistWatched();
+        renderGrid();
+      }
+
+      const backdrop = document.getElementById('playerModal');
+      const card = document.getElementById('playerModalCard');
+      const audioBtn = document.getElementById('toggleAudioOnlyBtn');
+      const theaterBtn = document.getElementById('toggleTheaterBtn');
+
+      appState.playerState.isAudioOnly = Boolean(startAudioOnly);
+      card.classList.toggle('is-audio-only', appState.playerState.isAudioOnly);
+      audioBtn.classList.toggle('active', appState.playerState.isAudioOnly);
+
+      backdrop.classList.toggle('is-theater', appState.playerState.isTheater);
+      theaterBtn.classList.toggle('active', appState.playerState.isTheater);
+
+      document.getElementById('playerModalTitle').textContent = title || 'Watch Video';
+      document.getElementById('audioOnlyTitle').textContent = `🎧 Listening: ${title || 'Audio Stream'}`;
+      document.getElementById('playerSubMeta').textContent = creatorName ? `${creatorName} • Playing inside CreatorPulse` : 'Playing inside CreatorPulse';
+      document.getElementById('playerExternalLink').href = externalUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+
+      // Use standard youtube.com/embed with origin & playsinline for maximum mobile/desktop compatibility
+      const originParam = window.location.origin && window.location.origin.startsWith('http')
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : '';
+      document.getElementById('embeddedPlayerFrame').src =
+        `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0${originParam}`;
+
+      clearPlayerSleepTimer();
+      backdrop.classList.add('open');
+    }
+
+    function closePlayerModal() {
+      clearPlayerSleepTimer();
+      const frame = document.getElementById('embeddedPlayerFrame');
+      if (frame) frame.src = '';
+      const backdrop = document.getElementById('playerModal');
+      if (backdrop) backdrop.classList.remove('open');
     }
 
     /* -------------------- Render Functions -------------------- */
@@ -3498,22 +4160,34 @@
 
       listEl.innerHTML = liveCreators.map((c) => {
         const streamUrl = getPrimaryVideoUrl(c);
+        const vidId = c.video?.videoId || '';
         return `
           <div class="live-spotlight-item">
             <div class="live-item-info">
               <div class="live-item-creator">${esc(c.name)} (${esc(c.handle || c.channelId)})</div>
               <div class="live-item-stream-title">${esc(c.video?.title || 'Live Stream')}</div>
             </div>
-            <a
-              href="${esc(streamUrl)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-live-jump"
-              data-action="open-video"
-              data-id="${esc(c.id)}"
-            >
-              &#9654; Watch Live
-            </a>
+            ${vidId ? `
+              <button
+                type="button"
+                class="btn-live-jump"
+                data-action="open-inapp-player"
+                data-id="${esc(c.id)}"
+                data-creator-name="${esc(c.name)}"
+                data-video-id="${esc(vidId)}"
+                data-title="${esc(c.video?.title || 'Live Stream')}"
+                data-url="${esc(streamUrl)}"
+              >&#9654; Watch Live</button>
+            ` : `
+              <a
+                href="${esc(streamUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-live-jump"
+                data-action="open-video"
+                data-id="${esc(c.id)}"
+              >&#9654; Watch Live</a>
+            `}
           </div>
         `;
       }).join('');
@@ -3543,15 +4217,17 @@
       listEl.innerHTML = freshUnwatched.map((c) => {
         const fmt = normalizeFormat(c);
         const url = getPrimaryVideoUrl(c);
+        const vidId = c.video?.videoId || '';
         const freshLabel = c.video?.publishedAt ? timeAgo(c.video.publishedAt) : (c.video?.publishedText || 'Today');
         return `
-          <a
-            href="${esc(url)}"
-            target="_blank"
-            rel="noopener noreferrer"
+          <div
             class="fresh-chip-card"
-            data-action="open-video"
+            data-action="${vidId ? 'open-inapp-player' : 'open-external-fallback'}"
             data-id="${esc(c.id)}"
+            data-creator-name="${esc(c.name)}"
+            data-video-id="${esc(vidId)}"
+            data-title="${esc(c.video?.title || 'New Upload')}"
+            data-url="${esc(url)}"
           >
             <div class="fresh-chip-top">
               <span class="fresh-chip-creator">${esc(c.name)}</span>
@@ -3560,9 +4236,43 @@
             <div class="fresh-chip-title">${esc(c.video?.title || 'New Upload')}</div>
             <div class="fresh-chip-footer">
               <span>&#128337; ${esc(freshLabel)}</span>
-              <span>&#9654; Watch Now</span>
+              <span>&#9654; Watch in App</span>
             </div>
-          </a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTopicRadar() {
+      const banner = document.getElementById('topicRadarBanner');
+      const clustersEl = document.getElementById('topicRadarClusters');
+      const clearBtn = document.getElementById('clearRadarBtn');
+      if (!banner || !clustersEl) return;
+
+      const clusters = computeTopicRadarClusters();
+      if (clusters.length === 0) {
+        banner.classList.remove('visible');
+        clustersEl.innerHTML = '';
+        return;
+      }
+
+      banner.classList.add('visible');
+      clearBtn.style.display = appState.radarTopicFilter ? 'inline-flex' : 'none';
+
+      clustersEl.innerHTML = clusters.map((cl) => {
+        const isActive = appState.radarTopicFilter === cl.keyword;
+        const creatorNames = cl.creators.map((c) => c.name).join(', ');
+        return `
+          <button
+            type="button"
+            class="radar-cluster-btn ${isActive ? 'active' : ''}"
+            data-action="toggle-radar-topic"
+            data-keyword="${esc(cl.keyword)}"
+            title="Covered by: ${esc(creatorNames)}"
+          >
+            <span>${esc(cl.label)}</span>
+            <span class="radar-count-chip">${cl.creators.length} creators</span>
+          </button>
         `;
       }).join('');
     }
@@ -3614,8 +4324,8 @@
           </div>
           <div style="font-size: 0.84rem; font-weight: 700; line-height: 1.35;">${esc(item.title)}</div>
           <div style="display: flex; gap: 6px; margin-top: 2px;">
-            <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.76rem;">&#9654; Watch on YouTube</a>
-            ${item.videoId ? `<button type="button" class="btn btn-secondary" data-action="open-inapp-player" data-video-id="${esc(item.videoId)}" data-title="${esc(item.title)}" data-url="${esc(item.url)}" style="padding: 5px 10px; font-size: 0.76rem;">Embed Here</button>` : ''}
+            ${item.videoId ? `<button type="button" class="btn btn-primary" data-action="open-inapp-player" data-creator-name="${esc(item.creatorName)}" data-video-id="${esc(item.videoId)}" data-title="${esc(item.title)}" data-url="${esc(item.url)}" style="padding: 5px 10px; font-size: 0.76rem;">&#9654; Play in App</button>` : ''}
+            <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.76rem;">YouTube &#8599;</a>
           </div>
         </div>
       `).join('');
@@ -3626,6 +4336,7 @@
       updateQuotaMeterUI();
       renderLiveSpotlight();
       renderFreshStrip();
+      renderTopicRadar();
       renderCategoryBar();
       renderQueueDrawer();
 
@@ -3636,6 +4347,7 @@
 
       const total = appState.creators.length;
       const freshCount = appState.creators.filter((c) => isFreshUpload(c)).length;
+      const breakoutCount = appState.creators.filter((c) => getBreakoutMetrics(c).isBreakout).length;
       const favCount = appState.creators.filter((c) => Boolean(c.isFavorite)).length;
       const watchedCount = appState.creators.filter((c) => Boolean(appState.watched[c.id])).length;
       const unwatchedCount = total - watchedCount;
@@ -3645,6 +4357,7 @@
 
       document.getElementById('countAll').textContent = total;
       document.getElementById('countFresh').textContent = freshCount;
+      document.getElementById('countBreakout').textContent = breakoutCount;
       document.getElementById('countUnwatched').textContent = unwatchedCount;
       document.getElementById('countWatched').textContent = watchedCount;
       document.getElementById('countFavorites').textContent = favCount;
@@ -3659,10 +4372,13 @@
 
       const sortBtn = document.getElementById('sortOrderBtn');
       const mode = appState.settings.sortMode;
-      sortBtn.classList.remove('is-fav-sort', 'is-newest-sort');
+      sortBtn.classList.remove('is-fav-sort', 'is-newest-sort', 'is-breakout-sort');
       if (mode === 'newest-first') {
         sortBtn.innerHTML = 'Sort: &#127381; Newest Upload';
         sortBtn.classList.add('is-newest-sort');
+      } else if (mode === 'breakout-first') {
+        sortBtn.innerHTML = 'Sort: &#128293; Breakout Ratio';
+        sortBtn.classList.add('is-breakout-sort');
       } else if (mode === 'favorites-first') {
         sortBtn.innerHTML = 'Sort: &#9733; Favorites First';
         sortBtn.classList.add('is-fav-sort');
@@ -3680,9 +4396,15 @@
       let list = appState.creators.filter((c) => {
         const isWatched = Boolean(appState.watched[c.id]);
         const fmt = normalizeFormat(c);
-        if (isAutoHide && isWatched && appState.filter !== 'watched') return false;
+        const breakout = getBreakoutMetrics(c);
+        if (isAutoHide && isWatched && appState.filter !== 'watched' && !appState.radarTopicFilter) return false;
         if (appState.categoryFilter !== 'all' && (c.category || '') !== appState.categoryFilter) return false;
+        if (appState.radarTopicFilter) {
+          const titleKws = extractTitleKeywords(c.video?.title || '');
+          if (!titleKws.includes(appState.radarTopicFilter)) return false;
+        }
         if (appState.filter === 'fresh' && !isFreshUpload(c)) return false;
+        if (appState.filter === 'breakout' && !breakout.isBreakout) return false;
         if (appState.filter === 'favorites' && !c.isFavorite) return false;
         if (appState.filter === 'watched' && !isWatched) return false;
         if (appState.filter === 'unwatched' && isWatched) return false;
@@ -3691,7 +4413,7 @@
         if (appState.filter === 'video' && fmt !== 'video') return false;
 
         if (query) {
-          const hay = `${c.name} ${c.handle} ${c.category || ''} ${c.note || ''} ${c.video?.title || ''} ${fmt}`.toLowerCase();
+          const hay = `${c.name} ${c.handle} ${c.category || ''} ${c.note || ''} ${c.video?.title || ''} ${fmt} ${breakout.label}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }
         return true;
@@ -3699,6 +4421,8 @@
 
       if (mode === 'newest-first') {
         list = [...list].sort(compareCreatorsByNewest);
+      } else if (mode === 'breakout-first') {
+        list = [...list].sort(compareCreatorsByBreakout);
       } else if (mode === 'favorites-first') {
         list = [
           ...list.filter((c) => c.isFavorite),
@@ -3706,7 +4430,7 @@
         ];
       }
 
-      if (isAutoHide && watchedCount > 0 && appState.filter !== 'watched') {
+      if (isAutoHide && watchedCount > 0 && appState.filter !== 'watched' && !appState.radarTopicFilter) {
         watchedDrawerText.textContent =
           watchedCount === 1
             ? '1 watched creator hidden — it will automatically reappear as soon as they upload a new video.'
@@ -3730,6 +4454,8 @@
         const fmt = normalizeFormat(c);
         const isLive = fmt === 'live';
         const isFresh = !isLive && isFreshUpload(c);
+        const breakout = getBreakoutMetrics(c);
+        const velocity = getViewsPerHourMetrics(c);
         const isFirst = visualIdx <= 0;
         const isLast = visualIdx === list.length - 1;
         const direct = isDirectWatchVideo(c);
@@ -3747,7 +4473,7 @@
         let ctaLabel = 'Latest Videos';
         if (isLive) {
           ctaLabel = 'Watch Live';
-        } else if (direct) {
+        } else if (vidId) {
           ctaLabel = fmt === 'short' ? 'Watch Short' : 'Watch Video';
         } else if (fmt === 'short') {
           ctaLabel = 'Latest Shorts';
@@ -3757,7 +4483,7 @@
 
         return `
           <article
-            class="creator-card ${isFresh ? 'is-fresh-24h' : ''} ${isFavorite ? 'is-favorite' : ''} ${isLive ? 'is-live' : ''} ${isWatched ? 'is-watched' : ''}"
+            class="creator-card ${breakout.isBreakout ? 'is-breakout' : ''} ${isFresh ? 'is-fresh-24h' : ''} ${isFavorite ? 'is-favorite' : ''} ${isLive ? 'is-live' : ''} ${isWatched ? 'is-watched' : ''}"
             data-creator-id="${esc(c.id)}"
             draggable="true"
           >
@@ -3863,9 +4589,10 @@
 
               ${c.note ? `<div class="creator-note-line"><span>${esc(c.note)}</span></div>` : ''}
 
-              <!-- Format Classification, Fresh <24h, Category & Data Source Badges -->
+              <!-- Format Classification, Breakout, Fresh <24h, Category & Data Source Badges -->
               <div class="meta-badges-row">
                 ${getFormatBadgeHtml(fmt)}
+                ${breakout.isBreakout ? `<span class="breakout-badge" title="Views-to-Subscribers ratio">&#128293; ${esc(breakout.label)}</span>` : ''}
                 ${isFresh ? `<span class="fresh-24h-badge">&#127381; &lt;24H</span>` : ''}
                 ${c.category ? `<span class="category-chip">${esc(c.category)}</span>` : ''}
                 <span class="data-source-tag ${direct ? 'is-live-data' : ''}">
@@ -3873,43 +4600,43 @@
                 </span>
               </div>
 
-              <!-- Video Preview Box -->
+              <!-- Video Preview Box (clicking thumbnail or title opens In-App Player directly) -->
               <div class="video-preview-box">
-                <a
-                  href="${esc(primaryUrl)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-action="open-video"
+                <div
+                  class="video-thumb-banner"
+                  style="background: linear-gradient(135deg, ${esc(c.color || '#2563eb')}66 0%, #0b0e14 100%);"
+                  data-action="${vidId ? 'open-inapp-player' : 'open-external-fallback'}"
                   data-id="${esc(c.id)}"
+                  data-creator-name="${esc(c.name)}"
+                  data-video-id="${esc(vidId)}"
+                  data-title="${esc(c.video?.title || c.name)}"
+                  data-url="${esc(primaryUrl)}"
                 >
-                  <div
-                    class="video-thumb-banner"
-                    style="background: linear-gradient(135deg, ${esc(c.color || '#2563eb')}66 0%, #0b0e14 100%);"
-                  >
-                    ${c.video?.thumbnailUrl
-                      ? `<img src="${esc(c.video.thumbnailUrl)}" alt="${esc(c.video?.title || '')}" onerror="this.style.display='none'" />`
-                      : ''}
-                    ${getFormatBadgeHtml(fmt, 'thumb-top-left-badge')}
-                    <span class="thumb-play-icon">&#9654;</span>
-                    ${!c.video?.thumbnailUrl ? `<span class="thumb-fallback-handle">${esc(c.handle || c.name)}</span>` : ''}
-                    <span class="thumb-duration-pill ${isLive ? 'live' : ''}">
-                      ${esc(durationLabel)}
-                    </span>
-                  </div>
-                </a>
+                  ${c.video?.thumbnailUrl
+                    ? `<img src="${esc(c.video.thumbnailUrl)}" alt="${esc(c.video?.title || '')}" onerror="this.style.display='none'" />`
+                    : ''}
+                  ${getFormatBadgeHtml(fmt, 'thumb-top-left-badge')}
+                  <span class="thumb-play-icon">&#9654;</span>
+                  ${!c.video?.thumbnailUrl ? `<span class="thumb-fallback-handle">${esc(c.handle || c.name)}</span>` : ''}
+                  <span class="thumb-duration-pill ${isLive ? 'live' : ''}">
+                    ${esc(durationLabel)}
+                  </span>
+                </div>
 
                 <div class="video-info">
-                  <a
-                    href="${esc(primaryUrl)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <div
                     class="video-title-link"
-                    data-action="open-video"
+                    data-action="${vidId ? 'open-inapp-player' : 'open-external-fallback'}"
                     data-id="${esc(c.id)}"
-                  >${esc(c.video?.title || 'Latest Uploads')}</a>
+                    data-creator-name="${esc(c.name)}"
+                    data-video-id="${esc(vidId)}"
+                    data-title="${esc(c.video?.title || c.name)}"
+                    data-url="${esc(primaryUrl)}"
+                  >${esc(c.video?.title || 'Latest Uploads')}</div>
 
                   <div class="video-stats">
                     <span>${esc(c.video?.views || 'Newest uploads')}</span>
+                    ${velocity.label ? `<span class="stat-velocity-pill ${velocity.isHot ? 'is-hot-velocity' : ''}" title="Real-time upload velocity">&#9889; ${esc(velocity.label)}</span>` : ''}
                     <span>&#128077; ${esc(c.video?.likes || '—')}</span>
                     <span class="${isFresh ? 'stat-fresh-pill' : ''}">&#128337; ${esc(relativePublished)}</span>
                   </div>
@@ -3922,15 +4649,17 @@
                       </button>
                       <div class="recent-list ${isRecentExpanded ? 'open' : ''}">
                         ${recentList.map((rv) => `
-                          <a
-                            href="https://www.youtube.com/watch?v=${encodeURIComponent(rv.videoId)}"
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <div
                             class="recent-item-row"
+                            data-action="open-inapp-player"
+                            data-creator-name="${esc(c.name)}"
+                            data-video-id="${esc(rv.videoId)}"
+                            data-title="${esc(rv.title)}"
+                            data-url="https://www.youtube.com/watch?v=${encodeURIComponent(rv.videoId)}"
                           >
-                            <span class="recent-item-title">${esc(rv.title)}</span>
+                            <span class="recent-item-title">&#9654; ${esc(rv.title)}</span>
                             <span class="recent-item-age">${esc(rv.publishedText)}</span>
-                          </a>
+                          </div>
                         `).join('')}
                       </div>
                     </div>
@@ -3941,29 +4670,32 @@
 
             <!-- Primary & Secondary CTA Buttons -->
             <div class="card-cta-row">
-              <a
-                href="${esc(primaryUrl)}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-watch-primary ${isLive ? 'is-live-cta' : ''}"
-                data-action="open-video"
-                data-id="${esc(c.id)}"
-              >
-                <span>&#9654;</span>
-                <span>${esc(ctaLabel)}</span>
-              </a>
-
               ${vidId ? `
                 <button
                   type="button"
-                  class="btn-card-sub"
+                  class="btn-watch-primary ${isLive ? 'is-live-cta' : ''}"
                   data-action="open-inapp-player"
                   data-id="${esc(c.id)}"
+                  data-creator-name="${esc(c.name)}"
                   data-video-id="${esc(vidId)}"
                   data-title="${esc(c.video?.title || c.name)}"
                   data-url="${esc(primaryUrl)}"
-                  title="Watch embedded right inside dashboard"
-                >&#128250; Embed</button>
+                >
+                  <span>&#9654;</span>
+                  <span>${esc(ctaLabel)}</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="btn-card-sub"
+                  data-action="open-audio-player"
+                  data-id="${esc(c.id)}"
+                  data-creator-name="${esc(c.name)}"
+                  data-video-id="${esc(vidId)}"
+                  data-title="${esc(c.video?.title || c.name)}"
+                  data-url="${esc(primaryUrl)}"
+                  title="Listen in Audio-Only mode with Sleep Timer"
+                >&#127911; Listen</button>
 
                 <button
                   type="button"
@@ -3972,7 +4704,19 @@
                   data-id="${esc(c.id)}"
                   title="${isQueued ? 'Remove from Watch Queue' : 'Add to Watch Later Queue'}"
                 >${isQueued ? '&#10003; Queued' : '+ Queue'}</button>
-              ` : ''}
+              ` : `
+                <a
+                  href="${esc(primaryUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-watch-primary ${isLive ? 'is-live-cta' : ''}"
+                  data-action="open-video"
+                  data-id="${esc(c.id)}"
+                >
+                  <span>&#9654;</span>
+                  <span>${esc(ctaLabel)}</span>
+                </a>
+              `}
             </div>
           </article>
         `;
@@ -3986,12 +4730,6 @@
 
     function closeAllModals() {
       document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
-    }
-
-    function closePlayerModal() {
-      const frame = document.getElementById('embeddedPlayerFrame');
-      if (frame) frame.src = '';
-      document.getElementById('playerModal').classList.remove('open');
     }
 
     document.addEventListener('click', (e) => {
@@ -4018,8 +4756,10 @@
       const action = actionEl.dataset.action;
       const id = actionEl.dataset.id;
 
-      if (action === 'refresh-all') {
-        syncAllCreators(false);
+      if (action === 'smart-sync') {
+        syncAllCreators(false, true);
+      } else if (action === 'refresh-all') {
+        syncAllCreators(false, false);
       } else if (action === 'sync-single-creator' && id) {
         const creator = appState.creators.find((c) => c.id === id);
         if (!creator) return;
@@ -4028,7 +4768,7 @@
           return;
         }
         showToast(`Syncing ${creator.name}...`);
-        fetchCreatorLiveData(creator, appState.settings.apiKey.trim())
+        fetchCreatorLiveData(creator, appState.settings.apiKey.trim(), false)
           .then(() => {
             persistCreators();
             persistWatched();
@@ -4045,6 +4785,13 @@
       } else if (action === 'dismiss-fresh-strip') {
         appState.freshStripDismissed = true;
         renderFreshStrip();
+      } else if (action === 'toggle-radar-topic') {
+        const kw = actionEl.dataset.keyword || '';
+        appState.radarTopicFilter = appState.radarTopicFilter === kw ? '' : kw;
+        renderGrid();
+      } else if (action === 'clear-radar-filter') {
+        appState.radarTopicFilter = '';
+        renderGrid();
       } else if (action === 'mark-all-fresh-watched') {
         let count = 0;
         appState.creators.forEach((c) => {
@@ -4085,18 +4832,42 @@
           openModal('editChannelModal');
         }
       } else if (action === 'open-inapp-player') {
-        const vidId = actionEl.dataset.videoId;
-        const title = actionEl.dataset.title || 'Watch Video';
-        const extUrl = actionEl.dataset.url || `https://www.youtube.com/watch?v=${encodeURIComponent(vidId)}`;
+        openInAppPlayer({
+          videoId: actionEl.dataset.videoId,
+          title: actionEl.dataset.title,
+          creatorName: actionEl.dataset.creatorName,
+          externalUrl: actionEl.dataset.url,
+          creatorId: id,
+          startAudioOnly: false
+        });
+      } else if (action === 'open-audio-player') {
+        openInAppPlayer({
+          videoId: actionEl.dataset.videoId,
+          title: actionEl.dataset.title,
+          creatorName: actionEl.dataset.creatorName,
+          externalUrl: actionEl.dataset.url,
+          creatorId: id,
+          startAudioOnly: true
+        });
+      } else if (action === 'open-external-fallback') {
         if (id) {
           appState.watched[id] = true;
           persistWatched();
           renderGrid();
         }
-        document.getElementById('playerModalTitle').textContent = title;
-        document.getElementById('playerExternalLink').href = extUrl;
-        document.getElementById('embeddedPlayerFrame').src = `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1&rel=0`;
-        openModal('playerModal');
+        if (actionEl.dataset.url) {
+          window.open(actionEl.dataset.url, '_blank', 'noopener,noreferrer');
+        }
+      } else if (action === 'toggle-theater-mode') {
+        appState.playerState.isTheater = !appState.playerState.isTheater;
+        document.getElementById('playerModal').classList.toggle('is-theater', appState.playerState.isTheater);
+        document.getElementById('toggleTheaterBtn').classList.toggle('active', appState.playerState.isTheater);
+      } else if (action === 'toggle-audio-only') {
+        appState.playerState.isAudioOnly = !appState.playerState.isAudioOnly;
+        document.getElementById('playerModalCard').classList.toggle('is-audio-only', appState.playerState.isAudioOnly);
+        document.getElementById('toggleAudioOnlyBtn').classList.toggle('active', appState.playerState.isAudioOnly);
+      } else if (action === 'set-sleep-timer') {
+        setPlayerSleepTimer(actionEl.dataset.mins);
       } else if (action === 'close-player-modal') {
         closePlayerModal();
       } else if (action === 'open-queue-drawer') {
@@ -4185,6 +4956,7 @@
       } else if (action === 'clear-filters') {
         appState.filter = 'all';
         appState.categoryFilter = 'all';
+        appState.radarTopicFilter = '';
         appState.search = '';
         document.getElementById('searchInput').value = '';
         renderGrid();
@@ -4193,7 +4965,7 @@
         document.getElementById('searchInput').value = '';
         renderGrid();
       } else if (action === 'toggle-sort') {
-        const order = ['newest-first', 'custom', 'favorites-first'];
+        const order = ['newest-first', 'breakout-first', 'custom', 'favorites-first'];
         const next = order[(order.indexOf(appState.settings.sortMode) + 1) % order.length];
         appState.settings.sortMode = next;
         persistSettings();
@@ -4214,6 +4986,8 @@
         const dir = Number(actionEl.dataset.dir || 0);
         if (appState.settings.sortMode === 'newest-first') {
           appState.creators.sort(compareCreatorsByNewest);
+        } else if (appState.settings.sortMode === 'breakout-first') {
+          appState.creators.sort(compareCreatorsByBreakout);
         } else if (appState.settings.sortMode === 'favorites-first') {
           appState.creators = [
             ...appState.creators.filter((c) => c.isFavorite),
@@ -4385,6 +5159,7 @@
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
+        lastCheckedAt: 0,
         recentVideos: [],
         video: {
           videoId: '',
@@ -4401,6 +5176,7 @@
       appState.creators.unshift(newCreator);
       appState.filter = 'all';
       appState.categoryFilter = 'all';
+      appState.radarTopicFilter = '';
       appState.search = '';
       document.getElementById('searchInput').value = '';
       persistCreators();
@@ -4410,7 +5186,7 @@
 
       if (hasActiveApiKey()) {
         try {
-          await fetchCreatorLiveData(newCreator, appState.settings.apiKey.trim());
+          await fetchCreatorLiveData(newCreator, appState.settings.apiKey.trim(), false);
           persistCreators();
           renderGrid();
         } catch (err) {
@@ -4437,7 +5213,7 @@
         unlockAudioContext();
       }
       closeAllModals();
-      await syncAllCreators(false);
+      await syncAllCreators(false, false);
     });
 
     /* -------------------- Desktop & iPhone Touch Card Reordering -------------------- */
@@ -4445,6 +5221,8 @@
       if (!sourceId || !targetId || sourceId === targetId) return;
       if (appState.settings.sortMode === 'newest-first') {
         appState.creators.sort(compareCreatorsByNewest);
+      } else if (appState.settings.sortMode === 'breakout-first') {
+        appState.creators.sort(compareCreatorsByBreakout);
       } else if (appState.settings.sortMode === 'favorites-first') {
         appState.creators = [
           ...appState.creators.filter((c) => c.isFavorite),
@@ -4562,7 +5340,7 @@
       renderGrid();
     }, 60 * 1000);
     if (hasActiveApiKey()) {
-      syncAllCreators(true);
+      syncAllCreators(true, true);
     }
   </script>
 </body>
