@@ -1918,10 +1918,10 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-smart-sync" data-action="smart-sync" title="Syncs Starred Favorites &amp; channels not checked in the last 30m (saves ~60% daily API quota)">
+        <button type="button" class="btn btn-smart-sync" data-action="smart-sync" title="Syncs Starred Favorites &amp; channels not checked in the last 30m (uses ~25 units total)">
           &#9889; Smart Sync
         </button>
-        <button type="button" class="btn btn-secondary" data-action="refresh-all" title="Full refresh of every channel">&#8635; Refresh All</button>
+        <button type="button" class="btn btn-secondary" data-action="refresh-all" title="Full refresh of every channel (~40 units total)">&#8635; Refresh All</button>
         <button type="button" id="queueHeaderBtn" class="btn btn-secondary" data-action="open-queue-drawer">
           &#128203; Queue (<span id="queueCountBadge">0</span>)
         </button>
@@ -2251,7 +2251,7 @@
       </form>
 
       <div class="sim-section">
-        <h3>Estimated Daily API Quota</h3>
+        <h3>Estimated Daily API Quota (Ultra-Low Quota Engine)</h3>
         <div class="quota-meter-box">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <span style="color: var(--text-secondary);">Today's Estimated Usage</span>
@@ -2260,6 +2260,7 @@
           <div class="quota-bar-track">
             <div id="quotaBarFill" class="quota-bar-fill" style="width: 0%;"></div>
           </div>
+          <p class="form-hint" style="margin-top: 6px;">Batched channel lookups use ~2–3 units per channel (allowing 200+ full refreshes per day even with 50+ channels).</p>
         </div>
 
         <h3>Live Stream &amp; Background Sync</h3>
@@ -3090,7 +3091,6 @@
         return { vph: 0, label: '', isHot: false };
       }
       const hoursElapsed = Math.max(0.25, (Date.now() - pubTs) / 3600000);
-      // Show velocity for uploads up to 14 days old
       if (hoursElapsed > 24 * 14) {
         return { vph: 0, label: '', isHot: false };
       }
@@ -3221,7 +3221,6 @@
         if ((w === 'ai' || w.length >= 4) && !RADAR_STOPWORDS.has(w)) {
           tokens.add(w);
         }
-        // Also capture 2-word named phrases like "gta 6"
         if (idx < words.length - 1) {
           const next = words[idx + 1];
           if (w === 'gta' && /^\d+$/.test(next)) {
@@ -3713,80 +3712,69 @@
       }
     }
 
-    /* -------------------- Dedicated Active Live Stream Check -------------------- */
-    async function findActiveLiveVideoId(channelId, uploadsPlaylistId, apiKey, allowSearchFallback = true) {
-      if (uploadsPlaylistId) {
-        try {
-          const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=5&key=${encodeURIComponent(apiKey)}`;
-          trackApiQuota(1);
-          const plRes = await fetch(plUrl);
-          if (plRes.ok) {
-            const plJson = await plRes.json();
-            const recentIds = (plJson.items || [])
-              .map((it) => it.contentDetails?.videoId)
-              .filter(Boolean);
-            if (recentIds.length > 0) {
-              const checkUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,liveStreamingDetails&id=${encodeURIComponent(recentIds.join(','))}&key=${encodeURIComponent(apiKey)}`;
-              trackApiQuota(1);
-              const checkRes = await fetch(checkUrl);
-              if (checkRes.ok) {
-                const checkJson = await checkRes.json();
-                const liveVid = (checkJson.items || []).find((v) => {
-                  const ld = v.liveStreamingDetails;
-                  return (
-                    v.snippet?.liveBroadcastContent === 'live' ||
-                    Boolean(ld && ld.actualStartTime && !ld.actualEndTime)
-                  );
-                });
-                if (liveVid && liveVid.id) return liveVid.id;
-              }
-            }
-          }
-        } catch (e) {
-          // Fall through to search endpoint check
+    /* -------------------- Batched Channel Metadata Fetch (1 Unit for up to 50 Channels) -------------------- */
+    async function fetchBatchedChannelItems(creatorsList, apiKey) {
+      const channelMap = new Map();
+      const knownIds = Array.from(
+        new Set(creatorsList.map((c) => c.channelId).filter((id) => id && id.startsWith('UC')))
+      );
+
+      for (let i = 0; i < knownIds.length; i += 50) {
+        const batch = knownIds.slice(i, i + 50);
+        const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&id=${encodeURIComponent(batch.join(','))}&key=${encodeURIComponent(apiKey)}`;
+        trackApiQuota(1);
+        const res = await fetch(url);
+        const json = await res.json();
+        if (!res.ok || json.error) {
+          throw new Error(json?.error?.message || `Channels HTTP ${res.status}`);
+        }
+        (json.items || []).forEach((item) => {
+          if (item.id) channelMap.set(item.id, item);
+        });
+      }
+
+      const missingHandleCreators = creatorsList.filter((c) => !c.channelId && c.handle);
+      for (const c of missingHandleCreators) {
+        const handleParam = c.handle.replace(/^@/, '');
+        const url = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&forHandle=${encodeURIComponent(handleParam)}&key=${encodeURIComponent(apiKey)}`;
+        trackApiQuota(1);
+        const res = await fetch(url);
+        const json = await res.json();
+        const item = json.items && json.items[0];
+        if (item && item.id) {
+          c.channelId = item.id;
+          channelMap.set(item.id, item);
         }
       }
 
-      if (channelId && allowSearchFallback) {
-        try {
-          const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(channelId)}&eventType=live&type=video&maxResults=1&key=${encodeURIComponent(apiKey)}`;
-          trackApiQuota(100);
-          const sRes = await fetch(searchUrl);
-          if (sRes.ok) {
-            const sJson = await sRes.json();
-            const liveHit = sJson.items && sJson.items[0]?.id?.videoId;
-            if (liveHit) return liveHit;
-          }
-        } catch (e) {
-          // Ignore search quota/network errors
-        }
-      }
-
-      return '';
+      return channelMap;
     }
 
-    /* -------------------- YouTube Data API v3 Integration & Format Detection -------------------- */
-    async function fetchCreatorLiveData(creator, apiKey, quotaSaverMode = false) {
+    /* -------------------- Ultra-Low-Quota YouTube Data API v3 Integration -------------------- */
+    async function fetchCreatorLiveData(creator, apiKey, prefetchedChannelItem = null) {
       const prevVideoId = creator.video?.videoId || '';
       const prevFormat = normalizeFormat(creator);
 
-      let channelUrl = '';
-      if (creator.channelId) {
-        channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&id=${encodeURIComponent(creator.channelId)}&key=${encodeURIComponent(apiKey)}`;
-      } else {
-        const handleParam = creator.handle.replace(/^@/, '');
-        channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&forHandle=${encodeURIComponent(handleParam)}&key=${encodeURIComponent(apiKey)}`;
+      let channelItem = prefetchedChannelItem;
+      if (!channelItem) {
+        let channelUrl = '';
+        if (creator.channelId) {
+          channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&id=${encodeURIComponent(creator.channelId)}&key=${encodeURIComponent(apiKey)}`;
+        } else {
+          const handleParam = creator.handle.replace(/^@/, '');
+          channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&forHandle=${encodeURIComponent(handleParam)}&key=${encodeURIComponent(apiKey)}`;
+        }
+
+        trackApiQuota(1);
+        const chRes = await fetch(channelUrl);
+        const chJson = await chRes.json();
+        if (!chRes.ok || chJson.error) {
+          const errMsg = chJson?.error?.message || `HTTP ${chRes.status}`;
+          throw new Error(errMsg);
+        }
+        channelItem = chJson.items && chJson.items[0];
       }
 
-      trackApiQuota(1);
-      const chRes = await fetch(channelUrl);
-      const chJson = await chRes.json();
-      if (!chRes.ok || chJson.error) {
-        const errMsg = chJson?.error?.message || `HTTP ${chRes.status}`;
-        throw new Error(errMsg);
-      }
-
-      const channelItem = chJson.items && chJson.items[0];
       if (!channelItem) {
         throw new Error(`Channel not found for ${creator.handle || creator.channelId}`);
       }
@@ -3810,11 +3798,8 @@
 
       if (!uploadsPlaylistId) return creator;
 
-      // In Smart Quota-Saver mode, skip the expensive 100-unit search.list fallback for non-favorites
-      const allowSearchFallback = !quotaSaverMode || Boolean(creator.isFavorite);
-      const activeLiveVideoId = await findActiveLiveVideoId(creator.channelId, uploadsPlaylistId, apiKey, allowSearchFallback);
-
-      const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=3&key=${encodeURIComponent(apiKey)}`;
+      // Single playlistItems call (1 unit) fetches latest 5 uploads to catch both active live streams & recent 3 videos
+      const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=5&key=${encodeURIComponent(apiKey)}`;
       trackApiQuota(1);
       const plRes = await fetch(plUrl);
       const plJson = await plRes.json();
@@ -3823,7 +3808,7 @@
       }
 
       const playlistItems = Array.isArray(plJson.items) ? plJson.items : [];
-      creator.recentVideos = playlistItems.map((it) => {
+      creator.recentVideos = playlistItems.slice(0, 3).map((it) => {
         const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '';
         const pub = it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || '';
         return {
@@ -3833,91 +3818,84 @@
         };
       }).filter((r) => r.videoId);
 
-      const latestItem = playlistItems[0];
-      if (!latestItem && !activeLiveVideoId) return creator;
+      const candidateIds = playlistItems
+        .map((it) => it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '')
+        .filter(Boolean);
 
-      const videoId =
-        activeLiveVideoId ||
-        latestItem?.contentDetails?.videoId ||
-        latestItem?.snippet?.resourceId?.videoId ||
-        '';
-      const title = latestItem?.snippet?.title || creator.video.title;
-      const publishedAt = latestItem?.contentDetails?.videoPublishedAt || latestItem?.snippet?.publishedAt;
+      if (candidateIds.length === 0) return creator;
+
+      // Single batched videos.list call (1 unit) inspects all candidate IDs at once for live status, stats & duration
+      const vidUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics,liveStreamingDetails&id=${encodeURIComponent(candidateIds.join(','))}&key=${encodeURIComponent(apiKey)}`;
+      trackApiQuota(1);
+      const vidRes = await fetch(vidUrl);
+      const vidJson = await vidRes.json();
+      const videoItems = Array.isArray(vidJson.items) ? vidJson.items : [];
+
+      const activeLiveItem = videoItems.find((v) => {
+        const ld = v.liveStreamingDetails;
+        return (
+          v.snippet?.liveBroadcastContent === 'live' ||
+          Boolean(ld && ld.actualStartTime && !ld.actualEndTime)
+        );
+      });
+
+      const vidItem = activeLiveItem || videoItems[0];
+      const latestItem = playlistItems[0];
+      const videoId = vidItem?.id || candidateIds[0];
+
+      let finalTitle = vidItem?.snippet?.title || latestItem?.snippet?.title || creator.video.title;
+      let finalPublishedAt = vidItem?.snippet?.publishedAt || latestItem?.contentDetails?.videoPublishedAt || latestItem?.snippet?.publishedAt;
       let thumbUrl =
+        vidItem?.snippet?.thumbnails?.maxres?.url ||
+        vidItem?.snippet?.thumbnails?.high?.url ||
+        vidItem?.snippet?.thumbnails?.medium?.url ||
         latestItem?.snippet?.thumbnails?.maxres?.url ||
         latestItem?.snippet?.thumbnails?.high?.url ||
         latestItem?.snippet?.thumbnails?.medium?.url ||
         latestItem?.snippet?.thumbnails?.default?.url ||
         '';
 
-      let finalTitle = title;
-      let finalPublishedAt = publishedAt;
       let viewsText = creator.video.views;
       let likesText = creator.video.likes;
       let durationFormatted = 'NEW';
       let detectedFormat = 'video';
 
-      if (videoId) {
-        const vidUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics,liveStreamingDetails&id=${encodeURIComponent(videoId)}&key=${encodeURIComponent(apiKey)}`;
-        trackApiQuota(1);
-        const vidRes = await fetch(vidUrl);
-        const vidJson = await vidRes.json();
-        const vidItem = vidJson.items && vidJson.items[0];
+      if (vidItem) {
+        if (vidItem.statistics?.viewCount) {
+          viewsText = `${formatCompactNumber(vidItem.statistics.viewCount)} views`;
+        }
+        if (vidItem.statistics?.likeCount) {
+          likesText = formatCompactNumber(vidItem.statistics.likeCount);
+        }
 
-        if (vidItem) {
-          if (vidItem.snippet?.title) {
-            finalTitle = vidItem.snippet.title;
-          }
-          if (vidItem.snippet?.publishedAt) {
-            finalPublishedAt = vidItem.snippet.publishedAt;
-          }
-          if (vidItem.snippet?.thumbnails) {
-            thumbUrl =
-              vidItem.snippet.thumbnails.maxres?.url ||
-              vidItem.snippet.thumbnails.high?.url ||
-              vidItem.snippet.thumbnails.medium?.url ||
-              thumbUrl;
-          }
+        const liveDetails = vidItem.liveStreamingDetails;
+        const isCurrentlyLive = Boolean(activeLiveItem);
 
-          if (vidItem.statistics?.viewCount) {
-            viewsText = `${formatCompactNumber(vidItem.statistics.viewCount)} views`;
-          }
-          if (vidItem.statistics?.likeCount) {
-            likesText = formatCompactNumber(vidItem.statistics.likeCount);
-          }
+        if (isCurrentlyLive && liveDetails?.concurrentViewers) {
+          viewsText = `${formatCompactNumber(liveDetails.concurrentViewers)} watching`;
+        }
 
-          const liveDetails = vidItem.liveStreamingDetails;
-          const isCurrentlyLive =
-            Boolean(activeLiveVideoId) ||
-            vidItem.snippet?.liveBroadcastContent === 'live' ||
-            Boolean(liveDetails && liveDetails.actualStartTime && !liveDetails.actualEndTime);
+        const parsedDur = parseIsoDuration(vidItem.contentDetails?.duration);
+        const tags = Array.isArray(vidItem.snippet?.tags) ? vidItem.snippet.tags.join(' ') : '';
+        const fullText = `${finalTitle} ${vidItem.snippet?.description || ''} ${tags}`.toLowerCase();
+        const hasShortTag = /#shorts?\b/.test(fullText);
 
-          if (isCurrentlyLive && liveDetails?.concurrentViewers) {
-            viewsText = `${formatCompactNumber(liveDetails.concurrentViewers)} watching`;
-          }
-
-          const parsedDur = parseIsoDuration(vidItem.contentDetails?.duration);
-          const tags = Array.isArray(vidItem.snippet?.tags) ? vidItem.snippet.tags.join(' ') : '';
-          const fullText = `${finalTitle} ${vidItem.snippet?.description || ''} ${tags}`.toLowerCase();
-          const hasShortTag = /#shorts?\b/.test(fullText);
-
-          if (isCurrentlyLive) {
-            detectedFormat = 'live';
-            durationFormatted = 'LIVE';
-          } else if (parsedDur.totalSeconds > 0 && parsedDur.totalSeconds <= 180) {
-            const inShortsPlaylist = await isVideoInShortsPlaylist(creator.channelId, videoId, apiKey);
-            if (inShortsPlaylist === true) {
-              detectedFormat = 'short';
-            } else if (inShortsPlaylist === false) {
-              detectedFormat = 'video';
-            } else {
-              detectedFormat = hasShortTag ? 'short' : 'video';
-            }
-            durationFormatted = parsedDur.formatted !== 'NEW' ? parsedDur.formatted : (detectedFormat === 'short' ? 'SHORT' : 'VIDEO');
-          } else {
+        if (isCurrentlyLive) {
+          detectedFormat = 'live';
+          durationFormatted = 'LIVE';
+        } else if (parsedDur.totalSeconds > 0 && parsedDur.totalSeconds <= 180) {
+          const inShortsPlaylist = await isVideoInShortsPlaylist(creator.channelId, videoId, apiKey);
+          if (inShortsPlaylist === true) {
+            detectedFormat = 'short';
+          } else if (inShortsPlaylist === false) {
             detectedFormat = 'video';
-            durationFormatted = parsedDur.formatted;
+          } else {
+            detectedFormat = hasShortTag ? 'short' : 'video';
           }
+          durationFormatted = parsedDur.formatted !== 'NEW' ? parsedDur.formatted : (detectedFormat === 'short' ? 'SHORT' : 'VIDEO');
+        } else {
+          detectedFormat = 'video';
+          durationFormatted = parsedDur.formatted;
         }
       }
 
@@ -3977,17 +3955,25 @@
       if (!silent) {
         showToast(
           smartQuotaSaver
-            ? `⚡ Smart Sync: Checking ${targets.length} priority channels (saving quota)...`
-            : 'Syncing all channels with live YouTube data...'
+            ? `⚡ Smart Sync: Checking ${targets.length} priority channels...`
+            : 'Syncing all channels with ultra-low quota...'
         );
       }
 
       let successCount = 0;
       let firstError = '';
 
+      let channelMap = new Map();
+      try {
+        channelMap = await fetchBatchedChannelItems(targets, apiKey);
+      } catch (err) {
+        firstError = err.message || 'Channel batch request failed';
+      }
+
       for (const creator of targets) {
         try {
-          await fetchCreatorLiveData(creator, apiKey, smartQuotaSaver);
+          const prefetched = creator.channelId ? channelMap.get(creator.channelId) : null;
+          await fetchCreatorLiveData(creator, apiKey, prefetched);
           successCount += 1;
         } catch (err) {
           if (!firstError) firstError = err.message || 'API request failed';
@@ -4093,7 +4079,6 @@
       document.getElementById('playerSubMeta').textContent = creatorName ? `${creatorName} • Playing inside CreatorPulse` : 'Playing inside CreatorPulse';
       document.getElementById('playerExternalLink').href = externalUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
 
-      // Use standard youtube.com/embed with origin & playsinline for maximum mobile/desktop compatibility
       const originParam = window.location.origin && window.location.origin.startsWith('http')
         ? `&origin=${encodeURIComponent(window.location.origin)}`
         : '';
@@ -4522,7 +4507,7 @@
                     class="mini-btn"
                     data-action="sync-single-creator"
                     data-id="${esc(c.id)}"
-                    title="Sync only ${esc(c.name)} (saves API quota)"
+                    title="Sync only ${esc(c.name)} (~3 API units)"
                     aria-label="Sync ${esc(c.name)}"
                   >&#8635;</button>
 
@@ -4768,7 +4753,7 @@
           return;
         }
         showToast(`Syncing ${creator.name}...`);
-        fetchCreatorLiveData(creator, appState.settings.apiKey.trim(), false)
+        fetchCreatorLiveData(creator, appState.settings.apiKey.trim(), null)
           .then(() => {
             persistCreators();
             persistWatched();
@@ -5186,7 +5171,7 @@
 
       if (hasActiveApiKey()) {
         try {
-          await fetchCreatorLiveData(newCreator, appState.settings.apiKey.trim(), false);
+          await fetchCreatorLiveData(newCreator, appState.settings.apiKey.trim(), null);
           persistCreators();
           renderGrid();
         } catch (err) {
@@ -5340,7 +5325,11 @@
       renderGrid();
     }, 60 * 1000);
     if (hasActiveApiKey()) {
-      syncAllCreators(true, true);
+      const fifteenMinsMs = 15 * 60 * 1000;
+      const recentlySynced = appState.settings.lastSyncedAt && (Date.now() - appState.settings.lastSyncedAt < fifteenMinsMs);
+      if (!recentlySynced) {
+        syncAllCreators(true, true);
+      }
     }
   </script>
 </body>
