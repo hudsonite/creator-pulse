@@ -214,8 +214,13 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
+      gap: 8px;
+      margin-top: 14px;
+      margin-bottom: 24px;
+    }
+
+    .category-bar:empty {
+      display: none;
     }
 
     .category-bar-label {
@@ -228,9 +233,9 @@
     }
 
     .cat-pill {
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 600;
       background: var(--bg-input);
       color: var(--text-secondary);
@@ -402,6 +407,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 11px;
     }
@@ -540,7 +546,7 @@
       flex-direction: column;
       gap: 12px;
       margin-top: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
 
     @media (min-width: 1120px) {
@@ -711,6 +717,16 @@
       background: var(--bg-card-hover);
       border-color: var(--border-strong);
       transform: translateY(-2px);
+    }
+
+    .creator-card.is-fresh-24h {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--bg-card) 42%);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.22), 0 12px 28px -10px rgba(56, 189, 248, 0.25);
+    }
+
+    .creator-card.is-fresh-24h:hover {
+      border-color: rgba(56, 189, 248, 0.9);
     }
 
     .creator-card.is-favorite {
@@ -939,6 +955,22 @@
       color: #7dd3fc;
     }
 
+    .fresh-24h-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+
     /* Format Badges (LIVE, SHORT, VIDEO) */
     .format-badge {
       display: inline-flex;
@@ -1105,6 +1137,15 @@
       margin-top: 8px;
       font-size: 0.76rem;
       color: var(--text-secondary);
+    }
+
+    .stat-fresh-pill {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc;
+      font-weight: 700;
     }
 
     /* Recent 3 Uploads Drawer per Card */
@@ -1429,6 +1470,31 @@
       gap: 8px;
     }
 
+    .quota-meter-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+    }
+
+    .quota-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .quota-bar-fill {
+      height: 100%;
+      background: var(--accent-emerald);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
     /* -------------------- Alert Settings Rows & Sound Pill -------------------- */
     .alert-setting-row {
       display: flex;
@@ -1556,7 +1622,12 @@
           <span class="fresh-pill-badge">&#127381; FRESH DROPS</span>
           <span id="freshStripCount">New in the last 24h</span>
         </div>
-        <button type="button" class="alert-dismiss" data-action="dismiss-fresh-strip" aria-label="Hide Fresh Drops strip" style="font-size: 0.8rem;">Hide</button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button type="button" class="btn btn-secondary" data-action="mark-all-fresh-watched" style="padding: 4px 10px; font-size: 0.75rem;">
+            &#10003; Mark All Fresh Watched
+          </button>
+          <button type="button" class="alert-dismiss" data-action="dismiss-fresh-strip" aria-label="Hide Fresh Drops strip" style="font-size: 0.8rem;">Hide</button>
+        </div>
       </div>
       <div id="freshStripList" class="fresh-strip-scroller"></div>
     </section>
@@ -1574,13 +1645,13 @@
     <section class="toolbar" aria-label="Dashboard filters and sorting">
       <div class="filter-pills" role="tablist">
         <button type="button" class="pill-btn active" data-action="set-filter" data-filter="all">
-          All (<span id="countAll">12</span>)
+          All (<span id="countAll">14</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="fresh">
           &#127381; Fresh &lt;24h (<span id="countFresh">0</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="unwatched">
-          Unwatched (<span id="countUnwatched">12</span>)
+          Unwatched (<span id="countUnwatched">14</span>)
         </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="watched">
           Watched (<span id="countWatched">0</span>)
@@ -1800,6 +1871,17 @@
       </form>
 
       <div class="sim-section">
+        <h3>Estimated Daily API Quota</h3>
+        <div class="quota-meter-box">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-secondary);">Today's Estimated Usage</span>
+            <strong id="quotaMeterText" style="color: #6ee7b7;">0 / 10,000 units</strong>
+          </div>
+          <div class="quota-bar-track">
+            <div id="quotaBarFill" class="quota-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
         <h3>Live Stream &amp; Background Sync</h3>
         <div class="alert-setting-row">
           <label class="alert-setting-label" for="soundAlertToggle">
@@ -1877,28 +1959,129 @@
     /* STARTER_CREATORS_START */
     const STARTER_CREATORS = [
       {
-        id: 'creator-1795907349256',
-        name: 'State Azure',
+        id: 'creator-1795993717983',
+        name: 'Paul J Lipsky',
         customName: false,
-        handle: '@stateazure',
-        channelId: 'UClKIjbgtWGzHtXhBDS_I0pg',
-        category: 'Ambient',
-        note: 'Live generative synth & dark ambient sessions',
-        subscriberText: '',
-        color: '#4f46e5',
-        avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_nMGLMDVbeft-QGexvHnSex5GB9vZiC_FZut352RKYtksI=s88-c-k-c0x00ffffff-no-rj',
+        handle: '@pauljlipsky',
+        channelId: 'UCmeU2DYiVy80wMBGZzEWnbw',
+        category: 'Tech',
+        note: '',
+        subscriberText: '538K subscribers',
+        color: '#7c3aed',
+        avatarUrl: 'https://yt3.ggpht.com/vvdXULk0z9-eMHaEV8y2hkduCb8cjcF5zQD6puFRPaaNnPHhbSFn8nKfkLPVSmiHcnfPxS093w=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'U5Fnz5jaBzE',
+            title: "AI News: New Claude Apps (Insane), Jensen's Back, and So Many ChatGPT Updates.",
+            publishedText: '2d ago'
+          },
+          {
+            videoId: 'h7oIQqSuqjc',
+            title: 'Claude Is So Different Now (Every Update That Matters)',
+            publishedText: '4d ago'
+          },
+          {
+            videoId: 'QjbubjsKqYc',
+            title: 'Google’s New Antigravity For Knowledge Work',
+            publishedText: '5d ago'
+          }
+        ],
         video: {
-          videoId: 'oZPcUBcipeE',
-          title: 'The K2-155d Signal (Dark Ambient)',
-          views: '8.5K views',
-          likes: '228',
-          publishedText: '3w ago',
-          duration: '6:34',
-          thumbnailUrl: 'https://i.ytimg.com/vi/oZPcUBcipeE/maxresdefault.jpg'
+          videoId: 'U5Fnz5jaBzE',
+          title: "AI News: New Claude Apps (Insane), Jensen's Back, and So Many ChatGPT Updates.",
+          views: '105.9K views',
+          likes: '1.2K',
+          publishedAt: '2026-11-27T14:00:21Z',
+          publishedText: '2d ago',
+          duration: '22:21',
+          thumbnailUrl: 'https://i.ytimg.com/vi/U5Fnz5jaBzE/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'creator-1795992274557',
+        name: 'Caught In Joy — Music for a Distracted World',
+        customName: false,
+        handle: '@caughtinjoy',
+        channelId: 'UC8utRPvgNwM7LexqYJig7WA',
+        category: '',
+        note: '',
+        subscriberText: '66.8K subscribers',
+        color: '#059669',
+        avatarUrl: 'https://yt3.ggpht.com/_VoV_AE0y_uBbWclpemqXPcFi0i7xyjNGlIaII8TR712_l76-NTAWVjp7Q9z43Gs2SWd5h5o=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'short',
+        simulatedLive: false,
+        recentVideos: [
+          {
+            videoId: 'ZM9d5F8nCWY',
+            title: 'For those who love Vangelis, Tangerine Dream and more',
+            publishedText: '2d ago'
+          },
+          {
+            videoId: '9JTrHU6RTr0',
+            title: 'Music That Makes You Feel Alive',
+            publishedText: '4d ago'
+          },
+          {
+            videoId: 'LlVKBvP5o1Y',
+            title: 'Music is good for everything!',
+            publishedText: '1w ago'
+          }
+        ],
+        video: {
+          videoId: 'ZM9d5F8nCWY',
+          title: 'For those who love Vangelis, Tangerine Dream and more',
+          views: '2K views',
+          likes: '76',
+          publishedAt: '2026-11-27T15:11:46Z',
+          publishedText: '2d ago',
+          duration: '0:36',
+          thumbnailUrl: 'https://i.ytimg.com/vi/ZM9d5F8nCWY/maxresdefault.jpg'
+        }
+      },
+      {
+        id: 'creator-1795992233198',
+        name: 'Dan Buica',
+        customName: false,
+        handle: '@dan-buica',
+        channelId: 'UCUfWianbIoAb9ji-XrMtTcw',
+        category: 'Tech',
+        note: '',
+        subscriberText: '2.3K subscribers',
+        color: '#4f46e5',
+        avatarUrl: 'https://yt3.ggpht.com/spalNIYOiB_onWyyjvlYttg0o2cwDq1zkvbEWg8af_u7lq-fGMIZ6tYHhWn-ouxkLQNdo-crOPk=s88-c-k-c0x00ffffff-no-rj',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        recentVideos: [
+          {
+            videoId: 'mtcuN3xXR0A',
+            title: 'How to turn Gemini into your personal assistant (step-by-step)',
+            publishedText: '2d ago'
+          },
+          {
+            videoId: 'Y5LV6cg0MaQ',
+            title: 'How I’d Learn AI Automation In 2027 If I Started From Scratch',
+            publishedText: '6d ago'
+          },
+          {
+            videoId: 'z8gTzVC3HQQ',
+            title: 'How to Automate Your Work with Claude Using Only Your Phone',
+            publishedText: '1w ago'
+          }
+        ],
+        video: {
+          videoId: 'mtcuN3xXR0A',
+          title: 'How to turn Gemini into your personal assistant (step-by-step)',
+          views: '21.9K views',
+          likes: '363',
+          publishedAt: '2026-11-27T16:01:41Z',
+          publishedText: '2d ago',
+          duration: '13:11',
+          thumbnailUrl: 'https://i.ytimg.com/vi/mtcuN3xXR0A/maxresdefault.jpg'
         }
       },
       {
@@ -1909,21 +2092,38 @@
         channelId: 'UC6mqP1-mgcJeAfdDu4C_qyA',
         category: 'Outdoors',
         note: 'Backcountry bushcraft & camp cooking',
-        subscriberText: '',
+        subscriberText: '544K subscribers',
         color: '#d97706',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mQGKgFMSk8zxeJxdHQXjvw5evBx0chsjobxp8W-ZtpTjk=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
-        format: 'short',
+        format: 'video',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'EbcsE5IolnU',
+            title: 'Exploring a High Walled Sand Stone Canyon with Pack Goats, Dogs & Gourmet Camp Cooking Overnighter.',
+            publishedText: '9h ago'
+          },
+          {
+            videoId: 'ZKNxXGQWVK8',
+            title: 'Quality Time in a Sandstone Wilderness #shorts',
+            publishedText: '1d ago'
+          },
+          {
+            videoId: 'Oe9hA3_nGvE',
+            title: 'Freedom to cook anywhere! the stove that provides all the cooking and boiling power you need.',
+            publishedText: '1w ago'
+          }
+        ],
         video: {
-          videoId: 'ZKNxXGQWVK8',
-          title: 'Quality Time in a Sandstone Wilderness #shorts',
-          views: '1K views',
-          likes: '78',
-          publishedText: '6h ago',
-          duration: '1:01',
-          thumbnailUrl: 'https://i.ytimg.com/vi/ZKNxXGQWVK8/maxresdefault.jpg'
+          videoId: 'EbcsE5IolnU',
+          title: 'Exploring a High Walled Sand Stone Canyon with Pack Goats, Dogs & Gourmet Camp Cooking Overnighter.',
+          views: '14.1K views',
+          likes: '585',
+          publishedAt: '2026-11-29T15:00:10Z',
+          publishedText: '9h ago',
+          duration: '53:11',
+          thumbnailUrl: 'https://i.ytimg.com/vi/EbcsE5IolnU/maxresdefault.jpg'
         }
       },
       {
@@ -1934,19 +2134,36 @@
         channelId: 'UCphTF9wHwhCt-BzIq-s4V-g',
         category: 'Science',
         note: '',
-        subscriberText: '',
+        subscriberText: '9M subscribers',
         color: '#0d9488',
         avatarUrl: 'https://yt3.ggpht.com/WP_MOFBiMTT1ZN-rDZ85RzxSu-JXwf1e-Dyz6MwUy2arqo2uotw-MH5EeaMCAOtMFblM52QO=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'Wls_mDPcW9M',
+            title: 'What If Earth Collided With Mars? #Shorts #Earth #Mars #Space #Science',
+            publishedText: '1d ago'
+          },
+          {
+            videoId: 'AoUG-_A_7Vk',
+            title: 'What If Your Reaction Time Got 10x Faster (and Then Everything Else Did Too)?',
+            publishedText: '2d ago'
+          },
+          {
+            videoId: '39Uent-7VS0',
+            title: "What If You Jumped Into Saturn's Rings? #Shorts #Saturn #Space #Astronomy #Science",
+            publishedText: '3d ago'
+          }
+        ],
         video: {
           videoId: 'Wls_mDPcW9M',
           title: 'What If Earth Collided With Mars? #Shorts #Earth #Mars #Space #Science',
-          views: '35.9K views',
-          likes: '1.1K',
-          publishedText: '7h ago',
+          views: '138.6K views',
+          likes: '2.9K',
+          publishedAt: '2026-11-28T16:00:08Z',
+          publishedText: '1d ago',
           duration: '2:55',
           thumbnailUrl: 'https://i.ytimg.com/vi/Wls_mDPcW9M/maxresdefault.jpg'
         }
@@ -1959,19 +2176,36 @@
         channelId: 'UCl7I2WEOMGQqh59iG1QbhdQ',
         category: 'Creator Tools',
         note: '',
-        subscriberText: '',
+        subscriberText: '12.4K subscribers',
         color: '#2563eb',
         avatarUrl: 'https://yt3.ggpht.com/6ugZVDxpv6jWEfUg5crqv3uOGx3H2e4LB3kQoE-gQs-JB1wMjjt70AK8Nm1n56MYJJM2c-6wJQ=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'OFjQuGqyJ-I',
+            title: "Should you use Amazon's AI video titles? #amazoninfluencer",
+            publishedText: '4d ago'
+          },
+          {
+            videoId: 'emR-8ufW0fo',
+            title: "Never buy a tool from someone who can't use it #amazoninfluencer",
+            publishedText: '6d ago'
+          },
+          {
+            videoId: 'Iyc4tXd1tUI',
+            title: 'How easy is it to get free products and career connections? Here is the math.',
+            publishedText: '1w ago'
+          }
+        ],
         video: {
           videoId: 'OFjQuGqyJ-I',
           title: "Should you use Amazon's AI video titles? #amazoninfluencer",
-          views: '382 views',
+          views: '468 views',
           likes: '12',
-          publishedText: '3d ago',
+          publishedAt: '2026-11-25T17:12:40Z',
+          publishedText: '4d ago',
           duration: '1:19',
           thumbnailUrl: 'https://i.ytimg.com/vi/OFjQuGqyJ-I/maxresdefault.jpg'
         }
@@ -1984,21 +2218,38 @@
         channelId: 'UChKxV8Ak8729MwJ5F7Er0Eg',
         category: 'Tech',
         note: '',
-        subscriberText: '',
+        subscriberText: '343K subscribers',
         color: '#0284c7',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mu1-G1dMKDDzQRkuIF7zDuyTsi-vBwr21tawXoww20Ng=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'IsNeX2D9BmM',
+            title: "GTA 6: How to Repair & Rebuild Jason's House - Step by Step!",
+            publishedText: '7h ago'
+          },
+          {
+            videoId: 'vOK-QXqUUJg',
+            title: 'GTA 6: How to Increase BUCKME Bank Account Limit [Step by Step Guide]',
+            publishedText: '8h ago'
+          },
+          {
+            videoId: 'tResJ5aji8M',
+            title: 'GTA 6: How to Fix Impulse Triggers Not Working on Xbox Series X|S!',
+            publishedText: '10h ago'
+          }
+        ],
         video: {
-          videoId: 'NFIcX_woo-g',
-          title: 'GTA 6: How to Change Helmet Style on PS5 & Xbox | Tutorial',
-          views: '579 views',
-          likes: '3',
-          publishedText: '1d ago',
-          duration: '1:20',
-          thumbnailUrl: 'https://i.ytimg.com/vi/NFIcX_woo-g/maxresdefault.jpg'
+          videoId: 'IsNeX2D9BmM',
+          title: "GTA 6: How to Repair & Rebuild Jason's House - Step by Step!",
+          views: '77 views',
+          likes: '0',
+          publishedAt: '2026-11-29T17:30:10Z',
+          publishedText: '7h ago',
+          duration: '1:41',
+          thumbnailUrl: 'https://i.ytimg.com/vi/IsNeX2D9BmM/maxresdefault.jpg'
         }
       },
       {
@@ -2009,18 +2260,35 @@
         channelId: 'UC4ijq8Cg-8zQKx8OH12dUSw',
         category: 'Travel',
         note: '',
-        subscriberText: '',
+        subscriberText: '4.6M subscribers',
         color: '#0d9488',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mpCv-nGurUMcHMNljVnKPO6g7bF79U6Bn1N9klH5Uq6ZY=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: '1-lMqXJGbEs',
+            title: 'THIS IS HOW IT ENDED (Mongol Rally Finale)',
+            publishedText: '1w ago'
+          },
+          {
+            videoId: 'v_HfR_MS-gQ',
+            title: 'Can our bus make it through Tajikistan? (Mongol Rally Ep.11)',
+            publishedText: '2w ago'
+          },
+          {
+            videoId: 'Z-gYpM5S0pk',
+            title: "Is Uzbekistan the World's Friendliest Country? (Mongol Rally Ep. 10)",
+            publishedText: '3w ago'
+          }
+        ],
         video: {
           videoId: '1-lMqXJGbEs',
           title: 'THIS IS HOW IT ENDED (Mongol Rally Finale)',
           views: '1.2M views',
-          likes: '36.2K',
+          likes: '36.7K',
+          publishedAt: '2026-11-21T16:30:33Z',
           publishedText: '1w ago',
           duration: '49:22',
           thumbnailUrl: 'https://i.ytimg.com/vi/1-lMqXJGbEs/maxresdefault.jpg'
@@ -2034,21 +2302,38 @@
         channelId: 'UCds9ox_aTIGDCpB6rODmS7w',
         category: 'Travel',
         note: 'Hotel & resort reviews',
-        subscriberText: '',
+        subscriberText: '1.1M subscribers',
         color: '#d97706',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_k1-LwJXmmrvf4S08xjzVFJPHrAi3UrBVwAgyAhs4i9cw=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'wzdzOM53vzQ',
+            title: 'I Stayed in a Cheap vs Expensive Hotel in Hong Kong',
+            publishedText: '8h ago'
+          },
+          {
+            videoId: 'jfe151aVv6U',
+            title: 'I Stayed at the World’s Best Hotel!',
+            publishedText: '1w ago'
+          },
+          {
+            videoId: 'wd_SnGLEwYM',
+            title: 'Is Las Vegas Still Worth Visiting?',
+            publishedText: '1w ago'
+          }
+        ],
         video: {
-          videoId: 'jfe151aVv6U',
-          title: 'I Stayed at the World’s Best Hotel!',
-          views: '605.7K views',
-          likes: '18.7K',
-          publishedText: '6d ago',
-          duration: '28:36',
-          thumbnailUrl: 'https://i.ytimg.com/vi/jfe151aVv6U/maxresdefault.jpg'
+          videoId: 'wzdzOM53vzQ',
+          title: 'I Stayed in a Cheap vs Expensive Hotel in Hong Kong',
+          views: '115K views',
+          likes: '4K',
+          publishedAt: '2026-11-29T16:00:11Z',
+          publishedText: '8h ago',
+          duration: '34:42',
+          thumbnailUrl: 'https://i.ytimg.com/vi/wzdzOM53vzQ/maxresdefault.jpg'
         }
       },
       {
@@ -2059,21 +2344,38 @@
         channelId: 'UCU5pjAzVVE68WbU9KbAB6QA',
         category: 'Tech',
         note: '',
-        subscriberText: '',
+        subscriberText: '1.6M subscribers',
         color: '#4f46e5',
         avatarUrl: 'https://yt3.ggpht.com/xUW-tNk2ydQvSuAyhRf94XYJ4DB3HkIM-IICHLRXHdJauCMojN0nUbnC0xhIikPYTK7nN0qigjA=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'Zo7xY7xsqYg',
+            title: 'How To Set Up And Use A Passkey (Step-By-Step Guide)',
+            publishedText: '2h ago'
+          },
+          {
+            videoId: 'WYFIJtJhXRk',
+            title: "What Does It Mean When A Text Message Doesn't Say Delivered On iPhone?",
+            publishedText: '5h ago'
+          },
+          {
+            videoId: 'iVFE31m9Yx0',
+            title: 'Why Does My iPhone Turn Off With Battery Life Remaining?',
+            publishedText: '8h ago'
+          }
+        ],
         video: {
-          videoId: '8bpjDoniR-Y',
-          title: "What To Do If Your AirPods / AirPods Pro Won't Connect?",
-          views: '118 views',
-          likes: '15',
-          publishedText: '1h ago',
-          duration: '2:40',
-          thumbnailUrl: 'https://i.ytimg.com/vi/8bpjDoniR-Y/maxresdefault.jpg'
+          videoId: 'Zo7xY7xsqYg',
+          title: 'How To Set Up And Use A Passkey (Step-By-Step Guide)',
+          views: '2.4K views',
+          likes: '121',
+          publishedAt: '2026-11-29T22:00:35Z',
+          publishedText: '2h ago',
+          duration: '6:02',
+          thumbnailUrl: 'https://i.ytimg.com/vi/Zo7xY7xsqYg/maxresdefault.jpg'
         }
       },
       {
@@ -2084,21 +2386,38 @@
         channelId: 'UCdC0An4ZPNr_YiFiYoVbwaw',
         category: 'Entertainment',
         note: '',
-        subscriberText: '',
+        subscriberText: '20.7M subscribers',
         color: '#0284c7',
         avatarUrl: 'https://yt3.ggpht.com/ytc/AIdro_mVwCEqEf7Z9yboWxEOFXZMQWIRWMmgZy8ILLAj8_VnOfo=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'Skn2FOv4TBA',
+            title: 'The Craziest Police Cam Videos on the Internet',
+            publishedText: '4h ago'
+          },
+          {
+            videoId: 'V9H3mmB6fBM',
+            title: 'The Sun Deleted Her',
+            publishedText: '2d ago'
+          },
+          {
+            videoId: 'ZGoq15s3cZo',
+            title: 'The Bus Caught Him',
+            publishedText: '5d ago'
+          }
+        ],
         video: {
-          videoId: 'V9H3mmB6fBM',
-          title: 'The Sun Deleted Her',
-          views: '1.3M views',
-          likes: '23.5K',
-          publishedText: '1d ago',
-          duration: '15:15',
-          thumbnailUrl: 'https://i.ytimg.com/vi/V9H3mmB6fBM/maxresdefault.jpg'
+          videoId: 'Skn2FOv4TBA',
+          title: 'The Craziest Police Cam Videos on the Internet',
+          views: '183.6K views',
+          likes: '4.7K',
+          publishedAt: '2026-11-29T20:30:10Z',
+          publishedText: '4h ago',
+          duration: '30:23',
+          thumbnailUrl: 'https://i.ytimg.com/vi/Skn2FOv4TBA/maxresdefault.jpg'
         }
       },
       {
@@ -2109,19 +2428,36 @@
         channelId: 'UCMiJRAwDNSNzuYeN2uWa0pA',
         category: 'Tech',
         note: '',
-        subscriberText: '',
+        subscriberText: '23.1M subscribers',
         color: '#7c3aed',
         avatarUrl: 'https://yt3.ggpht.com/QFI5OsUuSRHV-YpwksnVqpqWC19gjU55smnxPzLVU5Y5ohqKIkxq21nV_VfBJhvanYeMBot21A=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'short',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'KfLqv_aqybY',
+            title: "How many times I've been asked for a free phone.",
+            publishedText: '3d ago'
+          },
+          {
+            videoId: 'SyLzrF7LeUY',
+            title: 'The iPhone Duo’s Bizarre Comeback',
+            publishedText: '4d ago'
+          },
+          {
+            videoId: 'XVH84RKzuOw',
+            title: 'Airpods got DESTROYED',
+            publishedText: '1w ago'
+          }
+        ],
         video: {
           videoId: 'KfLqv_aqybY',
           title: "How many times I've been asked for a free phone.",
-          views: '4.3M views',
-          likes: '202.4K',
-          publishedText: '2d ago',
+          views: '4.7M views',
+          likes: '221.1K',
+          publishedAt: '2026-11-26T12:53:54Z',
+          publishedText: '3d ago',
           duration: '1:00',
           thumbnailUrl: 'https://i.ytimg.com/vi/KfLqv_aqybY/maxresdefault.jpg'
         }
@@ -2134,19 +2470,36 @@
         channelId: 'UCBJycsmduvYEL83R_U4JriQ',
         category: 'Tech',
         note: '',
-        subscriberText: '',
+        subscriberText: '21.5M subscribers',
         color: '#dc2626',
         avatarUrl: 'https://yt3.ggpht.com/qu4TmIaYUlS41-dJ9gZ7DUR3nilvmB5_11i6OKSdvNnBNiyOusZP1bMN6ICnuxtjFBb6ioKgRQ=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'ZvqYNSnsIDY',
+            title: 'Welcome to MKBHQ! The Ultimate Video Studio Tour',
+            publishedText: '2d ago'
+          },
+          {
+            videoId: '-Cd_JmKG1SM',
+            title: "I've Been Keeping This A Secret",
+            publishedText: '4d ago'
+          },
+          {
+            videoId: 'cc5C8hRblBY',
+            title: "I'm Starting Over",
+            publishedText: '6d ago'
+          }
+        ],
         video: {
           videoId: 'ZvqYNSnsIDY',
           title: 'Welcome to MKBHQ! The Ultimate Video Studio Tour',
-          views: '3.3M views',
-          likes: '93.9K',
-          publishedText: '1d ago',
+          views: '4M views',
+          likes: '106.4K',
+          publishedAt: '2026-11-27T18:06:02Z',
+          publishedText: '2d ago',
           duration: '30:22',
           thumbnailUrl: 'https://i.ytimg.com/vi/ZvqYNSnsIDY/maxresdefault.jpg'
         }
@@ -2159,21 +2512,38 @@
         channelId: 'UCWFKCr40YwOZQx8FHU_ZqqQ',
         category: 'Tech',
         note: '',
-        subscriberText: '',
+        subscriberText: '10.4M subscribers',
         color: '#475569',
         avatarUrl: 'https://yt3.ggpht.com/ebXyJhsgpfIHg4PXw3eSFTeSx6Ud1us26Gwgshe9jPBvSu82SpQkFmc1GK7q2Go2KJePYQ5Icg=s88-c-k-c0x00ffffff-no-rj',
         isFavorite: false,
         format: 'video',
         simulatedLive: false,
-        recentVideos: [],
+        recentVideos: [
+          {
+            videoId: 'oLjVEsWHF4w',
+            title: "I am so sorry for what's about to happen...",
+            publishedText: '6h ago'
+          },
+          {
+            videoId: 'wr6Qmp1jDkE',
+            title: 'We grew something special this year...',
+            publishedText: '6d ago'
+          },
+          {
+            videoId: 'FDNbcfMaF6o',
+            title: 'My favorite Smartphone of 2026 (wait to see the insides)',
+            publishedText: '2w ago'
+          }
+        ],
         video: {
-          videoId: 'wr6Qmp1jDkE',
-          title: 'We grew something special this year...',
-          views: '712.5K views',
-          likes: '11K',
-          publishedText: '5d ago',
-          duration: '26:23',
-          thumbnailUrl: 'https://i.ytimg.com/vi/wr6Qmp1jDkE/maxresdefault.jpg'
+          videoId: 'oLjVEsWHF4w',
+          title: "I am so sorry for what's about to happen...",
+          views: '675.9K views',
+          likes: '14.8K',
+          publishedAt: '2026-11-29T18:03:48Z',
+          publishedText: '6h ago',
+          duration: '11:19',
+          thumbnailUrl: 'https://i.ytimg.com/vi/oLjVEsWHF4w/maxresdefault.jpg'
         }
       }
     ];
@@ -2194,7 +2564,9 @@
         autoRefresh15m: false,
         tabTitleAlert: true,
         soundAlert: false,
-        lastSyncedAt: 0
+        lastSyncedAt: 0,
+        quotaDate: '',
+        quotaUsed: 0
       },
       filter: 'all', // 'all' | 'fresh' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'short' | 'video'
       categoryFilter: 'all',
@@ -2360,6 +2732,37 @@
       const ts = getPublishedTimestamp(creator);
       if (!ts) return false;
       return Date.now() - ts <= 24 * 3600 * 1000;
+    }
+
+    function trackApiQuota(units) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (appState.settings.quotaDate !== today) {
+        appState.settings.quotaDate = today;
+        appState.settings.quotaUsed = 0;
+      }
+      appState.settings.quotaUsed = Number(appState.settings.quotaUsed || 0) + Number(units || 0);
+      persistSettings();
+      updateQuotaMeterUI();
+    }
+
+    function updateQuotaMeterUI() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (appState.settings.quotaDate !== today) {
+        appState.settings.quotaDate = today;
+        appState.settings.quotaUsed = 0;
+      }
+      const used = Number(appState.settings.quotaUsed || 0);
+      const pct = Math.min(100, Math.round((used / 10000) * 100));
+      const textEl = document.getElementById('quotaMeterText');
+      const fillEl = document.getElementById('quotaBarFill');
+      if (textEl) {
+        textEl.textContent = `${used.toLocaleString()} / 10,000 units (${pct}%)`;
+        textEl.style.color = pct >= 80 ? '#fda4af' : '#6ee7b7';
+      }
+      if (fillEl) {
+        fillEl.style.width = `${pct}%`;
+        fillEl.style.background = pct >= 80 ? '#ff2a4b' : (pct >= 50 ? '#f59e0b' : '#10b981');
+      }
     }
 
     function configureAutoRefreshTimer() {
@@ -2759,6 +3162,7 @@
       }
       const shortsPlaylistId = channelId.replace(/^UC/, 'UUSH');
       const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=id&playlistId=${encodeURIComponent(shortsPlaylistId)}&videoId=${encodeURIComponent(videoId)}&maxResults=1&key=${encodeURIComponent(apiKey)}`;
+      trackApiQuota(1);
       try {
         const res = await fetch(url);
         if (!res.ok) {
@@ -2777,6 +3181,7 @@
       if (uploadsPlaylistId) {
         try {
           const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=5&key=${encodeURIComponent(apiKey)}`;
+          trackApiQuota(1);
           const plRes = await fetch(plUrl);
           if (plRes.ok) {
             const plJson = await plRes.json();
@@ -2785,6 +3190,7 @@
               .filter(Boolean);
             if (recentIds.length > 0) {
               const checkUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,liveStreamingDetails&id=${encodeURIComponent(recentIds.join(','))}&key=${encodeURIComponent(apiKey)}`;
+              trackApiQuota(1);
               const checkRes = await fetch(checkUrl);
               if (checkRes.ok) {
                 const checkJson = await checkRes.json();
@@ -2807,6 +3213,7 @@
       if (channelId) {
         try {
           const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=id&channelId=${encodeURIComponent(channelId)}&eventType=live&type=video&maxResults=1&key=${encodeURIComponent(apiKey)}`;
+          trackApiQuota(100);
           const sRes = await fetch(searchUrl);
           if (sRes.ok) {
             const sJson = await sRes.json();
@@ -2834,6 +3241,7 @@
         channelUrl = `https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&forHandle=${encodeURIComponent(handleParam)}&key=${encodeURIComponent(apiKey)}`;
       }
 
+      trackApiQuota(1);
       const chRes = await fetch(channelUrl);
       const chJson = await chRes.json();
       if (!chRes.ok || chJson.error) {
@@ -2868,6 +3276,7 @@
       const activeLiveVideoId = await findActiveLiveVideoId(creator.channelId, uploadsPlaylistId, apiKey);
 
       const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=3&key=${encodeURIComponent(apiKey)}`;
+      trackApiQuota(1);
       const plRes = await fetch(plUrl);
       const plJson = await plRes.json();
       if (!plRes.ok || plJson.error) {
@@ -2911,6 +3320,7 @@
 
       if (videoId) {
         const vidUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics,liveStreamingDetails&id=${encodeURIComponent(videoId)}&key=${encodeURIComponent(apiKey)}`;
+        trackApiQuota(1);
         const vidRes = await fetch(vidUrl);
         const vidJson = await vidRes.json();
         const vidItem = vidJson.items && vidJson.items[0];
@@ -3133,6 +3543,7 @@
       listEl.innerHTML = freshUnwatched.map((c) => {
         const fmt = normalizeFormat(c);
         const url = getPrimaryVideoUrl(c);
+        const freshLabel = c.video?.publishedAt ? timeAgo(c.video.publishedAt) : (c.video?.publishedText || 'Today');
         return `
           <a
             href="${esc(url)}"
@@ -3148,7 +3559,7 @@
             </div>
             <div class="fresh-chip-title">${esc(c.video?.title || 'New Upload')}</div>
             <div class="fresh-chip-footer">
-              <span>&#128337; ${esc(c.video?.publishedText || 'Today')}</span>
+              <span>&#128337; ${esc(freshLabel)}</span>
               <span>&#9654; Watch Now</span>
             </div>
           </a>
@@ -3212,6 +3623,7 @@
 
     function renderGrid() {
       updateModeHeader();
+      updateQuotaMeterUI();
       renderLiveSpotlight();
       renderFreshStrip();
       renderCategoryBar();
@@ -3317,6 +3729,7 @@
         const isFavorite = Boolean(c.isFavorite);
         const fmt = normalizeFormat(c);
         const isLive = fmt === 'live';
+        const isFresh = !isLive && isFreshUpload(c);
         const isFirst = visualIdx <= 0;
         const isLast = visualIdx === list.length - 1;
         const direct = isDirectWatchVideo(c);
@@ -3326,6 +3739,10 @@
         const isQueued = Boolean(vidId && appState.watchQueue.some((q) => q.videoId === vidId));
         const recentList = Array.isArray(c.recentVideos) ? c.recentVideos : [];
         const isRecentExpanded = appState.expandedRecentIds.has(c.id);
+
+        const relativePublished = c.video?.publishedAt
+          ? timeAgo(c.video.publishedAt)
+          : (c.video?.publishedText || 'Recently');
 
         let ctaLabel = 'Latest Videos';
         if (isLive) {
@@ -3340,7 +3757,7 @@
 
         return `
           <article
-            class="creator-card ${isFavorite ? 'is-favorite' : ''} ${isLive ? 'is-live' : ''} ${isWatched ? 'is-watched' : ''}"
+            class="creator-card ${isFresh ? 'is-fresh-24h' : ''} ${isFavorite ? 'is-favorite' : ''} ${isLive ? 'is-live' : ''} ${isWatched ? 'is-watched' : ''}"
             data-creator-id="${esc(c.id)}"
             draggable="true"
           >
@@ -3446,9 +3863,10 @@
 
               ${c.note ? `<div class="creator-note-line"><span>${esc(c.note)}</span></div>` : ''}
 
-              <!-- Format Classification, Category & Data Source Badges -->
+              <!-- Format Classification, Fresh <24h, Category & Data Source Badges -->
               <div class="meta-badges-row">
                 ${getFormatBadgeHtml(fmt)}
+                ${isFresh ? `<span class="fresh-24h-badge">&#127381; &lt;24H</span>` : ''}
                 ${c.category ? `<span class="category-chip">${esc(c.category)}</span>` : ''}
                 <span class="data-source-tag ${direct ? 'is-live-data' : ''}">
                   ${direct ? 'Live YouTube Data' : 'Sample Stats &middot; Newest Tab'}
@@ -3493,7 +3911,7 @@
                   <div class="video-stats">
                     <span>${esc(c.video?.views || 'Newest uploads')}</span>
                     <span>&#128077; ${esc(c.video?.likes || '—')}</span>
-                    <span>&#128337; ${esc(c.video?.publishedText || 'Recently')}</span>
+                    <span class="${isFresh ? 'stat-fresh-pill' : ''}">&#128337; ${esc(relativePublished)}</span>
                   </div>
 
                   ${recentList.length > 1 ? `
@@ -3627,6 +4045,17 @@
       } else if (action === 'dismiss-fresh-strip') {
         appState.freshStripDismissed = true;
         renderFreshStrip();
+      } else if (action === 'mark-all-fresh-watched') {
+        let count = 0;
+        appState.creators.forEach((c) => {
+          if (!appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c)) {
+            appState.watched[c.id] = true;
+            count += 1;
+          }
+        });
+        persistWatched();
+        renderGrid();
+        showToast(count > 0 ? `Marked ${count} fresh uploads as watched` : 'No unwatched fresh uploads');
       } else if (action === 'toggle-autohide-watched') {
         appState.settings.autoHideWatched = !appState.settings.autoHideWatched;
         persistSettings();
@@ -3739,6 +4168,7 @@
         document.getElementById('toggleApiKeyVisBtn').textContent = 'Show';
         document.getElementById('soundAlertToggle').checked = Boolean(appState.settings.soundAlert);
         document.getElementById('autoRefreshToggle').checked = Boolean(appState.settings.autoRefresh15m);
+        updateQuotaMeterUI();
         openModal('apiModal');
       } else if (action === 'close-modals') {
         closeAllModals();
@@ -3865,6 +4295,7 @@
           target.simulatedLive = false;
           delete appState.watched[target.id];
           target.video.title = `JUST UPLOADED: Brand New Episode from ${target.name}`;
+          target.video.publishedAt = new Date().toISOString();
           target.video.publishedText = 'Just now';
           target.video.duration = '21:14';
           persistCreators();
@@ -3960,6 +4391,7 @@
           title: `Latest Uploads from ${customName || parsed.label}`,
           views: 'Newest uploads',
           likes: '—',
+          publishedAt: new Date().toISOString(),
           publishedText: 'Just added',
           duration: 'VIDEO',
           thumbnailUrl: ''
@@ -4123,8 +4555,12 @@
     initState();
     updateModeHeader();
     updateSoundBadgeUI();
+    updateQuotaMeterUI();
     configureAutoRefreshTimer();
     renderGrid();
+    setInterval(() => {
+      renderGrid();
+    }, 60 * 1000);
     if (hasActiveApiKey()) {
       syncAllCreators(true);
     }
