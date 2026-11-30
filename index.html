@@ -221,14 +221,20 @@
       margin-left: 4px;
     }
 
-    /* -------------------- Category Filter Bar -------------------- */
+    /* -------------------- Category & Watch-Budget Filter Bars -------------------- */
+    .sub-filter-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 24px;
+    }
+
     .category-bar {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 14px;
-      margin-bottom: 24px;
     }
 
     .category-bar:empty {
@@ -236,7 +242,7 @@
     }
 
     .category-bar-label {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
       color: var(--text-muted);
       margin-right: 4px;
@@ -247,7 +253,7 @@
     .cat-pill {
       padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       background: var(--bg-input);
       color: var(--text-secondary);
@@ -264,6 +270,12 @@
       background: rgba(56, 189, 248, 0.18);
       border-color: rgba(56, 189, 248, 0.55);
       color: #7dd3fc;
+    }
+
+    .cat-pill.dur-pill.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
     }
 
     /* -------------------- Top Live Now Spotlight Banner -------------------- */
@@ -643,7 +655,7 @@
       flex-direction: column;
       gap: 12px;
       margin-top: 18px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     @media (min-width: 1120px) {
@@ -1111,7 +1123,20 @@
       box-shadow: 0 0 10px rgba(249, 115, 22, 0.25);
     }
 
-    /* Format Badges (LIVE, SHORT, VIDEO) */
+    .gem-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+
+    /* Format Badges (LIVE, UPCOMING, SHORT, VIDEO) */
     .format-badge {
       display: inline-flex;
       align-items: center;
@@ -1129,6 +1154,12 @@
       background: var(--accent-red);
       color: #ffffff;
       box-shadow: 0 2px 10px rgba(255, 42, 75, 0.45);
+    }
+
+    .format-badge.fmt-upcoming {
+      background: rgba(168, 85, 247, 0.24);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.6);
     }
 
     .format-badge.fmt-short {
@@ -1317,6 +1348,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       font-size: 0.75rem;
       font-weight: 700;
       color: var(--text-secondary);
@@ -1327,6 +1359,16 @@
     .recent-toggle-btn:hover {
       background: rgba(255, 255, 255, 0.04);
       color: var(--text-primary);
+    }
+
+    .unwatched-streak-pill {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 0.67rem;
+      font-weight: 800;
     }
 
     .recent-list {
@@ -1344,17 +1386,55 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       padding: 6px 8px;
       border-radius: 7px;
       background: rgba(11, 14, 20, 0.65);
       border: 1px solid rgba(38, 48, 68, 0.7);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       cursor: pointer;
     }
 
     .recent-item-row:hover {
       border-color: var(--accent-blue);
+    }
+
+    .recent-item-row.is-rv-watched {
+      opacity: 0.65;
+    }
+
+    .recent-item-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rv-fmt-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .rv-fmt-icon.fmt-short {
+      background: rgba(192, 38, 211, 0.22);
+      color: #f0abfc;
+    }
+
+    .rv-fmt-icon.fmt-live {
+      background: rgba(255, 42, 75, 0.25);
+      color: #fda4af;
+    }
+
+    .rv-fmt-icon.fmt-video {
+      background: rgba(37, 99, 235, 0.22);
+      color: #93c5fd;
     }
 
     .recent-item-title {
@@ -1365,10 +1445,42 @@
       font-weight: 600;
     }
 
-    .recent-item-age {
+    .recent-item-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       flex-shrink: 0;
-      font-size: 0.7rem;
-      color: var(--text-muted);
+    }
+
+    .recent-item-meta {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .rv-queue-mini-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .rv-queue-mini-btn:hover {
+      border-color: var(--accent-blue);
+      color: #7dd3fc;
+    }
+
+    .rv-queue-mini-btn.in-queue {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
     }
 
     /* Card Bottom CTA Row */
@@ -2043,8 +2155,17 @@
       </div>
     </section>
 
-    <!-- Dynamic Category Tags Filter Row -->
-    <div id="categoryFilterBar" class="category-bar" aria-label="Category tags"></div>
+    <!-- Dynamic Category Tags & Watch-Budget Duration Filter Bars -->
+    <div class="sub-filter-bars">
+      <div id="categoryFilterBar" class="category-bar" aria-label="Category tags"></div>
+      <div id="durationFilterBar" class="category-bar" aria-label="Watch budget runtime filters">
+        <span class="category-bar-label">Length:</span>
+        <button type="button" class="cat-pill dur-pill active" data-action="set-duration-filter" data-duration="all">Any Length</button>
+        <button type="button" class="cat-pill dur-pill" data-action="set-duration-filter" data-duration="quick">&#9889; Quick (&lt;3m)</button>
+        <button type="button" class="cat-pill dur-pill" data-action="set-duration-filter" data-duration="medium">&#9749; Medium (3–20m)</button>
+        <button type="button" class="cat-pill dur-pill" data-action="set-duration-filter" data-duration="long">&#127871; Deep Dive (20m+)</button>
+      </div>
+    </div>
 
     <!-- Creators Grid -->
     <main>
@@ -2263,7 +2384,13 @@
           <p class="form-hint" style="margin-top: 6px;">Batched channel lookups use ~2–3 units per channel (allowing 200+ full refreshes per day even with 50+ channels).</p>
         </div>
 
-        <h3>Live Stream &amp; Background Sync</h3>
+        <h3>Playback, Alerts &amp; Background Sync</h3>
+        <div class="alert-setting-row">
+          <label class="alert-setting-label" for="preferExternalYouTubeToggle">
+            <input type="checkbox" id="preferExternalYouTubeToggle" />
+            <span>Open Videos Directly in YouTube App (Ad-Free Premium)</span>
+          </label>
+        </div>
         <div class="alert-setting-row">
           <label class="alert-setting-label" for="soundAlertToggle">
             <input type="checkbox" id="soundAlertToggle" />
@@ -2332,6 +2459,7 @@
       CREATORS: 'creatorpulse_creators_v5',
       STARTER_SIG: 'creatorpulse_starter_sig_v5',
       WATCHED: 'creatorpulse_watched_v5',
+      WATCHED_VIDEOS: 'creatorpulse_watched_videos_v5',
       QUEUE: 'creatorpulse_queue_v5',
       SETTINGS: 'creatorpulse_settings_v5'
     };
@@ -2358,17 +2486,23 @@
           {
             videoId: 'U5Fnz5jaBzE',
             title: "AI News: New Claude Apps (Insane), Jensen's Back, and So Many ChatGPT Updates.",
-            publishedText: '2d ago'
+            publishedText: '2d ago',
+            format: 'video',
+            duration: '22:21'
           },
           {
             videoId: 'h7oIQqSuqjc',
             title: 'Claude Is So Different Now (Every Update That Matters)',
-            publishedText: '4d ago'
+            publishedText: '4d ago',
+            format: 'video',
+            duration: '18:04'
           },
           {
             videoId: 'QjbubjsKqYc',
             title: 'Google’s New Antigravity For Knowledge Work',
-            publishedText: '5d ago'
+            publishedText: '5d ago',
+            format: 'video',
+            duration: '14:52'
           }
         ],
         video: {
@@ -2401,17 +2535,23 @@
           {
             videoId: 'ZM9d5F8nCWY',
             title: 'For those who love Vangelis, Tangerine Dream and more',
-            publishedText: '2d ago'
+            publishedText: '2d ago',
+            format: 'short',
+            duration: '0:36'
           },
           {
             videoId: '9JTrHU6RTr0',
             title: 'Music That Makes You Feel Alive',
-            publishedText: '4d ago'
+            publishedText: '4d ago',
+            format: 'short',
+            duration: '0:42'
           },
           {
             videoId: 'LlVKBvP5o1Y',
             title: 'Music is good for everything!',
-            publishedText: '1w ago'
+            publishedText: '1w ago',
+            format: 'short',
+            duration: '0:29'
           }
         ],
         video: {
@@ -2444,17 +2584,23 @@
           {
             videoId: 'mtcuN3xXR0A',
             title: 'How to turn Gemini into your personal assistant (step-by-step)',
-            publishedText: '2d ago'
+            publishedText: '2d ago',
+            format: 'video',
+            duration: '13:11'
           },
           {
             videoId: 'Y5LV6cg0MaQ',
             title: 'How I’d Learn AI Automation In 2027 If I Started From Scratch',
-            publishedText: '6d ago'
+            publishedText: '6d ago',
+            format: 'video',
+            duration: '19:45'
           },
           {
             videoId: 'z8gTzVC3HQQ',
             title: 'How to Automate Your Work with Claude Using Only Your Phone',
-            publishedText: '1w ago'
+            publishedText: '1w ago',
+            format: 'video',
+            duration: '11:28'
           }
         ],
         video: {
@@ -2487,17 +2633,23 @@
           {
             videoId: 'EbcsE5IolnU',
             title: 'Exploring a High Walled Sand Stone Canyon with Pack Goats, Dogs & Gourmet Camp Cooking Overnighter.',
-            publishedText: '9h ago'
+            publishedText: '9h ago',
+            format: 'video',
+            duration: '53:11'
           },
           {
             videoId: 'ZKNxXGQWVK8',
             title: 'Quality Time in a Sandstone Wilderness #shorts',
-            publishedText: '1d ago'
+            publishedText: '1d ago',
+            format: 'short',
+            duration: '0:58'
           },
           {
             videoId: 'Oe9hA3_nGvE',
             title: 'Freedom to cook anywhere! the stove that provides all the cooking and boiling power you need.',
-            publishedText: '1w ago'
+            publishedText: '1w ago',
+            format: 'video',
+            duration: '16:40'
           }
         ],
         video: {
@@ -2530,17 +2682,23 @@
           {
             videoId: 'Wls_mDPcW9M',
             title: 'What If Earth Collided With Mars? #Shorts #Earth #Mars #Space #Science',
-            publishedText: '1d ago'
+            publishedText: '1d ago',
+            format: 'short',
+            duration: '2:55'
           },
           {
             videoId: 'AoUG-_A_7Vk',
             title: 'What If Your Reaction Time Got 10x Faster (and Then Everything Else Did Too)?',
-            publishedText: '2d ago'
+            publishedText: '2d ago',
+            format: 'video',
+            duration: '8:14'
           },
           {
             videoId: '39Uent-7VS0',
             title: "What If You Jumped Into Saturn's Rings? #Shorts #Saturn #Space #Astronomy #Science",
-            publishedText: '3d ago'
+            publishedText: '3d ago',
+            format: 'short',
+            duration: '1:48'
           }
         ],
         video: {
@@ -2573,17 +2731,23 @@
           {
             videoId: 'OFjQuGqyJ-I',
             title: "Should you use Amazon's AI video titles? #amazoninfluencer",
-            publishedText: '4d ago'
+            publishedText: '4d ago',
+            format: 'short',
+            duration: '1:19'
           },
           {
             videoId: 'emR-8ufW0fo',
             title: "Never buy a tool from someone who can't use it #amazoninfluencer",
-            publishedText: '6d ago'
+            publishedText: '6d ago',
+            format: 'short',
+            duration: '0:54'
           },
           {
             videoId: 'Iyc4tXd1tUI',
             title: 'How easy is it to get free products and career connections? Here is the math.',
-            publishedText: '1w ago'
+            publishedText: '1w ago',
+            format: 'video',
+            duration: '9:32'
           }
         ],
         video: {
@@ -2616,17 +2780,23 @@
           {
             videoId: 'IsNeX2D9BmM',
             title: "GTA 6: How to Repair & Rebuild Jason's House - Step by Step!",
-            publishedText: '7h ago'
+            publishedText: '7h ago',
+            format: 'video',
+            duration: '1:41'
           },
           {
             videoId: 'vOK-QXqUUJg',
             title: 'GTA 6: How to Increase BUCKME Bank Account Limit [Step by Step Guide]',
-            publishedText: '8h ago'
+            publishedText: '8h ago',
+            format: 'video',
+            duration: '2:15'
           },
           {
             videoId: 'tResJ5aji8M',
             title: 'GTA 6: How to Fix Impulse Triggers Not Working on Xbox Series X|S!',
-            publishedText: '10h ago'
+            publishedText: '10h ago',
+            format: 'video',
+            duration: '1:54'
           }
         ],
         video: {
@@ -2659,17 +2829,23 @@
           {
             videoId: '1-lMqXJGbEs',
             title: 'THIS IS HOW IT ENDED (Mongol Rally Finale)',
-            publishedText: '1w ago'
+            publishedText: '1w ago',
+            format: 'video',
+            duration: '49:22'
           },
           {
             videoId: 'v_HfR_MS-gQ',
             title: 'Can our bus make it through Tajikistan? (Mongol Rally Ep.11)',
-            publishedText: '2w ago'
+            publishedText: '2w ago',
+            format: 'video',
+            duration: '41:18'
           },
           {
             videoId: 'Z-gYpM5S0pk',
             title: "Is Uzbekistan the World's Friendliest Country? (Mongol Rally Ep. 10)",
-            publishedText: '3w ago'
+            publishedText: '3w ago',
+            format: 'video',
+            duration: '36:50'
           }
         ],
         video: {
@@ -2702,17 +2878,23 @@
           {
             videoId: 'wzdzOM53vzQ',
             title: 'I Stayed in a Cheap vs Expensive Hotel in Hong Kong',
-            publishedText: '8h ago'
+            publishedText: '8h ago',
+            format: 'video',
+            duration: '34:42'
           },
           {
             videoId: 'jfe151aVv6U',
             title: 'I Stayed at the World’s Best Hotel!',
-            publishedText: '1w ago'
+            publishedText: '1w ago',
+            format: 'video',
+            duration: '29:15'
           },
           {
             videoId: 'wd_SnGLEwYM',
             title: 'Is Las Vegas Still Worth Visiting?',
-            publishedText: '1w ago'
+            publishedText: '1w ago',
+            format: 'video',
+            duration: '26:08'
           }
         ],
         video: {
@@ -2745,17 +2927,23 @@
           {
             videoId: 'Zo7xY7xsqYg',
             title: 'How To Set Up And Use A Passkey (Step-By-Step Guide)',
-            publishedText: '2h ago'
+            publishedText: '2h ago',
+            format: 'video',
+            duration: '6:02'
           },
           {
             videoId: 'WYFIJtJhXRk',
             title: "What Does It Mean When A Text Message Doesn't Say Delivered On iPhone?",
-            publishedText: '5h ago'
+            publishedText: '5h ago',
+            format: 'video',
+            duration: '4:18'
           },
           {
             videoId: 'iVFE31m9Yx0',
             title: 'Why Does My iPhone Turn Off With Battery Life Remaining?',
-            publishedText: '8h ago'
+            publishedText: '8h ago',
+            format: 'video',
+            duration: '5:44'
           }
         ],
         video: {
@@ -2788,17 +2976,23 @@
           {
             videoId: 'Skn2FOv4TBA',
             title: 'The Craziest Police Cam Videos on the Internet',
-            publishedText: '4h ago'
+            publishedText: '4h ago',
+            format: 'video',
+            duration: '30:23'
           },
           {
             videoId: 'V9H3mmB6fBM',
             title: 'The Sun Deleted Her',
-            publishedText: '2d ago'
+            publishedText: '2d ago',
+            format: 'video',
+            duration: '8:11'
           },
           {
             videoId: 'ZGoq15s3cZo',
             title: 'The Bus Caught Him',
-            publishedText: '5d ago'
+            publishedText: '5d ago',
+            format: 'video',
+            duration: '8:04'
           }
         ],
         video: {
@@ -2831,17 +3025,23 @@
           {
             videoId: 'KfLqv_aqybY',
             title: "How many times I've been asked for a free phone.",
-            publishedText: '3d ago'
+            publishedText: '3d ago',
+            format: 'short',
+            duration: '1:00'
           },
           {
             videoId: 'SyLzrF7LeUY',
             title: 'The iPhone Duo’s Bizarre Comeback',
-            publishedText: '4d ago'
+            publishedText: '4d ago',
+            format: 'video',
+            duration: '14:22'
           },
           {
             videoId: 'XVH84RKzuOw',
             title: 'Airpods got DESTROYED',
-            publishedText: '1w ago'
+            publishedText: '1w ago',
+            format: 'short',
+            duration: '0:59'
           }
         ],
         video: {
@@ -2874,17 +3074,23 @@
           {
             videoId: 'ZvqYNSnsIDY',
             title: 'Welcome to MKBHQ! The Ultimate Video Studio Tour',
-            publishedText: '2d ago'
+            publishedText: '2d ago',
+            format: 'video',
+            duration: '30:22'
           },
           {
             videoId: '-Cd_JmKG1SM',
             title: "I've Been Keeping This A Secret",
-            publishedText: '4d ago'
+            publishedText: '4d ago',
+            format: 'video',
+            duration: '9:14'
           },
           {
             videoId: 'cc5C8hRblBY',
             title: "I'm Starting Over",
-            publishedText: '6d ago'
+            publishedText: '6d ago',
+            format: 'video',
+            duration: '11:05'
           }
         ],
         video: {
@@ -2917,17 +3123,23 @@
           {
             videoId: 'oLjVEsWHF4w',
             title: "I am so sorry for what's about to happen...",
-            publishedText: '6h ago'
+            publishedText: '6h ago',
+            format: 'video',
+            duration: '11:19'
           },
           {
             videoId: 'wr6Qmp1jDkE',
             title: 'We grew something special this year...',
-            publishedText: '6d ago'
+            publishedText: '6d ago',
+            format: 'video',
+            duration: '12:44'
           },
           {
             videoId: 'FDNbcfMaF6o',
             title: 'My favorite Smartphone of 2026 (wait to see the insides)',
-            publishedText: '2w ago'
+            publishedText: '2w ago',
+            format: 'video',
+            duration: '10:31'
           }
         ],
         video: {
@@ -2950,6 +3162,7 @@
     const appState = {
       creators: [],
       watched: {},
+      watchedVideoIds: {},
       watchQueue: [],
       expandedRecentIds: new Set(),
       settings: {
@@ -2959,12 +3172,14 @@
         autoRefresh15m: false,
         tabTitleAlert: true,
         soundAlert: false,
+        preferExternalYouTube: false,
         lastSyncedAt: 0,
         quotaDate: '',
         quotaUsed: 0
       },
       filter: 'all', // 'all' | 'fresh' | 'breakout' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'short' | 'video'
       categoryFilter: 'all',
+      durationFilter: 'all', // 'all' | 'quick' | 'medium' | 'long'
       radarTopicFilter: '',
       search: '',
       freshStripDismissed: false,
@@ -3000,7 +3215,7 @@
     }
 
     function normalizeFormat(creator) {
-      if (creator.format === 'live' || creator.format === 'short' || creator.format === 'video') {
+      if (creator.format === 'live' || creator.format === 'upcoming' || creator.format === 'short' || creator.format === 'video') {
         return creator.format;
       }
       return creator.isLive ? 'live' : 'video';
@@ -3037,6 +3252,9 @@
       if (format === 'live') {
         return `<span class="format-badge fmt-live ${extraClass}">&#128308; LIVE</span>`;
       }
+      if (format === 'upcoming') {
+        return `<span class="format-badge fmt-upcoming ${extraClass}">&#9203; SOON</span>`;
+      }
       if (format === 'short') {
         return `<span class="format-badge fmt-short ${extraClass}">&#9889; SHORT</span>`;
       }
@@ -3065,24 +3283,52 @@
       return num;
     }
 
+    function parseFormattedDurationToSeconds(durStr) {
+      const clean = String(durStr || '').trim();
+      if (!clean || !clean.includes(':')) return 0;
+      const parts = clean.split(':').map((p) => Number(p));
+      if (parts.some((n) => !Number.isFinite(n))) return 0;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return 0;
+    }
+
+    function matchesDurationBudget(creator, bucket) {
+      if (!bucket || bucket === 'all') return true;
+      const fmt = normalizeFormat(creator);
+      if (fmt === 'live' || fmt === 'upcoming') return bucket === 'long';
+      const secs = parseFormattedDurationToSeconds(creator.video?.duration);
+      if (!secs) {
+        if (fmt === 'short') return bucket === 'quick';
+        return bucket === 'medium';
+      }
+      if (bucket === 'quick') return secs < 180;
+      if (bucket === 'medium') return secs >= 180 && secs <= 1200;
+      if (bucket === 'long') return secs > 1200;
+      return true;
+    }
+
     function getBreakoutMetrics(creator) {
-      if (normalizeFormat(creator) === 'live') {
-        return { ratio: 0, isBreakout: false, label: '' };
+      const fmt = normalizeFormat(creator);
+      if (fmt === 'live' || fmt === 'upcoming') {
+        return { ratio: 0, isBreakout: false, isSmallGem: false, label: '' };
       }
       const subs = parseCompactCount(creator.subscriberText);
       const views = parseCompactCount(creator.video?.views);
       if (!subs || subs < 100 || !views) {
-        return { ratio: 0, isBreakout: false, label: '' };
+        return { ratio: 0, isBreakout: false, isSmallGem: false, label: '' };
       }
       const ratio = views / subs;
       const isBreakout = ratio >= 0.25;
+      const isSmallGem = subs < 100000 && ratio >= 0.5;
       const formattedRatio = ratio >= 10 ? `${Math.round(ratio)}x` : `${ratio.toFixed(1).replace(/\.0$/, '')}x`;
       const label = ratio >= 1 ? `${formattedRatio} Viral Hit` : `${formattedRatio} Breakout`;
-      return { ratio, isBreakout, label };
+      return { ratio, isBreakout, isSmallGem, label };
     }
 
     function getViewsPerHourMetrics(creator) {
-      if (normalizeFormat(creator) === 'live') {
+      const fmt = normalizeFormat(creator);
+      if (fmt === 'live' || fmt === 'upcoming') {
         return { vph: 0, label: '', isHot: false };
       }
       const views = parseCompactCount(creator.video?.views);
@@ -3148,6 +3394,13 @@
       return `${months}mo ago`;
     }
 
+    function formatScheduledTime(isoDate) {
+      if (!isoDate) return 'Scheduled';
+      const d = new Date(isoDate);
+      if (Number.isNaN(d.getTime())) return 'Scheduled';
+      return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
     function getPublishedTimestamp(creator) {
       if (creator.video?.publishedAt) {
         const ts = new Date(creator.video.publishedAt).getTime();
@@ -3192,7 +3445,8 @@
     }
 
     function isFreshUpload(creator) {
-      if (normalizeFormat(creator) === 'live') return true;
+      const fmt = normalizeFormat(creator);
+      if (fmt === 'live' || fmt === 'upcoming') return true;
       const ts = getPublishedTimestamp(creator);
       if (!ts) return false;
       return Date.now() - ts <= 24 * 3600 * 1000;
@@ -3353,6 +3607,7 @@
 
     function persistWatched() {
       storage.set(KEYS.WATCHED, JSON.stringify(appState.watched));
+      storage.set(KEYS.WATCHED_VIDEOS, JSON.stringify(appState.watchedVideoIds));
     }
 
     function persistQueue() {
@@ -3361,6 +3616,16 @@
 
     function persistSettings() {
       storage.set(KEYS.SETTINGS, JSON.stringify(appState.settings));
+    }
+
+    function markVideoAndCreatorWatched(creatorId, videoId) {
+      if (creatorId) {
+        appState.watched[creatorId] = true;
+      }
+      if (videoId) {
+        appState.watchedVideoIds[videoId] = true;
+      }
+      persistWatched();
     }
 
     function loadHostedStarterLineup(notify = false) {
@@ -3389,6 +3654,13 @@
         if (rawWatched) appState.watched = JSON.parse(rawWatched) || {};
       } catch (e) {
         appState.watched = {};
+      }
+
+      try {
+        const rawWatchedVids = storage.get(KEYS.WATCHED_VIDEOS);
+        if (rawWatchedVids) appState.watchedVideoIds = JSON.parse(rawWatchedVids) || {};
+      } catch (e) {
+        appState.watchedVideoIds = {};
       }
 
       try {
@@ -3798,7 +4070,6 @@
 
       if (!uploadsPlaylistId) return creator;
 
-      // Single playlistItems call (1 unit) fetches latest 5 uploads to catch both active live streams & recent 3 videos
       const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=5&key=${encodeURIComponent(apiKey)}`;
       trackApiQuota(1);
       const plRes = await fetch(plUrl);
@@ -3808,28 +4079,48 @@
       }
 
       const playlistItems = Array.isArray(plJson.items) ? plJson.items : [];
-      creator.recentVideos = playlistItems.slice(0, 3).map((it) => {
-        const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '';
-        const pub = it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || '';
-        return {
-          videoId: vid,
-          title: it.snippet?.title || 'Recent Upload',
-          publishedText: timeAgo(pub)
-        };
-      }).filter((r) => r.videoId);
-
       const candidateIds = playlistItems
         .map((it) => it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '')
         .filter(Boolean);
 
       if (candidateIds.length === 0) return creator;
 
-      // Single batched videos.list call (1 unit) inspects all candidate IDs at once for live status, stats & duration
       const vidUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics,liveStreamingDetails&id=${encodeURIComponent(candidateIds.join(','))}&key=${encodeURIComponent(apiKey)}`;
       trackApiQuota(1);
       const vidRes = await fetch(vidUrl);
       const vidJson = await vidRes.json();
       const videoItems = Array.isArray(vidJson.items) ? vidJson.items : [];
+      const videoDetailMap = new Map();
+      videoItems.forEach((v) => {
+        if (v.id) videoDetailMap.set(v.id, v);
+      });
+
+      // Classify each of the last 3 uploads with format & exact runtime using already-fetched metadata
+      creator.recentVideos = playlistItems.slice(0, 3).map((it) => {
+        const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '';
+        const pub = it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || '';
+        const detail = videoDetailMap.get(vid);
+        const parsedDur = parseIsoDuration(detail?.contentDetails?.duration);
+        const ld = detail?.liveStreamingDetails;
+        const isRvLive = detail?.snippet?.liveBroadcastContent === 'live' || Boolean(ld && ld.actualStartTime && !ld.actualEndTime);
+        const isRvUpcoming = detail?.snippet?.liveBroadcastContent === 'upcoming';
+        const rvTags = Array.isArray(detail?.snippet?.tags) ? detail.snippet.tags.join(' ') : '';
+        const rvFullText = `${it.snippet?.title || ''} ${detail?.snippet?.description || ''} ${rvTags}`.toLowerCase();
+        const isRvShort = !isRvLive && !isRvUpcoming && ((parsedDur.totalSeconds > 0 && parsedDur.totalSeconds <= 65) || /#shorts?\b/.test(rvFullText));
+
+        let rvFmt = 'video';
+        if (isRvLive) rvFmt = 'live';
+        else if (isRvUpcoming) rvFmt = 'upcoming';
+        else if (isRvShort) rvFmt = 'short';
+
+        return {
+          videoId: vid,
+          title: detail?.snippet?.title || it.snippet?.title || 'Recent Upload',
+          publishedText: timeAgo(pub),
+          format: rvFmt,
+          duration: isRvLive ? 'LIVE' : (parsedDur.formatted !== 'NEW' ? parsedDur.formatted : '')
+        };
+      }).filter((r) => r.videoId);
 
       const activeLiveItem = videoItems.find((v) => {
         const ld = v.liveStreamingDetails;
@@ -3859,6 +4150,7 @@
       let likesText = creator.video.likes;
       let durationFormatted = 'NEW';
       let detectedFormat = 'video';
+      let publishedDisplay = timeAgo(finalPublishedAt);
 
       if (vidItem) {
         if (vidItem.statistics?.viewCount) {
@@ -3870,6 +4162,7 @@
 
         const liveDetails = vidItem.liveStreamingDetails;
         const isCurrentlyLive = Boolean(activeLiveItem);
+        const isUpcoming = !isCurrentlyLive && vidItem.snippet?.liveBroadcastContent === 'upcoming';
 
         if (isCurrentlyLive && liveDetails?.concurrentViewers) {
           viewsText = `${formatCompactNumber(liveDetails.concurrentViewers)} watching`;
@@ -3883,6 +4176,11 @@
         if (isCurrentlyLive) {
           detectedFormat = 'live';
           durationFormatted = 'LIVE';
+          publishedDisplay = 'Streaming now';
+        } else if (isUpcoming) {
+          detectedFormat = 'upcoming';
+          durationFormatted = 'SOON';
+          publishedDisplay = liveDetails?.scheduledStartTime ? `Starts ${formatScheduledTime(liveDetails.scheduledStartTime)}` : 'Scheduled';
         } else if (parsedDur.totalSeconds > 0 && parsedDur.totalSeconds <= 180) {
           const inShortsPlaylist = await isVideoInShortsPlaylist(creator.channelId, videoId, apiKey);
           if (inShortsPlaylist === true) {
@@ -3893,6 +4191,9 @@
             detectedFormat = hasShortTag ? 'short' : 'video';
           }
           durationFormatted = parsedDur.formatted !== 'NEW' ? parsedDur.formatted : (detectedFormat === 'short' ? 'SHORT' : 'VIDEO');
+          if (creator.recentVideos[0] && creator.recentVideos[0].videoId === videoId) {
+            creator.recentVideos[0].format = detectedFormat;
+          }
         } else {
           detectedFormat = 'video';
           durationFormatted = parsedDur.formatted;
@@ -3908,7 +4209,7 @@
         views: viewsText,
         likes: likesText,
         publishedAt: finalPublishedAt || '',
-        publishedText: detectedFormat === 'live' ? 'Streaming now' : timeAgo(finalPublishedAt),
+        publishedText: publishedDisplay,
         duration: durationFormatted,
         thumbnailUrl: thumbUrl
       };
@@ -4008,6 +4309,20 @@
       }
     }
 
+    /* -------------------- Playback Router (In-App Player vs External YouTube) -------------------- */
+    function launchVideoPlayback({ videoId, title, creatorName, externalUrl, creatorId, forceInApp = false, startAudioOnly = false }) {
+      markVideoAndCreatorWatched(creatorId, videoId);
+      renderGrid();
+
+      const useExternal = !forceInApp && !startAudioOnly && Boolean(appState.settings.preferExternalYouTube);
+      if (useExternal || !videoId) {
+        window.open(externalUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, startAudioOnly });
+    }
+
     /* -------------------- In-App Player, Theater Mode & Audio-Only Sleep Timer -------------------- */
     function clearPlayerSleepTimer() {
       if (appState.playerState.sleepInterval) {
@@ -4056,11 +4371,7 @@
         window.open(externalUrl, '_blank', 'noopener,noreferrer');
         return;
       }
-      if (creatorId) {
-        appState.watched[creatorId] = true;
-        persistWatched();
-        renderGrid();
-      }
+      markVideoAndCreatorWatched(creatorId, videoId);
 
       const backdrop = document.getElementById('playerModal');
       const card = document.getElementById('playerModalCard');
@@ -4156,7 +4467,7 @@
               <button
                 type="button"
                 class="btn-live-jump"
-                data-action="open-inapp-player"
+                data-action="launch-video"
                 data-id="${esc(c.id)}"
                 data-creator-name="${esc(c.name)}"
                 data-video-id="${esc(vidId)}"
@@ -4207,7 +4518,7 @@
         return `
           <div
             class="fresh-chip-card"
-            data-action="${vidId ? 'open-inapp-player' : 'open-external-fallback'}"
+            data-action="${vidId ? 'launch-video' : 'open-external-fallback'}"
             data-id="${esc(c.id)}"
             data-creator-name="${esc(c.name)}"
             data-video-id="${esc(vidId)}"
@@ -4221,7 +4532,7 @@
             <div class="fresh-chip-title">${esc(c.video?.title || 'New Upload')}</div>
             <div class="fresh-chip-footer">
               <span>&#128337; ${esc(freshLabel)}</span>
-              <span>&#9654; Watch in App</span>
+              <span>&#9654; ${appState.settings.preferExternalYouTube ? 'Open YouTube' : 'Watch in App'}</span>
             </div>
           </div>
         `;
@@ -4290,6 +4601,12 @@
       `;
     }
 
+    function renderDurationFilterBar() {
+      document.querySelectorAll('.dur-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.duration === appState.durationFilter);
+      });
+    }
+
     function renderQueueDrawer() {
       const badge = document.getElementById('queueCountBadge');
       const listEl = document.getElementById('queueDrawerList');
@@ -4297,7 +4614,7 @@
       if (!listEl) return;
 
       if (appState.watchQueue.length === 0) {
-        listEl.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-secondary); text-align: center; padding: 28px 10px;">Your Watch Later queue is empty. Tap <strong>+ Queue</strong> on any creator card to line up videos for tonight.</p>`;
+        listEl.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-secondary); text-align: center; padding: 28px 10px;">Your Watch Later queue is empty. Tap <strong>+ Queue</strong> on any creator card (or <strong>+</strong> on any recent upload) to line up videos for tonight.</p>`;
         return;
       }
 
@@ -4323,6 +4640,7 @@
       renderFreshStrip();
       renderTopicRadar();
       renderCategoryBar();
+      renderDurationFilterBar();
       renderQueueDrawer();
 
       const grid = document.getElementById('creatorsGrid');
@@ -4384,6 +4702,7 @@
         const breakout = getBreakoutMetrics(c);
         if (isAutoHide && isWatched && appState.filter !== 'watched' && !appState.radarTopicFilter) return false;
         if (appState.categoryFilter !== 'all' && (c.category || '') !== appState.categoryFilter) return false;
+        if (!matchesDurationBudget(c, appState.durationFilter)) return false;
         if (appState.radarTopicFilter) {
           const titleKws = extractTitleKeywords(c.video?.title || '');
           if (!titleKws.includes(appState.radarTopicFilter)) return false;
@@ -4451,6 +4770,10 @@
         const recentList = Array.isArray(c.recentVideos) ? c.recentVideos : [];
         const isRecentExpanded = appState.expandedRecentIds.has(c.id);
 
+        const unwatchedRecentCount = recentList.filter(
+          (rv) => rv.videoId && !appState.watchedVideoIds[rv.videoId]
+        ).length;
+
         const relativePublished = c.video?.publishedAt
           ? timeAgo(c.video.publishedAt)
           : (c.video?.publishedText || 'Recently');
@@ -4458,6 +4781,8 @@
         let ctaLabel = 'Latest Videos';
         if (isLive) {
           ctaLabel = 'Watch Live';
+        } else if (fmt === 'upcoming') {
+          ctaLabel = 'View Premiere';
         } else if (vidId) {
           ctaLabel = fmt === 'short' ? 'Watch Short' : 'Watch Video';
         } else if (fmt === 'short') {
@@ -4574,10 +4899,11 @@
 
               ${c.note ? `<div class="creator-note-line"><span>${esc(c.note)}</span></div>` : ''}
 
-              <!-- Format Classification, Breakout, Fresh <24h, Category & Data Source Badges -->
+              <!-- Format Classification, Breakout, Gem, Fresh <24h, Category & Data Source Badges -->
               <div class="meta-badges-row">
                 ${getFormatBadgeHtml(fmt)}
                 ${breakout.isBreakout ? `<span class="breakout-badge" title="Views-to-Subscribers ratio">&#128293; ${esc(breakout.label)}</span>` : ''}
+                ${breakout.isSmallGem ? `<span class="gem-badge" title="Rising channel under 100K subscribers">&#128142; Gem</span>` : ''}
                 ${isFresh ? `<span class="fresh-24h-badge">&#127381; &lt;24H</span>` : ''}
                 ${c.category ? `<span class="category-chip">${esc(c.category)}</span>` : ''}
                 <span class="data-source-tag ${direct ? 'is-live-data' : ''}">
@@ -4585,12 +4911,12 @@
                 </span>
               </div>
 
-              <!-- Video Preview Box (clicking thumbnail or title opens In-App Player directly) -->
+              <!-- Video Preview Box -->
               <div class="video-preview-box">
                 <div
                   class="video-thumb-banner"
                   style="background: linear-gradient(135deg, ${esc(c.color || '#2563eb')}66 0%, #0b0e14 100%);"
-                  data-action="${vidId ? 'open-inapp-player' : 'open-external-fallback'}"
+                  data-action="${vidId ? 'launch-video' : 'open-external-fallback'}"
                   data-id="${esc(c.id)}"
                   data-creator-name="${esc(c.name)}"
                   data-video-id="${esc(vidId)}"
@@ -4611,7 +4937,7 @@
                 <div class="video-info">
                   <div
                     class="video-title-link"
-                    data-action="${vidId ? 'open-inapp-player' : 'open-external-fallback'}"
+                    data-action="${vidId ? 'launch-video' : 'open-external-fallback'}"
                     data-id="${esc(c.id)}"
                     data-creator-name="${esc(c.name)}"
                     data-video-id="${esc(vidId)}"
@@ -4629,23 +4955,50 @@
                   ${recentList.length > 1 ? `
                     <div class="recent-uploads-box">
                       <button type="button" class="recent-toggle-btn" data-action="toggle-recent-uploads" data-id="${esc(c.id)}">
-                        <span>Last ${recentList.length} Uploads</span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px;">
+                          <span>Last ${recentList.length} Uploads</span>
+                          ${unwatchedRecentCount > 1 && !isWatched ? `<span class="unwatched-streak-pill">${unwatchedRecentCount} unseen</span>` : ''}
+                        </span>
                         <span>${isRecentExpanded ? '▲ Hide' : '▼ Show'}</span>
                       </button>
                       <div class="recent-list ${isRecentExpanded ? 'open' : ''}">
-                        ${recentList.map((rv) => `
-                          <div
-                            class="recent-item-row"
-                            data-action="open-inapp-player"
-                            data-creator-name="${esc(c.name)}"
-                            data-video-id="${esc(rv.videoId)}"
-                            data-title="${esc(rv.title)}"
-                            data-url="https://www.youtube.com/watch?v=${encodeURIComponent(rv.videoId)}"
-                          >
-                            <span class="recent-item-title">&#9654; ${esc(rv.title)}</span>
-                            <span class="recent-item-age">${esc(rv.publishedText)}</span>
-                          </div>
-                        `).join('')}
+                        ${recentList.map((rv) => {
+                          const rvFmt = rv.format === 'short' || rv.format === 'live' || rv.format === 'upcoming' ? rv.format : 'video';
+                          const rvIcon = rvFmt === 'short' ? '⚡' : (rvFmt === 'live' ? '🔴' : (rvFmt === 'upcoming' ? '⏳' : '🎬'));
+                          const rvWatched = Boolean(appState.watchedVideoIds[rv.videoId]);
+                          const rvQueued = appState.watchQueue.some((q) => q.videoId === rv.videoId);
+                          const rvUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(rv.videoId)}`;
+                          const metaText = rv.duration ? `${rv.duration} • ${rv.publishedText}` : rv.publishedText;
+                          return `
+                            <div
+                              class="recent-item-row ${rvWatched ? 'is-rv-watched' : ''}"
+                              data-action="launch-video"
+                              data-creator-name="${esc(c.name)}"
+                              data-video-id="${esc(rv.videoId)}"
+                              data-title="${esc(rv.title)}"
+                              data-url="${esc(rvUrl)}"
+                              title="${esc(rv.title)} (${rvFmt.toUpperCase()}${rv.duration ? ' • ' + rv.duration : ''})"
+                            >
+                              <div class="recent-item-left">
+                                <span class="rv-fmt-icon fmt-${rvFmt}">${rvIcon}</span>
+                                <span class="recent-item-title">${rvWatched ? '✓ ' : ''}${esc(rv.title)}</span>
+                              </div>
+                              <div class="recent-item-right">
+                                <span class="recent-item-meta">${esc(metaText)}</span>
+                                <button
+                                  type="button"
+                                  class="rv-queue-mini-btn ${rvQueued ? 'in-queue' : ''}"
+                                  data-action="toggle-recent-queue"
+                                  data-creator-id="${esc(c.id)}"
+                                  data-creator-name="${esc(c.name)}"
+                                  data-video-id="${esc(rv.videoId)}"
+                                  data-title="${esc(rv.title)}"
+                                  title="${rvQueued ? 'Remove from Watch Queue' : 'Add this upload to Watch Queue'}"
+                                >${rvQueued ? '✓' : '+'}</button>
+                              </div>
+                            </div>
+                          `;
+                        }).join('')}
                       </div>
                     </div>
                   ` : ''}
@@ -4659,7 +5012,7 @@
                 <button
                   type="button"
                   class="btn-watch-primary ${isLive ? 'is-live-cta' : ''}"
-                  data-action="open-inapp-player"
+                  data-action="launch-video"
                   data-id="${esc(c.id)}"
                   data-creator-name="${esc(c.name)}"
                   data-video-id="${esc(vidId)}"
@@ -4781,11 +5134,10 @@
         let count = 0;
         appState.creators.forEach((c) => {
           if (!appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c)) {
-            appState.watched[c.id] = true;
+            markVideoAndCreatorWatched(c.id, c.video?.videoId);
             count += 1;
           }
         });
-        persistWatched();
         renderGrid();
         showToast(count > 0 ? `Marked ${count} fresh uploads as watched` : 'No unwatched fresh uploads');
       } else if (action === 'toggle-autohide-watched') {
@@ -4800,12 +5152,38 @@
       } else if (action === 'set-category') {
         appState.categoryFilter = actionEl.dataset.category || 'all';
         renderGrid();
+      } else if (action === 'set-duration-filter') {
+        appState.durationFilter = actionEl.dataset.duration || 'all';
+        renderGrid();
       } else if (action === 'toggle-recent-uploads' && id) {
         if (appState.expandedRecentIds.has(id)) {
           appState.expandedRecentIds.delete(id);
         } else {
           appState.expandedRecentIds.add(id);
         }
+        renderGrid();
+      } else if (action === 'toggle-recent-queue') {
+        e.stopPropagation();
+        const vidId = actionEl.dataset.videoId;
+        const cId = actionEl.dataset.creatorId;
+        const cName = actionEl.dataset.creatorName || 'Creator';
+        const title = actionEl.dataset.title || 'Video';
+        if (!vidId) return;
+        const existingIdx = appState.watchQueue.findIndex((q) => q.videoId === vidId);
+        if (existingIdx >= 0) {
+          appState.watchQueue.splice(existingIdx, 1);
+          showToast('Removed from Watch Queue');
+        } else {
+          appState.watchQueue.push({
+            creatorId: cId,
+            creatorName: cName,
+            videoId: vidId,
+            title,
+            url: `https://www.youtube.com/watch?v=${encodeURIComponent(vidId)}`
+          });
+          showToast(`Added "${title.slice(0, 34)}..." to Watch Queue`);
+        }
+        persistQueue();
         renderGrid();
       } else if (action === 'open-edit-modal' && id) {
         const creator = appState.creators.find((c) => c.id === id);
@@ -4816,6 +5194,16 @@
           document.getElementById('editChannelNoteInput').value = creator.note || '';
           openModal('editChannelModal');
         }
+      } else if (action === 'launch-video') {
+        launchVideoPlayback({
+          videoId: actionEl.dataset.videoId,
+          title: actionEl.dataset.title,
+          creatorName: actionEl.dataset.creatorName,
+          externalUrl: actionEl.dataset.url,
+          creatorId: id,
+          forceInApp: false,
+          startAudioOnly: false
+        });
       } else if (action === 'open-inapp-player') {
         openInAppPlayer({
           videoId: actionEl.dataset.videoId,
@@ -4836,8 +5224,7 @@
         });
       } else if (action === 'open-external-fallback') {
         if (id) {
-          appState.watched[id] = true;
-          persistWatched();
+          markVideoAndCreatorWatched(id, actionEl.dataset.videoId);
           renderGrid();
         }
         if (actionEl.dataset.url) {
@@ -4922,6 +5309,7 @@
         keyInput.type = 'password';
         keyInput.value = appState.settings.apiKey || '';
         document.getElementById('toggleApiKeyVisBtn').textContent = 'Show';
+        document.getElementById('preferExternalYouTubeToggle').checked = Boolean(appState.settings.preferExternalYouTube);
         document.getElementById('soundAlertToggle').checked = Boolean(appState.settings.soundAlert);
         document.getElementById('autoRefreshToggle').checked = Boolean(appState.settings.autoRefresh15m);
         updateQuotaMeterUI();
@@ -4932,6 +5320,7 @@
         hideBanner();
       } else if (action === 'reset-watched') {
         appState.watched = {};
+        appState.watchedVideoIds = {};
         persistWatched();
         renderGrid();
         showToast('All creators reset to Unwatched');
@@ -4941,6 +5330,7 @@
       } else if (action === 'clear-filters') {
         appState.filter = 'all';
         appState.categoryFilter = 'all';
+        appState.durationFilter = 'all';
         appState.radarTopicFilter = '';
         appState.search = '';
         document.getElementById('searchInput').value = '';
@@ -4992,16 +5382,19 @@
           renderGrid();
         }
       } else if (action === 'toggle-watched' && id) {
+        const creator = appState.creators.find((c) => c.id === id);
         if (appState.watched[id]) {
           delete appState.watched[id];
+          if (creator?.video?.videoId) delete appState.watchedVideoIds[creator.video.videoId];
         } else {
           appState.watched[id] = true;
+          if (creator?.video?.videoId) appState.watchedVideoIds[creator.video.videoId] = true;
         }
         persistWatched();
         renderGrid();
       } else if (action === 'open-video' && id) {
-        appState.watched[id] = true;
-        persistWatched();
+        const creator = appState.creators.find((c) => c.id === id);
+        markVideoAndCreatorWatched(id, creator?.video?.videoId);
         setTimeout(() => renderGrid(), 120);
       } else if (action === 'remove-creator' && id) {
         const removed = appState.creators.find((c) => c.id === id);
@@ -5161,6 +5554,7 @@
       appState.creators.unshift(newCreator);
       appState.filter = 'all';
       appState.categoryFilter = 'all';
+      appState.durationFilter = 'all';
       appState.radarTopicFilter = '';
       appState.search = '';
       document.getElementById('searchInput').value = '';
@@ -5189,6 +5583,7 @@
       e.preventDefault();
       const enteredKey = document.getElementById('apiKeyInput').value.trim();
       appState.settings.apiKey = enteredKey;
+      appState.settings.preferExternalYouTube = document.getElementById('preferExternalYouTubeToggle').checked;
       appState.settings.soundAlert = document.getElementById('soundAlertToggle').checked;
       appState.settings.autoRefresh15m = document.getElementById('autoRefreshToggle').checked;
       persistSettings();
