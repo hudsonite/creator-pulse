@@ -2456,6 +2456,9 @@
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="live">
           &#128308; Live (<span id="countLive">0</span>)
         </button>
+        <button type="button" class="pill-btn" data-action="set-filter" data-filter="upcoming">
+          &#9203; Premieres (<span id="countUpcoming">0</span>)
+        </button>
         <button type="button" class="pill-btn" data-action="set-filter" data-filter="short">
           &#9889; Shorts (<span id="countShorts">0</span>)
         </button>
@@ -2899,6 +2902,34 @@
     /* -------------------- Starter Creators (Auto-Updated on Export) -------------------- */
     /* STARTER_CREATORS_START */
     const STARTER_CREATORS = [
+      {
+        id: 'nicole-r-vincent',
+        name: 'Nicole R Vincent',
+        customName: false,
+        handle: '@nicolervincent',
+        channelId: '',
+        category: '',
+        note: '',
+        subscriberText: '',
+        color: '#a855f7',
+        avatarUrl: '',
+        isFavorite: false,
+        format: 'video',
+        simulatedLive: false,
+        lastCheckedAt: 0,
+        recentVideos: [],
+        video: {
+          videoId: '',
+          title: 'Latest Uploads & Upcoming Premieres from @nicolervincent',
+          views: 'Newest uploads',
+          likes: '—',
+          publishedAt: '',
+          scheduledStartTime: '',
+          publishedText: 'Sync to check premiere time',
+          duration: 'VIDEO',
+          thumbnailUrl: ''
+        }
+      },
       {
         id: 'creator-1795993717983',
         name: 'Paul J Lipsky',
@@ -4006,9 +4037,20 @@
     }
 
     function compareCreatorsByNewest(a, b) {
-      const aLive = normalizeFormat(a) === 'live' ? 1 : 0;
-      const bLive = normalizeFormat(b) === 'live' ? 1 : 0;
+      const aFmt = normalizeFormat(a);
+      const bFmt = normalizeFormat(b);
+      const aLive = aFmt === 'live' ? 1 : 0;
+      const bLive = bFmt === 'live' ? 1 : 0;
       if (aLive !== bLive) return bLive - aLive;
+
+      const aUp = aFmt === 'upcoming' ? 1 : 0;
+      const bUp = bFmt === 'upcoming' ? 1 : 0;
+      if (aUp !== bUp) return bUp - aUp;
+      if (aUp && bUp) {
+        const aSched = a.video?.scheduledStartTime ? new Date(a.video.scheduledStartTime).getTime() : Infinity;
+        const bSched = b.video?.scheduledStartTime ? new Date(b.video.scheduledStartTime).getTime() : Infinity;
+        if (aSched !== bSched) return aSched - bSched;
+      }
 
       const diff = getPublishedTimestamp(b) - getPublishedTimestamp(a);
       if (diff !== 0) return diff;
@@ -4302,7 +4344,56 @@
       }
 
       if (currentStarterSig && currentStarterSig !== lastLoadedStarterSig) {
-        loadHostedStarterLineup(false);
+        const hostedList = JSON.parse(JSON.stringify(STARTER_CREATORS)).map((c) => ({
+          ...c,
+          category: c.category || '',
+          note: c.note || '',
+          customVideoTitle: c.customVideoTitle || '',
+          playbackSpeed: Number(c.playbackSpeed || 1),
+          bookmarks: Array.isArray(c.bookmarks) ? c.bookmarks : [],
+          subscriberText: c.subscriberText || '',
+          lastCheckedAt: Number(c.lastCheckedAt || 0),
+          recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos : [],
+          isFavorite: Boolean(c.isFavorite),
+          format: normalizeFormat(c),
+          simulatedLive: false
+        }));
+
+        if (Array.isArray(savedCreators) && savedCreators.length > 0) {
+          const hostedKeys = new Set(
+            hostedList.flatMap((c) => [
+              c.id,
+              c.channelId,
+              (c.handle || '').toLowerCase()
+            ].filter(Boolean))
+          );
+
+          const preservedLocal = savedCreators
+            .filter((c) => {
+              const keys = [c.id, c.channelId, (c.handle || '').toLowerCase()].filter(Boolean);
+              return !keys.some((k) => hostedKeys.has(k));
+            })
+            .map((c) => ({
+              ...c,
+              category: c.category || '',
+              note: c.note || '',
+              customVideoTitle: c.customVideoTitle || '',
+              playbackSpeed: Number(c.playbackSpeed || 1),
+              bookmarks: Array.isArray(c.bookmarks) ? c.bookmarks : [],
+              subscriberText: c.subscriberText || '',
+              lastCheckedAt: Number(c.lastCheckedAt || 0),
+              recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos : [],
+              isFavorite: Boolean(c.isFavorite),
+              format: normalizeFormat(c),
+              simulatedLive: false
+            }));
+
+          appState.creators = [...preservedLocal, ...hostedList];
+          persistCreators();
+          storage.set(KEYS.STARTER_SIG, currentStarterSig);
+        } else {
+          loadHostedStarterLineup(false);
+        }
         return;
       }
 
@@ -5003,7 +5094,15 @@
         );
       });
 
-      const vidItem = activeLiveItem || videoItems[0];
+      const upcomingSoonItem = videoItems.find((v) => {
+        if (v.snippet?.liveBroadcastContent !== 'upcoming') return false;
+        const startIso = v.liveStreamingDetails?.scheduledStartTime;
+        if (!startIso) return true;
+        const diffMs = new Date(startIso).getTime() - Date.now();
+        return diffMs > -3600000 && diffMs <= 72 * 3600 * 1000;
+      });
+
+      const vidItem = activeLiveItem || upcomingSoonItem || videoItems[0];
       const latestItem = playlistItems[0];
       const videoId = vidItem?.id || candidateIds[0];
 
@@ -5613,6 +5712,7 @@
       const watchedCount = activeCreators.filter((c) => Boolean(appState.watched[c.id])).length;
       const unwatchedCount = total - watchedCount;
       const liveCount = activeCreators.filter((c) => normalizeFormat(c) === 'live').length;
+      const upcomingCount = activeCreators.filter((c) => normalizeFormat(c) === 'upcoming').length;
       const shortsCount = activeCreators.filter((c) => normalizeFormat(c) === 'short').length;
       const videosCount = activeCreators.filter((c) => normalizeFormat(c) === 'video').length;
 
@@ -5623,6 +5723,8 @@
       document.getElementById('countWatched').textContent = watchedCount;
       document.getElementById('countFavorites').textContent = favCount;
       document.getElementById('countLive').textContent = liveCount;
+      const countUpcomingEl = document.getElementById('countUpcoming');
+      if (countUpcomingEl) countUpcomingEl.textContent = upcomingCount;
       document.getElementById('countShorts').textContent = shortsCount;
       document.getElementById('countVideos').textContent = videosCount;
 
@@ -5672,6 +5774,7 @@
         if (appState.filter === 'watched' && !isWatched) return false;
         if (appState.filter === 'unwatched' && isWatched) return false;
         if (appState.filter === 'live' && fmt !== 'live') return false;
+        if (appState.filter === 'upcoming' && fmt !== 'upcoming') return false;
         if (appState.filter === 'short' && fmt !== 'short') return false;
         if (appState.filter === 'video' && fmt !== 'video') return false;
 
