@@ -1249,6 +1249,12 @@
       border: 1px solid rgba(168, 85, 247, 0.6);
     }
 
+    .format-badge.fmt-short {
+      background: rgba(192, 38, 211, 0.22);
+      color: #f0abfc;
+      border: 1px solid rgba(192, 38, 211, 0.55);
+    }
+
     .premiere-time-pill {
       display: inline-flex;
       align-items: center;
@@ -5669,99 +5675,6 @@
         if (appState.filter === 'short' && fmt !== 'short') return false;
         if (appState.filter === 'video' && fmt !== 'video') return false;
 
-        if (query) {
-          const hay = `${c.name} ${c.handle} ${c.category || ''} ${c.note || ''} ${c.video?.title || ''} ${fmt} ${breakout.label}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
-
-      if (mode === 'newest-first') {
-        list = [...list].sort(compareCreatorsByNewest);
-      } else if (mode === 'breakout-first') {
-        list = [...list].sort(compareCreatorsByBreakout);
-      } else if (mode === 'favorites-first') {
-        list = [
-          ...list.filter((c) => c.isFavorite),
-          ...list.filter((c) => !c.isFavorite)
-        ];
-      }
-
-      if (mutedCount > 0) {
-        mutedDrawerText.textContent = `${mutedCount} ${mutedCount === 1 ? 'upload' : 'uploads'} hidden by Muted Keywords.`;
-        mutedDrawerBar.classList.add('visible');
-      } else {
-        mutedDrawerBar.classList.remove('visible');
-      }
-
-      if (snoozedCount > 0) {
-        snoozedDrawerText.textContent = `${snoozedCount} snoozed ${snoozedCount === 1 ? 'channel' : 'channels'} hidden temporarily (will wake automatically after 7 days).`;
-        snoozedDrawerBar.classList.add('visible');
-      } else {
-        snoozedDrawerBar.classList.remove('visible');
-      }
-
-      if (isAutoHide && watchedCount > 0 && appState.filter !== 'watched' && !appState.radarTopicFilter) {
-        watchedDrawerText.textContent =
-          watchedCount === 1
-            ? '1 watched creator hidden — it will automatically reappear as soon as they upload a new video.'
-            : `${watchedCount} watched creators hidden — each will automatically reappear as soon as they upload a new video.`;
-        watchedDrawerBar.classList.add('visible');
-      } else {
-        watchedDrawerBar.classList.remove('visible');
-      }
-
-      if (list.length === 0) {
-        grid.innerHTML = '';
-        emptyState.classList.add('visible');
-        return;
-      }
-
-      emptyState.classList.remove('visible');
-
-      grid.innerHTML = list.map((c, visualIdx) => {
-        const isWatched = Boolean(appState.watched[c.id]);
-        const isFavorite = Boolean(c.isFavorite);
-        const fmt = normalizeFormat(c);
-        const isLive = fmt === 'live';
-        const isUpcoming = fmt === 'upcoming';
-        const isFresh = !isLive && !isUpcoming && isFreshUpload(c);
-        const scheduledIso = c.video?.scheduledStartTime || '';
-        const premiereFullText = isUpcoming
-          ? (scheduledIso ? `Premieres ${formatScheduledTime(scheduledIso)}` : (c.video?.publishedText || 'Scheduled Premiere'))
-          : '';
-        const breakout = getBreakoutMetrics(c);
-        const velocity = getViewsPerHourMetrics(c);
-        const cadence = getUploadCadenceInfo(c);
-        const seriesPrereq = detectSeriesPrerequisite(c);
-        const isReminderArmed = Boolean(appState.premiereReminders[c.id]);
-        const prefSpeed = Number(c.playbackSpeed || 1);
-        const displayTitle = c.customVideoTitle || c.video?.title || 'Latest Uploads';
-        const bookmarks = Array.isArray(c.bookmarks) ? c.bookmarks : [];
-        const isFirst = visualIdx <= 0;
-        const isLast = visualIdx === list.length - 1;
-        const direct = isDirectWatchVideo(c);
-        const channelUrl = getChannelBaseUrl(c);
-        const primaryUrl = getPrimaryVideoUrl(c);
-        const vidId = c.video?.videoId || '';
-        const isQueued = Boolean(vidId && appState.watchQueue.some((q) => q.videoId === vidId));
-        const recentList = Array.isArray(c.recentVideos) ? c.recentVideos : [];
-        const isRecentExpanded = appState.expandedRecentIds.has(c.id);
-
-        const unwatchedRecentCount = recentList.filter(
-          (rv) => rv.videoId && !appState.watchedVideoIds[rv.videoId]
-        ).length;
-
-        const relativePublished = isUpcoming
-          ? premiereFullText
-          : (c.video?.publishedAt ? timeAgo(c.video.publishedAt) : (c.video?.publishedText || 'Recently'));
-
-        let ctaLabel = 'Latest Videos';
-        if (isLive) {
-          ctaLabel = 'Watch Live';
-        } else if (isUpcoming) {
-          ctaLabel = 'View Premiere';
-        } else if (vidId) {
         if (query) {
           const hay = `${c.name} ${c.handle} ${c.category || ''} ${c.note || ''} ${c.customVideoTitle || ''} ${c.video?.title || ''} ${fmt} ${breakout.label}`.toLowerCase();
           if (!hay.includes(query)) return false;
