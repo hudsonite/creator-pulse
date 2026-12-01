@@ -237,6 +237,40 @@
       display: none;
     }
 
+    /* -------------------- Routine Presets Bar -------------------- */
+    .routine-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .routine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .routine-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .routine-pill.active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(56, 189, 248, 0.18) 100%);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fef3c7;
+    }
+
     /* -------------------- Category & Watch-Budget Filter Bars -------------------- */
     .sub-filter-bars {
       display: flex;
@@ -670,7 +704,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-top: 18px;
+      margin-top: 14px;
       margin-bottom: 12px;
     }
 
@@ -773,7 +807,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 18px;
+      margin-top: 14px;
       padding: 12px 16px;
       border-radius: var(--radius-md);
       background: var(--bg-surface);
@@ -968,14 +1002,14 @@
     }
 
     .mini-btn {
-      min-width: 27px;
+      min-width: 26px;
       height: 28px;
-      padding: 0 6px;
+      padding: 0 5px;
       border-radius: 7px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-secondary);
       background: rgba(255, 255, 255, 0.04);
@@ -1006,8 +1040,8 @@
     }
 
     .watched-pill-btn {
-      font-size: 0.7rem;
-      padding: 0 7px;
+      font-size: 0.69rem;
+      padding: 0 6px;
       color: var(--text-secondary);
       white-space: nowrap;
     }
@@ -1124,6 +1158,24 @@
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #7dd3fc;
+    }
+
+    .cadence-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+    }
+
+    .cadence-chip.is-due {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
     }
 
     .fresh-24h-badge {
@@ -1751,6 +1803,12 @@
       color: #e9d5ff;
     }
 
+    .player-mode-btn.btn-next-queue {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+
     .player-frame-wrap {
       position: relative;
       width: 100%;
@@ -2178,6 +2236,15 @@
       <button type="button" class="alert-dismiss" data-action="dismiss-banner" aria-label="Dismiss notice">&times;</button>
     </div>
 
+    <!-- One-Tap Routine Presets -->
+    <div class="routine-bar" aria-label="One-tap routine presets">
+      <span class="category-bar-label">Routines:</span>
+      <button type="button" class="routine-pill" data-action="apply-routine" data-routine="morning">&#9728;&#65039; Morning Briefing</button>
+      <button type="button" class="routine-pill" data-action="apply-routine" data-routine="dinner">&#127869; Dinner Watch (20m+)</button>
+      <button type="button" class="routine-pill" data-action="apply-routine" data-routine="weekend">&#128293; Weekend Breakout Hits</button>
+      <button type="button" id="clearRoutineBtn" class="routine-pill" data-action="apply-routine" data-routine="reset" style="display: none;">&#10005; Reset Preset</button>
+    </div>
+
     <!-- Filter, Sort & Search Toolbar -->
     <section class="toolbar" aria-label="Dashboard filters and sorting">
       <div class="filter-pills" role="tablist">
@@ -2246,6 +2313,19 @@
     <main>
       <div id="creatorsGrid" class="creators-grid"></div>
 
+      <!-- Muted Keywords Status Bar -->
+      <div id="mutedDrawerBar" class="watched-drawer-bar">
+        <span id="mutedDrawerText">0 uploads hidden by Muted Keywords.</span>
+        <button type="button" class="btn btn-secondary" data-action="open-api-modal" style="padding: 6px 11px; font-size: 0.78rem;">Edit Muted Keywords</button>
+      </div>
+
+      <!-- Snoozed Channels Status Bar -->
+      <div id="snoozedDrawerBar" class="watched-drawer-bar">
+        <span id="snoozedDrawerText">0 snoozed channels hidden temporarily.</span>
+        <button type="button" class="btn btn-secondary" data-action="unsnooze-all" style="padding: 6px 11px; font-size: 0.78rem;">&#9200; Wake All Snoozed</button>
+      </div>
+
+      <!-- Watched Channels Status Bar -->
       <div id="watchedDrawerBar" class="watched-drawer-bar">
         <span id="watchedDrawerText">0 watched channels hidden (they will automatically reappear when they post a new video).</span>
         <div style="display: flex; gap: 8px;">
@@ -2356,6 +2436,9 @@
           <div id="playerSubMeta" class="player-sub-meta">Playing inside CreatorPulse</div>
         </div>
         <div class="player-controls-group">
+          <button type="button" id="nextInQueueBtn" class="player-mode-btn btn-next-queue" data-action="play-next-in-queue" style="display: none;">
+            Next in Queue &#9197;
+          </button>
           <button type="button" id="toggleAudioOnlyBtn" class="player-mode-btn" data-action="toggle-audio-only" title="Dim video for podcast or ambient listening">
             &#127911; Audio-Only
           </button>
@@ -2404,12 +2487,15 @@
           <h2 id="queueDrawerTitle">&#128203; Watch Later Queue</h2>
           <button type="button" class="mini-btn" data-action="close-queue-drawer" aria-label="Close queue">&times;</button>
         </div>
-        <p class="form-hint" style="margin-bottom: 12px;">Save videos from multiple creators to watch back-to-back tonight.</p>
+        <p id="queueSummaryText" class="form-hint" style="margin-bottom: 12px;">Save videos from multiple creators to watch back-to-back tonight.</p>
       </div>
       <div id="queueDrawerList" class="queue-list"></div>
-      <div style="display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
-        <button type="button" class="btn btn-secondary" data-action="clear-queue">Clear Queue</button>
-        <button type="button" class="btn btn-primary" data-action="close-queue-drawer">Done</button>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+        <button type="button" id="playAllQueueBtn" class="btn btn-primary" data-action="play-all-queue" style="display: none;">&#9654; Play All Queue</button>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button type="button" class="btn btn-secondary" data-action="clear-queue">Clear</button>
+          <button type="button" class="btn btn-secondary" data-action="close-queue-drawer">Done</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2418,7 +2504,7 @@
   <div id="apiModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 id="apiModalTitle">YouTube API &amp; Live Alerts</h2>
+        <h2 id="apiModalTitle">YouTube API, Filters &amp; Backups</h2>
         <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">&times;</button>
       </div>
       <form id="apiSettingsForm">
@@ -2440,9 +2526,21 @@
             Stored privately in your browser's localStorage (masked for shoulder-surfing privacy and never exported to GitHub).
           </p>
         </div>
+
+        <div class="form-field">
+          <label for="mutedKeywordsInput">&#128263; Muted Keywords / Spoiler Blocker (Comma-Separated)</label>
+          <input
+            type="text"
+            id="mutedKeywordsInput"
+            class="form-input"
+            placeholder="e.g. GTA 6, spoiler, giveaway"
+          />
+          <p class="form-hint">Automatically hides uploads whose title contains any of these words without deleting the creator.</p>
+        </div>
+
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary" data-action="clear-api-key">Clear Key (Preview Mode)</button>
-          <button type="submit" class="btn btn-primary">Save &amp; Sync</button>
+          <button type="submit" class="btn btn-primary">Save Settings &amp; Sync</button>
         </div>
       </form>
 
@@ -2489,18 +2587,25 @@
           </button>
         </div>
 
-        <h3 style="margin-top: 14px;">Sync Across Devices via GitHub</h3>
+        <h3 style="margin-top: 14px;">Sync Across Devices &amp; JSON Backup</h3>
         <p class="form-hint" style="margin-bottom: 10px;">
-          Export <strong>index.html</strong> with your current channels, Favorite stars, and card order baked in, then upload it to GitHub. Other devices automatically pull the updated hosted lineup when opened—or tap <strong>Reload Hosted Lineup</strong> below anytime.
+          Export <strong>index.html</strong> for GitHub Pages hosting, or export a <strong>.json</strong> backup of your watched history, Watch Queue, snooze timers, and settings.
         </p>
-        <div style="display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 6px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
           <button type="button" class="btn btn-secondary" data-action="export-updated-html">
-            &#11015; Export Updated index.html
+            &#11015; Export index.html
           </button>
           <button type="button" class="btn btn-secondary" data-action="reload-hosted-lineup">
-            &#8635; Reload Hosted Lineup From GitHub
+            &#8635; Reload Hosted
+          </button>
+          <button type="button" class="btn btn-secondary" data-action="export-json-backup">
+            &#128190; Export JSON Backup
+          </button>
+          <button type="button" class="btn btn-secondary" data-action="trigger-import-json">
+            &#128194; Import JSON Backup
           </button>
         </div>
+        <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display: none;" />
 
         <h3 style="margin-top: 14px;">Test Alerts, Notifications &amp; Live Spotlight</h3>
         <div class="sim-buttons">
@@ -2542,6 +2647,7 @@
       STARTER_SIG: 'creatorpulse_starter_sig_v5',
       WATCHED: 'creatorpulse_watched_v5',
       WATCHED_VIDEOS: 'creatorpulse_watched_videos_v5',
+      SNOOZED: 'creatorpulse_snoozed_v5',
       QUEUE: 'creatorpulse_queue_v5',
       SETTINGS: 'creatorpulse_settings_v5'
     };
@@ -3245,10 +3351,12 @@
       creators: [],
       watched: {},
       watchedVideoIds: {},
+      snoozedUntil: {}, // { [creatorId]: timestampMs }
       watchQueue: [],
       expandedRecentIds: new Set(),
       settings: {
         apiKey: '',
+        mutedKeywords: '',
         sortMode: 'newest-first', // 'newest-first' | 'breakout-first' | 'custom' | 'favorites-first'
         autoHideWatched: true,
         autoRefreshHours: 0, // 0 = Off | 1 | 3 | 6 | 12 | 24
@@ -3263,11 +3371,14 @@
       categoryFilter: 'all',
       durationFilter: 'all', // 'all' | 'quick' | 'medium' | 'long'
       radarTopicFilter: '',
+      activeRoutine: '', // '' | 'morning' | 'dinner' | 'weekend'
       search: '',
       freshStripDismissed: false,
       playerState: {
         isTheater: false,
         isAudioOnly: false,
+        isQueuePlaying: false,
+        currentVideoId: '',
         sleepEndsAt: 0,
         sleepInterval: null
       }
@@ -3375,6 +3486,14 @@
       return 0;
     }
 
+    function formatTotalRuntime(seconds) {
+      if (!seconds || seconds <= 0) return '';
+      const hrs = Math.floor(seconds / 3600);
+      const mins = Math.round((seconds % 3600) / 60);
+      if (hrs > 0) return `${hrs}h ${mins}m total`;
+      return `${Math.max(1, mins)}m total`;
+    }
+
     function matchesDurationBudget(creator, bucket) {
       if (!bucket || bucket === 'all') return true;
       const fmt = normalizeFormat(creator);
@@ -3388,6 +3507,66 @@
       if (bucket === 'medium') return secs >= 180 && secs <= 1200;
       if (bucket === 'long') return secs > 1200;
       return true;
+    }
+
+    function isCreatorSnoozed(creatorId) {
+      const until = Number(appState.snoozedUntil[creatorId] || 0);
+      if (!until) return false;
+      if (Date.now() >= until) {
+        delete appState.snoozedUntil[creatorId];
+        persistSnoozed();
+        return false;
+      }
+      return true;
+    }
+
+    function getMutedKeywordsList() {
+      return String(appState.settings.mutedKeywords || '')
+        .split(',')
+        .map((w) => w.trim().toLowerCase())
+        .filter((w) => w.length >= 2);
+    }
+
+    function isCreatorMutedByKeyword(creator) {
+      const kws = getMutedKeywordsList();
+      if (kws.length === 0) return false;
+      const title = String(creator.video?.title || '').toLowerCase();
+      return kws.some((kw) => title.includes(kw));
+    }
+
+    function getUploadCadenceInfo(creator) {
+      const recent = Array.isArray(creator.recentVideos) ? creator.recentVideos : [];
+      if (recent.length < 2) return { label: '', isDue: false };
+
+      const parseAgeDays = (txt) => {
+        const s = String(txt || '').toLowerCase();
+        const m = s.match(/(\d+)\s*(h|d|w|mo)/);
+        if (!m) return 0.5;
+        const v = Number(m[1]);
+        if (m[2] === 'h') return v / 24;
+        if (m[2] === 'd') return v;
+        if (m[2] === 'w') return v * 7;
+        if (m[2] === 'mo') return v * 30;
+        return 1;
+      };
+
+      const ages = recent.map((r) => parseAgeDays(r.publishedText)).sort((a, b) => a - b);
+      const spanDays = Math.max(0.5, ages[ages.length - 1] - ages[0]);
+      const avgIntervalDays = spanDays / (ages.length - 1);
+
+      let label = '';
+      if (avgIntervalDays <= 1.2) {
+        label = 'Daily uploader';
+      } else if (avgIntervalDays <= 7.5) {
+        const perWeek = Math.max(1, Math.round(7 / avgIntervalDays));
+        label = perWeek >= 2 ? `~${perWeek}x/week` : 'Weekly';
+      } else {
+        label = `~Every ${Math.round(avgIntervalDays)}d`;
+      }
+
+      const newestAgeDays = ages[0];
+      const isDue = newestAgeDays > avgIntervalDays * 1.35 && newestAgeDays >= 2;
+      return { label: isDue ? `${label} • Due soon` : label, isDue };
     }
 
     function getBreakoutMetrics(creator) {
@@ -3594,6 +3773,7 @@
     function computeTopicRadarClusters() {
       const tokenMap = new Map();
       appState.creators.forEach((c) => {
+        if (isCreatorSnoozed(c.id) || isCreatorMutedByKeyword(c)) return;
         const keywords = extractTitleKeywords(c.video?.title || '');
         keywords.forEach((kw) => {
           if (!tokenMap.has(kw)) tokenMap.set(kw, []);
@@ -3717,6 +3897,10 @@
       storage.set(KEYS.WATCHED_VIDEOS, JSON.stringify(appState.watchedVideoIds));
     }
 
+    function persistSnoozed() {
+      storage.set(KEYS.SNOOZED, JSON.stringify(appState.snoozedUntil));
+    }
+
     function persistQueue() {
       storage.set(KEYS.QUEUE, JSON.stringify(appState.watchQueue));
     }
@@ -3768,6 +3952,13 @@
         if (rawWatchedVids) appState.watchedVideoIds = JSON.parse(rawWatchedVids) || {};
       } catch (e) {
         appState.watchedVideoIds = {};
+      }
+
+      try {
+        const rawSnoozed = storage.get(KEYS.SNOOZED);
+        if (rawSnoozed) appState.snoozedUntil = JSON.parse(rawSnoozed) || {};
+      } catch (e) {
+        appState.snoozedUntil = {};
       }
 
       try {
@@ -3823,6 +4014,88 @@
       } else {
         loadHostedStarterLineup(false);
       }
+    }
+
+    /* -------------------- JSON Backup & Restore -------------------- */
+    function exportJsonBackup() {
+      try {
+        const payload = {
+          app: 'CreatorPulse',
+          exportedAt: new Date().toISOString(),
+          creators: appState.creators,
+          watched: appState.watched,
+          watchedVideoIds: appState.watchedVideoIds,
+          snoozedUntil: appState.snoozedUntil,
+          watchQueue: appState.watchQueue,
+          settings: {
+            ...appState.settings,
+            apiKey: '' // Keep API key private
+          }
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `creatorpulse-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast('Exported JSON backup (watched history, queue & settings)');
+      } catch (err) {
+        showToast(`JSON export failed: ${err.message}`);
+      }
+    }
+
+    function importJsonBackupFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (!data || data.app !== 'CreatorPulse') {
+            showToast('Invalid CreatorPulse JSON backup file');
+            return;
+          }
+          if (Array.isArray(data.creators) && data.creators.length > 0) {
+            appState.creators = data.creators;
+            persistCreators();
+          }
+          if (data.watched && typeof data.watched === 'object') {
+            appState.watched = data.watched;
+          }
+          if (data.watchedVideoIds && typeof data.watchedVideoIds === 'object') {
+            appState.watchedVideoIds = data.watchedVideoIds;
+          }
+          persistWatched();
+
+          if (data.snoozedUntil && typeof data.snoozedUntil === 'object') {
+            appState.snoozedUntil = data.snoozedUntil;
+            persistSnoozed();
+          }
+          if (Array.isArray(data.watchQueue)) {
+            appState.watchQueue = data.watchQueue;
+            persistQueue();
+          }
+          if (data.settings && typeof data.settings === 'object') {
+            const currentKey = appState.settings.apiKey;
+            appState.settings = {
+              ...appState.settings,
+              ...data.settings,
+              apiKey: currentKey || data.settings.apiKey || ''
+            };
+            persistSettings();
+          }
+          configureAutoRefreshTimer();
+          updateSoundBadgeUI();
+          renderGrid();
+          closeAllModals();
+          showToast('Restored CreatorPulse backup successfully!');
+        } catch (err) {
+          showToast(`Import failed: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
     }
 
     /* -------------------- Export Updated index.html -------------------- */
@@ -4349,12 +4622,13 @@
       const targets = smartQuotaSaver
         ? appState.creators.filter(
             (c) =>
-              c.isFavorite ||
-              normalizeFormat(c) === 'live' ||
-              !c.lastCheckedAt ||
-              now - c.lastCheckedAt >= thirtyMinsMs
+              !isCreatorSnoozed(c.id) &&
+              (c.isFavorite ||
+                normalizeFormat(c) === 'live' ||
+                !c.lastCheckedAt ||
+                now - c.lastCheckedAt >= thirtyMinsMs)
           )
-        : appState.creators;
+        : appState.creators.filter((c) => !isCreatorSnoozed(c.id));
 
       if (smartQuotaSaver && targets.length === 0) {
         if (!silent) showToast('⚡ Smart Sync: All channels were checked within the last 30m (0 quota used!)');
@@ -4403,7 +4677,7 @@
           const skipped = appState.creators.length - targets.length;
           showToast(
             smartQuotaSaver && skipped > 0
-              ? `⚡ Smart Synced ${successCount} channels (skipped ${skipped} recently checked)`
+              ? `⚡ Smart Synced ${successCount} channels (skipped ${skipped} recently/snoozed)`
               : `Synced ${successCount} channels with live YouTube data`
           );
         }
@@ -4419,17 +4693,17 @@
     }
 
     /* -------------------- Playback Router (In-App Player vs External YouTube) -------------------- */
-    function launchVideoPlayback({ videoId, title, creatorName, externalUrl, creatorId, forceInApp = false, startAudioOnly = false }) {
+    function launchVideoPlayback({ videoId, title, creatorName, externalUrl, creatorId, forceInApp = false, startAudioOnly = false, isQueueMode = false }) {
       markVideoAndCreatorWatched(creatorId, videoId);
       renderGrid();
 
-      const useExternal = !forceInApp && !startAudioOnly && Boolean(appState.settings.preferExternalYouTube);
+      const useExternal = !forceInApp && !startAudioOnly && !isQueueMode && Boolean(appState.settings.preferExternalYouTube);
       if (useExternal || !videoId) {
         window.open(externalUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, '_blank', 'noopener,noreferrer');
         return;
       }
 
-      openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, startAudioOnly });
+      openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, startAudioOnly, isQueueMode });
     }
 
     /* -------------------- In-App Player, Theater Mode & Audio-Only Sleep Timer -------------------- */
@@ -4475,7 +4749,20 @@
       appState.playerState.sleepInterval = setInterval(updateCountdown, 1000);
     }
 
-    function openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, startAudioOnly = false }) {
+    function updateQueuePlayerControls() {
+      const nextBtn = document.getElementById('nextInQueueBtn');
+      if (!nextBtn) return;
+      const idx = appState.watchQueue.findIndex((q) => q.videoId === appState.playerState.currentVideoId);
+      const hasNext = idx >= 0 && idx < appState.watchQueue.length - 1;
+      if (appState.playerState.isQueuePlaying && hasNext) {
+        nextBtn.style.display = 'inline-flex';
+        nextBtn.textContent = `Next (${idx + 2}/${appState.watchQueue.length}) ⏭`;
+      } else {
+        nextBtn.style.display = 'none';
+      }
+    }
+
+    function openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, startAudioOnly = false, isQueueMode = false }) {
       if (!videoId) {
         window.open(externalUrl, '_blank', 'noopener,noreferrer');
         return;
@@ -4487,6 +4774,8 @@
       const audioBtn = document.getElementById('toggleAudioOnlyBtn');
       const theaterBtn = document.getElementById('toggleTheaterBtn');
 
+      appState.playerState.currentVideoId = videoId;
+      appState.playerState.isQueuePlaying = Boolean(isQueueMode);
       appState.playerState.isAudioOnly = Boolean(startAudioOnly);
       card.classList.toggle('is-audio-only', appState.playerState.isAudioOnly);
       audioBtn.classList.toggle('active', appState.playerState.isAudioOnly);
@@ -4505,12 +4794,34 @@
       document.getElementById('embeddedPlayerFrame').src =
         `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0${originParam}`;
 
+      updateQueuePlayerControls();
       clearPlayerSleepTimer();
       backdrop.classList.add('open');
     }
 
+    function playNextInQueue() {
+      const idx = appState.watchQueue.findIndex((q) => q.videoId === appState.playerState.currentVideoId);
+      if (idx < 0 || idx >= appState.watchQueue.length - 1) {
+        showToast('Reached the end of your Watch Queue');
+        return;
+      }
+      const nextItem = appState.watchQueue[idx + 1];
+      openInAppPlayer({
+        videoId: nextItem.videoId,
+        title: nextItem.title,
+        creatorName: nextItem.creatorName,
+        externalUrl: nextItem.url,
+        creatorId: nextItem.creatorId,
+        startAudioOnly: appState.playerState.isAudioOnly,
+        isQueueMode: true
+      });
+      renderGrid();
+    }
+
     function closePlayerModal() {
       clearPlayerSleepTimer();
+      appState.playerState.isQueuePlaying = false;
+      appState.playerState.currentVideoId = '';
       const frame = document.getElementById('embeddedPlayerFrame');
       if (frame) frame.src = '';
       const backdrop = document.getElementById('playerModal');
@@ -4547,7 +4858,7 @@
       const countEl = document.getElementById('liveSpotlightCount');
       const endSimBtn = document.getElementById('endSimLiveBtn');
 
-      const liveCreators = appState.creators.filter((c) => normalizeFormat(c) === 'live');
+      const liveCreators = appState.creators.filter((c) => !isCreatorSnoozed(c.id) && normalizeFormat(c) === 'live');
       processLiveAlerts(liveCreators);
 
       if (liveCreators.length === 0) {
@@ -4606,7 +4917,7 @@
       const countEl = document.getElementById('freshStripCount');
 
       const freshUnwatched = appState.creators
-        .filter((c) => !appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c))
+        .filter((c) => !isCreatorSnoozed(c.id) && !isCreatorMutedByKeyword(c) && !appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c))
         .sort(compareCreatorsByNewest);
 
       if (appState.freshStripDismissed || freshUnwatched.length === 0) {
@@ -4718,21 +5029,44 @@
       });
     }
 
+    function renderRoutineBar() {
+      document.querySelectorAll('.routine-pill[data-routine]').forEach((btn) => {
+        if (btn.dataset.routine === 'reset') {
+          btn.style.display = appState.activeRoutine ? 'inline-flex' : 'none';
+        } else {
+          btn.classList.toggle('active', btn.dataset.routine === appState.activeRoutine);
+        }
+      });
+    }
+
     function renderQueueDrawer() {
       const badge = document.getElementById('queueCountBadge');
       const listEl = document.getElementById('queueDrawerList');
+      const summaryEl = document.getElementById('queueSummaryText');
+      const playAllBtn = document.getElementById('playAllQueueBtn');
       if (badge) badge.textContent = appState.watchQueue.length;
       if (!listEl) return;
 
       if (appState.watchQueue.length === 0) {
+        if (summaryEl) summaryEl.textContent = 'Save videos from multiple creators to watch back-to-back tonight.';
+        if (playAllBtn) playAllBtn.style.display = 'none';
         listEl.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-secondary); text-align: center; padding: 28px 10px;">Your Watch Later queue is empty. Tap <strong>+ Queue</strong> on any creator card (or <strong>+</strong> on any recent upload) to line up videos for tonight.</p>`;
         return;
+      }
+
+      const totalSecs = appState.watchQueue.reduce((acc, q) => acc + parseFormattedDurationToSeconds(q.duration || ''), 0);
+      const runtimeStr = formatTotalRuntime(totalSecs);
+      if (summaryEl) {
+        summaryEl.textContent = `${appState.watchQueue.length} ${appState.watchQueue.length === 1 ? 'video' : 'videos'} queued${runtimeStr ? ' • ' + runtimeStr : ''}`;
+      }
+      if (playAllBtn) {
+        playAllBtn.style.display = 'inline-flex';
       }
 
       listEl.innerHTML = appState.watchQueue.map((item, idx) => `
         <div class="queue-item">
           <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
-            <span style="font-size: 0.76rem; font-weight: 700; color: #7dd3fc;">#${idx + 1} • ${esc(item.creatorName)}</span>
+            <span style="font-size: 0.76rem; font-weight: 700; color: #7dd3fc;">#${idx + 1} • ${esc(item.creatorName)}${item.duration ? ' (' + esc(item.duration) + ')' : ''}</span>
             <button type="button" class="mini-btn remove-btn" data-action="remove-from-queue" data-video-id="${esc(item.videoId)}" title="Remove from queue">&times;</button>
           </div>
           <div style="font-size: 0.84rem; font-weight: 700; line-height: 1.35;">${esc(item.title)}</div>
@@ -4750,6 +5084,7 @@
       renderLiveSpotlight();
       renderFreshStrip();
       renderTopicRadar();
+      renderRoutineBar();
       renderCategoryBar();
       renderDurationFilterBar();
       renderQueueDrawer();
@@ -4758,16 +5093,24 @@
       const emptyState = document.getElementById('emptyState');
       const watchedDrawerBar = document.getElementById('watchedDrawerBar');
       const watchedDrawerText = document.getElementById('watchedDrawerText');
+      const snoozedDrawerBar = document.getElementById('snoozedDrawerBar');
+      const snoozedDrawerText = document.getElementById('snoozedDrawerText');
+      const mutedDrawerBar = document.getElementById('mutedDrawerBar');
+      const mutedDrawerText = document.getElementById('mutedDrawerText');
 
-      const total = appState.creators.length;
-      const freshCount = appState.creators.filter((c) => isFreshUpload(c)).length;
-      const breakoutCount = appState.creators.filter((c) => getBreakoutMetrics(c).isBreakout).length;
-      const favCount = appState.creators.filter((c) => Boolean(c.isFavorite)).length;
-      const watchedCount = appState.creators.filter((c) => Boolean(appState.watched[c.id])).length;
+      const activeCreators = appState.creators.filter((c) => !isCreatorSnoozed(c.id));
+      const snoozedCount = appState.creators.length - activeCreators.length;
+      const mutedCount = activeCreators.filter((c) => isCreatorMutedByKeyword(c)).length;
+
+      const total = activeCreators.length;
+      const freshCount = activeCreators.filter((c) => !isCreatorMutedByKeyword(c) && isFreshUpload(c)).length;
+      const breakoutCount = activeCreators.filter((c) => !isCreatorMutedByKeyword(c) && getBreakoutMetrics(c).isBreakout).length;
+      const favCount = activeCreators.filter((c) => Boolean(c.isFavorite)).length;
+      const watchedCount = activeCreators.filter((c) => Boolean(appState.watched[c.id])).length;
       const unwatchedCount = total - watchedCount;
-      const liveCount = appState.creators.filter((c) => normalizeFormat(c) === 'live').length;
-      const shortsCount = appState.creators.filter((c) => normalizeFormat(c) === 'short').length;
-      const videosCount = appState.creators.filter((c) => normalizeFormat(c) === 'video').length;
+      const liveCount = activeCreators.filter((c) => normalizeFormat(c) === 'live').length;
+      const shortsCount = activeCreators.filter((c) => normalizeFormat(c) === 'short').length;
+      const videosCount = activeCreators.filter((c) => normalizeFormat(c) === 'video').length;
 
       document.getElementById('countAll').textContent = total;
       document.getElementById('countFresh').textContent = freshCount;
@@ -4807,7 +5150,8 @@
       const query = appState.search.trim().toLowerCase();
       document.getElementById('searchClearBtn').classList.toggle('visible', query.length > 0);
 
-      let list = appState.creators.filter((c) => {
+      let list = activeCreators.filter((c) => {
+        if (isCreatorMutedByKeyword(c)) return false;
         const isWatched = Boolean(appState.watched[c.id]);
         const fmt = normalizeFormat(c);
         const breakout = getBreakoutMetrics(c);
@@ -4845,6 +5189,20 @@
         ];
       }
 
+      if (mutedCount > 0) {
+        mutedDrawerText.textContent = `${mutedCount} ${mutedCount === 1 ? 'upload' : 'uploads'} hidden by Muted Keywords.`;
+        mutedDrawerBar.classList.add('visible');
+      } else {
+        mutedDrawerBar.classList.remove('visible');
+      }
+
+      if (snoozedCount > 0) {
+        snoozedDrawerText.textContent = `${snoozedCount} snoozed ${snoozedCount === 1 ? 'channel' : 'channels'} hidden temporarily (will wake automatically after 7 days).`;
+        snoozedDrawerBar.classList.add('visible');
+      } else {
+        snoozedDrawerBar.classList.remove('visible');
+      }
+
       if (isAutoHide && watchedCount > 0 && appState.filter !== 'watched' && !appState.radarTopicFilter) {
         watchedDrawerText.textContent =
           watchedCount === 1
@@ -4871,6 +5229,7 @@
         const isFresh = !isLive && isFreshUpload(c);
         const breakout = getBreakoutMetrics(c);
         const velocity = getViewsPerHourMetrics(c);
+        const cadence = getUploadCadenceInfo(c);
         const isFirst = visualIdx <= 0;
         const isLast = visualIdx === list.length - 1;
         const direct = isDirectWatchVideo(c);
@@ -4958,6 +5317,15 @@
 
                   <button
                     type="button"
+                    class="mini-btn"
+                    data-action="snooze-creator"
+                    data-id="${esc(c.id)}"
+                    title="Snooze ${esc(c.name)} for 7 days"
+                    aria-label="Snooze ${esc(c.name)}"
+                  >&#128164;</button>
+
+                  <button
+                    type="button"
                     class="mini-btn star-btn ${isFavorite ? 'active' : ''}"
                     data-action="toggle-favorite"
                     data-id="${esc(c.id)}"
@@ -5010,13 +5378,14 @@
 
               ${c.note ? `<div class="creator-note-line"><span>${esc(c.note)}</span></div>` : ''}
 
-              <!-- Format Classification, Breakout, Gem, Fresh <24h, Category & Data Source Badges -->
+              <!-- Format Classification, Breakout, Gem, Fresh <24h, Cadence & Category Badges -->
               <div class="meta-badges-row">
                 ${getFormatBadgeHtml(fmt)}
                 ${breakout.isBreakout ? `<span class="breakout-badge" title="Views-to-Subscribers ratio">&#128293; ${esc(breakout.label)}</span>` : ''}
                 ${breakout.isSmallGem ? `<span class="gem-badge" title="Rising channel under 100K subscribers">&#128142; Gem</span>` : ''}
                 ${isFresh ? `<span class="fresh-24h-badge">&#127381; &lt;24H</span>` : ''}
                 ${c.category ? `<span class="category-chip">${esc(c.category)}</span>` : ''}
+                ${cadence.label ? `<span class="cadence-chip ${cadence.isDue ? 'is-due' : ''}" title="Estimated upload cadence">${esc(cadence.label)}</span>` : ''}
                 <span class="data-source-tag ${direct ? 'is-live-data' : ''}">
                   ${direct ? 'Live YouTube Data' : 'Sample Stats &middot; Newest Tab'}
                 </span>
@@ -5104,6 +5473,7 @@
                                   data-creator-name="${esc(c.name)}"
                                   data-video-id="${esc(rv.videoId)}"
                                   data-title="${esc(rv.title)}"
+                                  data-duration="${esc(rv.duration || '')}"
                                   title="${rvQueued ? 'Remove from Watch Queue' : 'Add this upload to Watch Queue'}"
                                 >${rvQueued ? '✓' : '+'}</button>
                               </div>
@@ -5227,6 +5597,14 @@
           .catch((err) => showToast(`Sync error: ${err.message}`));
       } else if (action === 'export-updated-html') {
         exportUpdatedIndexHtml();
+      } else if (action === 'export-json-backup') {
+        exportJsonBackup();
+      } else if (action === 'trigger-import-json') {
+        const fileInp = document.getElementById('importJsonFileInput');
+        if (fileInp) {
+          fileInp.value = '';
+          fileInp.click();
+        }
       } else if (action === 'reload-hosted-lineup') {
         loadHostedStarterLineup(true);
         renderGrid();
@@ -5237,14 +5615,62 @@
       } else if (action === 'toggle-radar-topic') {
         const kw = actionEl.dataset.keyword || '';
         appState.radarTopicFilter = appState.radarTopicFilter === kw ? '' : kw;
+        appState.activeRoutine = '';
         renderGrid();
       } else if (action === 'clear-radar-filter') {
         appState.radarTopicFilter = '';
         renderGrid();
+      } else if (action === 'apply-routine') {
+        const routine = actionEl.dataset.routine || '';
+        appState.radarTopicFilter = '';
+        if (routine === 'reset' || appState.activeRoutine === routine) {
+          appState.activeRoutine = '';
+          appState.filter = 'all';
+          appState.categoryFilter = 'all';
+          appState.durationFilter = 'all';
+          appState.settings.sortMode = 'newest-first';
+          showToast('Preset cleared — showing all creators');
+        } else if (routine === 'morning') {
+          appState.activeRoutine = 'morning';
+          appState.filter = 'unwatched';
+          appState.categoryFilter = 'Tech';
+          appState.durationFilter = 'medium';
+          appState.settings.sortMode = 'newest-first';
+          showToast('☀️ Morning Briefing: Unwatched Tech (3–20m)');
+        } else if (routine === 'dinner') {
+          appState.activeRoutine = 'dinner';
+          appState.filter = 'unwatched';
+          appState.categoryFilter = 'all';
+          appState.durationFilter = 'long';
+          appState.settings.sortMode = 'newest-first';
+          showToast('🍽 Dinner Watch: Unwatched Deep Dives (20m+)');
+        } else if (routine === 'weekend') {
+          appState.activeRoutine = 'weekend';
+          appState.filter = 'breakout';
+          appState.categoryFilter = 'all';
+          appState.durationFilter = 'all';
+          appState.settings.sortMode = 'breakout-first';
+          showToast('🔥 Weekend Breakout Hits: Sorted by Virality Ratio');
+        }
+        persistSettings();
+        renderGrid();
+      } else if (action === 'snooze-creator' && id) {
+        const creator = appState.creators.find((c) => c.id === id);
+        if (creator) {
+          appState.snoozedUntil[id] = Date.now() + 7 * 24 * 3600 * 1000;
+          persistSnoozed();
+          renderGrid();
+          showToast(`💤 Snoozed ${creator.name} for 7 days`);
+        }
+      } else if (action === 'unsnooze-all') {
+        appState.snoozedUntil = {};
+        persistSnoozed();
+        renderGrid();
+        showToast('⏰ Woke all snoozed channels');
       } else if (action === 'mark-all-fresh-watched') {
         let count = 0;
         appState.creators.forEach((c) => {
-          if (!appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c)) {
+          if (!isCreatorSnoozed(c.id) && !appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c)) {
             markVideoAndCreatorWatched(c.id, c.video?.videoId);
             count += 1;
           }
@@ -5262,9 +5688,11 @@
         );
       } else if (action === 'set-category') {
         appState.categoryFilter = actionEl.dataset.category || 'all';
+        appState.activeRoutine = '';
         renderGrid();
       } else if (action === 'set-duration-filter') {
         appState.durationFilter = actionEl.dataset.duration || 'all';
+        appState.activeRoutine = '';
         renderGrid();
       } else if (action === 'toggle-recent-uploads' && id) {
         if (appState.expandedRecentIds.has(id)) {
@@ -5279,6 +5707,7 @@
         const cId = actionEl.dataset.creatorId;
         const cName = actionEl.dataset.creatorName || 'Creator';
         const title = actionEl.dataset.title || 'Video';
+        const duration = actionEl.dataset.duration || '';
         if (!vidId) return;
         const existingIdx = appState.watchQueue.findIndex((q) => q.videoId === vidId);
         if (existingIdx >= 0) {
@@ -5290,6 +5719,7 @@
             creatorName: cName,
             videoId: vidId,
             title,
+            duration,
             url: `https://www.youtube.com/watch?v=${encodeURIComponent(vidId)}`
           });
           showToast(`Added "${title.slice(0, 34)}..." to Watch Queue`);
@@ -5313,7 +5743,8 @@
           externalUrl: actionEl.dataset.url,
           creatorId: id,
           forceInApp: false,
-          startAudioOnly: false
+          startAudioOnly: false,
+          isQueueMode: false
         });
       } else if (action === 'open-inapp-player') {
         openInAppPlayer({
@@ -5322,7 +5753,8 @@
           creatorName: actionEl.dataset.creatorName,
           externalUrl: actionEl.dataset.url,
           creatorId: id,
-          startAudioOnly: false
+          startAudioOnly: false,
+          isQueueMode: false
         });
       } else if (action === 'open-audio-player') {
         openInAppPlayer({
@@ -5331,8 +5763,25 @@
           creatorName: actionEl.dataset.creatorName,
           externalUrl: actionEl.dataset.url,
           creatorId: id,
-          startAudioOnly: true
+          startAudioOnly: true,
+          isQueueMode: false
         });
+      } else if (action === 'play-all-queue') {
+        if (appState.watchQueue.length === 0) return;
+        const first = appState.watchQueue[0];
+        document.getElementById('queueDrawerBackdrop').classList.remove('open');
+        openInAppPlayer({
+          videoId: first.videoId,
+          title: first.title,
+          creatorName: first.creatorName,
+          externalUrl: first.url,
+          creatorId: first.creatorId,
+          startAudioOnly: false,
+          isQueueMode: true
+        });
+        renderGrid();
+      } else if (action === 'play-next-in-queue') {
+        playNextInQueue();
       } else if (action === 'open-external-fallback') {
         if (id) {
           markVideoAndCreatorWatched(id, actionEl.dataset.videoId);
@@ -5372,6 +5821,7 @@
             creatorName: creator.name,
             videoId: vidId,
             title: creator.video?.title || creator.name,
+            duration: creator.video?.duration || '',
             url: getPrimaryVideoUrl(creator)
           });
           showToast(`Added ${creator.name} to Watch Queue`);
@@ -5419,6 +5869,7 @@
         const keyInput = document.getElementById('apiKeyInput');
         keyInput.type = 'password';
         keyInput.value = appState.settings.apiKey || '';
+        document.getElementById('mutedKeywordsInput').value = appState.settings.mutedKeywords || '';
         document.getElementById('toggleApiKeyVisBtn').textContent = 'Show';
         document.getElementById('autoRefreshSelect').value = String(appState.settings.autoRefreshHours || 0);
         document.getElementById('preferExternalYouTubeToggle').checked = Boolean(appState.settings.preferExternalYouTube);
@@ -5437,12 +5888,14 @@
         showToast('All creators reset to Unwatched');
       } else if (action === 'set-filter') {
         appState.filter = actionEl.dataset.filter || 'all';
+        appState.activeRoutine = '';
         renderGrid();
       } else if (action === 'clear-filters') {
         appState.filter = 'all';
         appState.categoryFilter = 'all';
         appState.durationFilter = 'all';
         appState.radarTopicFilter = '';
+        appState.activeRoutine = '';
         appState.search = '';
         document.getElementById('searchInput').value = '';
         renderGrid();
@@ -5511,8 +5964,10 @@
         const removed = appState.creators.find((c) => c.id === id);
         appState.creators = appState.creators.filter((c) => c.id !== id);
         delete appState.watched[id];
+        delete appState.snoozedUntil[id];
         persistCreators();
         persistWatched();
+        persistSnoozed();
         renderGrid();
         if (removed) showToast(`Removed ${removed.name}`);
       } else if (action === 'clear-api-key') {
@@ -5576,6 +6031,12 @@
           });
         }
       }
+    });
+
+    // JSON Backup File Import Listener
+    document.getElementById('importJsonFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importJsonBackupFile(file);
     });
 
     // Search input listener
@@ -5667,6 +6128,7 @@
       appState.categoryFilter = 'all';
       appState.durationFilter = 'all';
       appState.radarTopicFilter = '';
+      appState.activeRoutine = '';
       appState.search = '';
       document.getElementById('searchInput').value = '';
       persistCreators();
@@ -5689,11 +6151,12 @@
       }
     });
 
-    // Save API Key & Alert Settings Form Submission
+    // Save API Key, Muted Keywords & Alert Settings Form Submission
     document.getElementById('apiSettingsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const enteredKey = document.getElementById('apiKeyInput').value.trim();
       appState.settings.apiKey = enteredKey;
+      appState.settings.mutedKeywords = document.getElementById('mutedKeywordsInput').value.trim();
       appState.settings.autoRefreshHours = Number(document.getElementById('autoRefreshSelect').value || 0);
       appState.settings.preferExternalYouTube = document.getElementById('preferExternalYouTubeToggle').checked;
       appState.settings.soundAlert = document.getElementById('soundAlertToggle').checked;
