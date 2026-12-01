@@ -237,6 +237,92 @@
       display: none;
     }
 
+    /* -------------------- Always-Visible Creator Avatar Bar -------------------- */
+    .creator-avatar-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .avatar-strip-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 62px;
+      flex-shrink: 0;
+      padding: 4px 2px;
+      border-radius: var(--radius-sm);
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .avatar-strip-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateY(-1px);
+    }
+
+    .avatar-strip-item.active {
+      background: rgba(56, 189, 248, 0.16);
+      outline: 1px solid rgba(56, 189, 248, 0.55);
+    }
+
+    .avatar-strip-ring {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffffff;
+      border: 2px solid var(--border-strong);
+      overflow: hidden;
+    }
+
+    .avatar-strip-item.has-unwatched .avatar-strip-ring {
+      border-color: var(--accent-blue);
+    }
+
+    .avatar-strip-item.is-live-ring .avatar-strip-ring {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 10px rgba(255, 42, 75, 0.5);
+    }
+
+    .avatar-strip-item.is-watched-ring .avatar-strip-ring {
+      opacity: 0.52;
+    }
+
+    .avatar-strip-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-strip-name {
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      max-width: 58px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .avatar-strip-item.active .avatar-strip-name {
+      color: #bae6fd;
+      font-weight: 800;
+    }
+
     /* -------------------- Routine Presets Bar -------------------- */
     .routine-bar {
       display: flex;
@@ -1397,6 +1483,78 @@
       border-color: var(--accent-gold);
     }
 
+    /* More From This Creator Bar Inside Player */
+    .player-more-creator {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .player-more-creator.visible {
+      display: flex;
+    }
+
+    .player-more-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .player-more-list {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(200px, 240px);
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .player-more-chip {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .player-more-chip:hover {
+      border-color: var(--accent-blue);
+      background: var(--bg-card-hover);
+    }
+
+    .player-more-chip.is-playing-now {
+      border-color: rgba(56, 189, 248, 0.7);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .player-more-chip-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .player-more-chip-meta {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+
     /* Weekend Newspaper Digest Modal */
     .digest-modal-card {
       width: 100%;
@@ -2354,6 +2512,9 @@
         <button type="button" id="queueHeaderBtn" class="btn btn-secondary" data-action="open-queue-drawer">
           &#128203; Queue (<span id="queueCountBadge">0</span>)
         </button>
+        <button type="button" id="historyHeaderBtn" class="btn btn-secondary" data-action="open-history-drawer" title="View recently watched videos">
+          &#128344; History (<span id="historyCountBadge">0</span>)
+        </button>
         <button type="button" class="btn btn-secondary" data-action="open-digest-modal" title="Clean Weekend Newspaper Digest of unwatched videos from the past 7 days">
           &#128240; Digest
         </button>
@@ -2422,6 +2583,9 @@
       </div>
       <button type="button" class="alert-dismiss" data-action="dismiss-banner" aria-label="Dismiss notice">&times;</button>
     </div>
+
+    <!-- Always-Visible Creator Avatar Bar (Tap any creator even when hidden as watched) -->
+    <nav id="creatorAvatarBar" class="creator-avatar-bar" aria-label="Quick Creator Switcher"></nav>
 
     <!-- One-Tap Routine Presets -->
     <div class="routine-bar" aria-label="One-tap routine presets">
@@ -2650,6 +2814,12 @@
           <button type="button" id="toggleTheaterBtn" class="player-mode-btn" data-action="toggle-theater-mode" title="Expand to full-screen theater view">
             &#9974; Theater
           </button>
+          <button type="button" id="playerShareBtn" class="player-mode-btn" data-action="share-video" title="Share this video link">
+            &#128228; Share
+          </button>
+          <a id="playerChannelLink" href="#" target="_blank" rel="noopener noreferrer" class="player-mode-btn" style="display: none;">
+            Channel &#8599;
+          </a>
           <a id="playerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="player-mode-btn">
             YouTube &#8599;
           </a>
@@ -2704,23 +2874,14 @@
         />
         <button type="submit" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.77rem;">Save Pin</button>
       </form>
-    </div>
-  </div>
 
-  <!-- Weekend Newspaper Digest Modal -->
-  <div id="digestModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="digestModalTitle">
-    <div class="digest-modal-card">
-      <div class="modal-header" style="margin-bottom: 4px;">
-        <div>
-          <h2 id="digestModalTitle">&#128240; CreatorPulse Briefing Digest</h2>
-          <p id="digestSubtitle" class="form-hint" style="margin-top: 2px;">Unwatched uploads from your creators in the past 7 days</p>
+      <!-- More From This Creator Bar -->
+      <div id="playerMoreCreatorBox" class="player-more-creator">
+        <div class="player-more-header">
+          <span id="playerMoreCreatorLabel">More from this Creator</span>
+          <a id="playerMoreChannelLink" href="#" target="_blank" rel="noopener noreferrer" style="color: #7dd3fc; font-weight: 700;">Browse Full Channel &#8599;</a>
         </div>
-        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close digest">&times;</button>
-      </div>
-      <div id="digestList" class="digest-list"></div>
-      <div class="modal-actions" style="margin-top: 6px; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
-        <button type="button" class="btn btn-secondary" data-action="copy-digest-text">&#128203; Copy Text Briefing</button>
-        <button type="button" class="btn btn-primary" data-action="close-modals">Close</button>
+        <div id="playerMoreCreatorList" class="player-more-list"></div>
       </div>
     </div>
   </div>
@@ -2743,6 +2904,49 @@
           <button type="button" class="btn btn-secondary" data-action="close-queue-drawer">Done</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Watch History Slide-Out Drawer -->
+  <div id="historyDrawerBackdrop" class="queue-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="historyDrawerTitle">
+    <div class="queue-drawer">
+      <div>
+        <div class="modal-header">
+          <h2 id="historyDrawerTitle">&#128344; Watch History</h2>
+          <button type="button" class="mini-btn" data-action="close-history-drawer" aria-label="Close history">&times;</button>
+        </div>
+        <p id="historySummaryText" class="form-hint" style="margin-bottom: 10px;">Every video you play from CreatorPulse is logged here for easy rewatching or sharing.</p>
+        <input
+          type="text"
+          id="historySearchInput"
+          class="form-input"
+          placeholder="Search watch history..."
+          style="padding: 7px 10px; font-size: 0.8rem; margin-bottom: 10px;"
+          aria-label="Search watch history"
+        />
+      </div>
+      <div id="historyDrawerList" class="queue-list"></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+        <button type="button" class="btn btn-secondary" data-action="clear-history">Clear History</button>
+        <button type="button" class="btn btn-primary" data-action="close-history-drawer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekend Newspaper Digest Modal -->
+  <div id="digestModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="digestModalTitle">
+    <div class="digest-modal-card">
+      <div class="modal-header" style="margin-bottom: 0;">
+        <div>
+          <h2 id="digestModalTitle">&#128240; Weekend Newspaper Digest</h2>
+          <p id="digestSubtitle" class="form-hint" style="margin-top: 2px;">Unwatched uploads from the past 7 days</p>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button type="button" class="btn btn-secondary" data-action="copy-digest-text" style="padding: 6px 11px; font-size: 0.78rem;">&#128203; Copy Text Briefing</button>
+          <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close digest">&times;</button>
+        </div>
+      </div>
+      <div id="digestList" class="digest-list"></div>
     </div>
   </div>
 
@@ -2893,6 +3097,7 @@
       STARTER_SIG: 'creatorpulse_starter_sig_v5',
       WATCHED: 'creatorpulse_watched_v5',
       WATCHED_VIDEOS: 'creatorpulse_watched_videos_v5',
+      HISTORY: 'creatorpulse_history_v5',
       SNOOZED: 'creatorpulse_snoozed_v5',
       REMINDERS: 'creatorpulse_reminders_v5',
       QUEUE: 'creatorpulse_queue_v5',
@@ -3626,6 +3831,7 @@
       creators: [],
       watched: {},
       watchedVideoIds: {},
+      watchHistory: [],
       snoozedUntil: {}, // { [creatorId]: timestampMs }
       premiereReminders: {}, // { [creatorId]: { videoId, scheduledStartTime, title, creatorName } }
       watchQueue: [],
@@ -3635,6 +3841,7 @@
         mutedKeywords: '',
         sortMode: 'newest-first', // 'newest-first' | 'breakout-first' | 'custom' | 'favorites-first'
         autoHideWatched: true,
+        autoHideMode: 'smart', // 'smart' | 'latest' | 'off'
         autoRefreshHours: 0, // 0 = Off | 1 | 3 | 6 | 12 | 24
         tabTitleAlert: true,
         soundAlert: false,
@@ -3643,9 +3850,11 @@
         quotaDate: '',
         quotaUsed: 0
       },
-      filter: 'all', // 'all' | 'fresh' | 'breakout' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'short' | 'video'
+      filter: 'all', // 'all' | 'fresh' | 'breakout' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'upcoming' | 'short' | 'video'
       categoryFilter: 'all',
       durationFilter: 'all', // 'all' | 'quick' | 'medium' | 'long'
+      selectedCreatorId: '',
+      historySearch: '',
       radarTopicFilter: '',
       activeRoutine: '', // '' | 'morning' | 'dinner' | 'weekend'
       search: '',
@@ -4244,16 +4453,85 @@
       storage.set(KEYS.QUEUE, JSON.stringify(appState.watchQueue));
     }
 
+    function persistHistory() {
+      storage.set(KEYS.HISTORY, JSON.stringify(appState.watchHistory));
+    }
+
     function persistSettings() {
       storage.set(KEYS.SETTINGS, JSON.stringify(appState.settings));
     }
 
-    function markVideoAndCreatorWatched(creatorId, videoId) {
-      if (creatorId) {
-        appState.watched[creatorId] = true;
+    function recordWatchHistory({ creatorId, creatorName, videoId, title, url, duration }) {
+      if (!videoId && !url) return;
+      const entry = {
+        id: `${videoId || url}-${Date.now()}`,
+        creatorId: creatorId || '',
+        creatorName: creatorName || 'YouTube Creator',
+        videoId: videoId || '',
+        title: title || 'YouTube Video',
+        url: url || (videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}` : ''),
+        duration: duration || '',
+        watchedAt: Date.now()
+      };
+      appState.watchHistory = [
+        entry,
+        ...appState.watchHistory.filter((h) => (videoId ? h.videoId !== videoId : h.url !== url))
+      ].slice(0, 100);
+      persistHistory();
+    }
+
+    function shareVideoLink({ title, creatorName, url }) {
+      if (!url) {
+        showToast('No shareable video link available yet');
+        return;
       }
+      const shareText = creatorName ? `${title} — ${creatorName}` : (title || 'Check out this YouTube video');
+
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        navigator.share({
+          title: title || 'YouTube Video',
+          text: shareText,
+          url
+        }).catch(() => {
+          // User cancelled native share sheet
+        });
+        return;
+      }
+
+      const ta = document.createElement('textarea');
+      ta.value = `${shareText}\n${url}`;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📤 Video link copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy link in this frame');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getAutoHideMode() {
+      const m = appState.settings.autoHideMode;
+      if (m === 'smart' || m === 'latest' || m === 'off') return m;
+      return appState.settings.autoHideWatched ? 'smart' : 'off';
+    }
+
+    function markVideoAndCreatorWatched(creatorId, videoId, forceMarkCardDone = false) {
       if (videoId) {
         appState.watchedVideoIds[videoId] = true;
+      }
+      if (creatorId) {
+        const mode = getAutoHideMode();
+        const creator = appState.creators.find((c) => c.id === creatorId);
+        const recent = Array.isArray(creator?.recentVideos) ? creator.recentVideos : [];
+        const hasOtherUnwatched = recent.some((rv) => rv.videoId && !appState.watchedVideoIds[rv.videoId]);
+
+        if (forceMarkCardDone || mode !== 'smart' || !hasOtherUnwatched) {
+          appState.watched[creatorId] = true;
+        }
       }
       persistWatched();
     }
@@ -4297,6 +4575,13 @@
       }
 
       try {
+        const rawHistory = storage.get(KEYS.HISTORY);
+        if (rawHistory) appState.watchHistory = JSON.parse(rawHistory) || [];
+      } catch (e) {
+        appState.watchHistory = [];
+      }
+
+      try {
         const rawSnoozed = storage.get(KEYS.SNOOZED);
         if (rawSnoozed) appState.snoozedUntil = JSON.parse(rawSnoozed) || {};
       } catch (e) {
@@ -4325,6 +4610,9 @@
             appState.settings = { ...appState.settings, ...parsed };
             if (typeof appState.settings.autoRefreshHours !== 'number') {
               appState.settings.autoRefreshHours = parsed.autoRefresh15m ? 1 : 0;
+            }
+            if (!['smart', 'latest', 'off'].includes(appState.settings.autoHideMode)) {
+              appState.settings.autoHideMode = appState.settings.autoHideWatched ? 'smart' : 'off';
             }
           }
         }
@@ -4603,6 +4891,7 @@
           creators: appState.creators,
           watched: appState.watched,
           watchedVideoIds: appState.watchedVideoIds,
+          watchHistory: appState.watchHistory,
           snoozedUntil: appState.snoozedUntil,
           watchQueue: appState.watchQueue,
           settings: {
@@ -4646,6 +4935,11 @@
             appState.watchedVideoIds = data.watchedVideoIds;
           }
           persistWatched();
+
+          if (Array.isArray(data.watchHistory)) {
+            appState.watchHistory = data.watchHistory;
+            persistHistory();
+          }
 
           if (data.snoozedUntil && typeof data.snoozedUntil === 'object') {
             appState.snoozedUntil = data.snoozedUntil;
@@ -4740,6 +5034,12 @@
         if (cloneQueueList) cloneQueueList.innerHTML = '';
         const cloneQueueDrawer = cloneDoc.querySelector('#queueDrawerBackdrop');
         if (cloneQueueDrawer) cloneQueueDrawer.classList.remove('open');
+        const cloneHistoryList = cloneDoc.querySelector('#historyDrawerList');
+        if (cloneHistoryList) cloneHistoryList.innerHTML = '';
+        const cloneHistoryDrawer = cloneDoc.querySelector('#historyDrawerBackdrop');
+        if (cloneHistoryDrawer) cloneHistoryDrawer.classList.remove('open');
+        const cloneAvatarBar = cloneDoc.querySelector('#creatorAvatarBar');
+        if (cloneAvatarBar) cloneAvatarBar.innerHTML = '';
         const clonePlayerFrame = cloneDoc.querySelector('#embeddedPlayerFrame');
         if (clonePlayerFrame) clonePlayerFrame.setAttribute('src', '');
         const clonePlayerModal = cloneDoc.querySelector('#playerModal');
@@ -5290,8 +5590,18 @@
     }
 
     /* -------------------- Playback Router (In-App Player vs External YouTube) -------------------- */
-    function launchVideoPlayback({ videoId, title, creatorName, externalUrl, creatorId, forceInApp = false, startAudioOnly = false, isQueueMode = false }) {
-      markVideoAndCreatorWatched(creatorId, videoId);
+    function launchVideoPlayback({ videoId, title, creatorName, externalUrl, creatorId, duration = '', forceInApp = false, startAudioOnly = false, isQueueMode = false }) {
+      const creator = creatorId ? appState.creators.find((c) => c.id === creatorId) : null;
+      const finalDuration = duration || creator?.video?.duration || '';
+      markVideoAndCreatorWatched(creatorId, videoId, false);
+      recordWatchHistory({
+        creatorId,
+        creatorName: creatorName || creator?.name || '',
+        videoId,
+        title,
+        url: externalUrl,
+        duration: finalDuration
+      });
       renderGrid();
 
       const useExternal = !forceInApp && !startAudioOnly && !isQueueMode && Boolean(appState.settings.preferExternalYouTube);
@@ -5300,79 +5610,194 @@
         return;
       }
 
-      openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, startAudioOnly, isQueueMode });
+      openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, duration: finalDuration, startAudioOnly, isQueueMode });
     }
 
-    /* -------------------- In-App Player, Theater Mode & Audio-Only Sleep Timer -------------------- */
     function clearPlayerSleepTimer() {
       if (appState.playerState.sleepInterval) {
         clearInterval(appState.playerState.sleepInterval);
         appState.playerState.sleepInterval = null;
       }
       appState.playerState.sleepEndsAt = 0;
-      document.querySelectorAll('.sleep-chip').forEach((chip) => {
-        chip.classList.toggle('active', chip.dataset.mins === '0');
-      });
       const statusEl = document.getElementById('sleepTimerStatusText');
       if (statusEl) {
         statusEl.textContent = 'Video dimmed for distraction-free listening • Optional Sleep Timer:';
       }
+      document.querySelectorAll('.sleep-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mins === '0');
+      });
     }
 
-    function setPlayerSleepTimer(minutes) {
+    function setPlayerSleepTimer(minsRaw) {
+      const mins = Number(minsRaw || 0);
       clearPlayerSleepTimer();
-      const mins = Number(minutes || 0);
-      document.querySelectorAll('.sleep-chip').forEach((chip) => {
-        chip.classList.toggle('active', Number(chip.dataset.mins) === mins);
-      });
-      if (mins <= 0) return;
-
+      if (!mins || mins <= 0) {
+        showToast('Sleep timer turned off');
+        return;
+      }
       appState.playerState.sleepEndsAt = Date.now() + mins * 60 * 1000;
-      const statusEl = document.getElementById('sleepTimerStatusText');
-      const updateCountdown = () => {
+      document.querySelectorAll('.sleep-chip').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.mins) === mins);
+      });
+
+      const tick = () => {
         const remainingMs = appState.playerState.sleepEndsAt - Date.now();
+        const statusEl = document.getElementById('sleepTimerStatusText');
         if (remainingMs <= 0) {
           closePlayerModal();
-          showToast('Sleep timer finished — playback stopped');
+          showToast('🌙 Sleep timer finished — playback stopped');
           return;
         }
         const remMins = Math.floor(remainingMs / 60000);
         const remSecs = Math.floor((remainingMs % 60000) / 1000);
         if (statusEl) {
-          statusEl.textContent = `Sleep timer active — stopping in ${remMins}:${String(remSecs).padStart(2, '0')}`;
+          statusEl.textContent = `🌙 Stopping playback in ${remMins}:${String(remSecs).padStart(2, '0')} • Sleep Timer:`;
         }
       };
-      updateCountdown();
-      appState.playerState.sleepInterval = setInterval(updateCountdown, 1000);
+
+      tick();
+      appState.playerState.sleepInterval = setInterval(tick, 1000);
+      showToast(`🌙 Sleep timer set for ${mins} minutes`);
     }
 
     function updateQueuePlayerControls() {
       const nextBtn = document.getElementById('nextInQueueBtn');
       if (!nextBtn) return;
-      const idx = appState.watchQueue.findIndex((q) => q.videoId === appState.playerState.currentVideoId);
-      const hasNext = idx >= 0 && idx < appState.watchQueue.length - 1;
-      nextBtn.style.display = hasNext ? 'inline-flex' : 'none';
-      if (hasNext) {
-        nextBtn.innerHTML = `Next (${idx + 2}/${appState.watchQueue.length}) &#9197;`;
+      if (!appState.playerState.isQueuePlaying || appState.watchQueue.length === 0) {
+        nextBtn.style.display = 'none';
+        return;
+      }
+      const curIdx = appState.watchQueue.findIndex((q) => q.videoId === appState.playerState.currentVideoId);
+      const nextIdx = curIdx >= 0 ? curIdx + 1 : 0;
+      if (nextIdx < appState.watchQueue.length) {
+        nextBtn.style.display = 'inline-flex';
+        nextBtn.innerHTML = `Next (${nextIdx + 1}/${appState.watchQueue.length}) &#9197;`;
+      } else {
+        nextBtn.style.display = 'inline-flex';
+        nextBtn.innerHTML = 'Finish Queue &#10003;';
       }
     }
 
-    function openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, startAudioOnly = false, isQueueMode = false, startSeconds = 0 }) {
+    function playNextInQueue() {
+      if (appState.watchQueue.length === 0) {
+        closePlayerModal();
+        return;
+      }
+      const curIdx = appState.watchQueue.findIndex((q) => q.videoId === appState.playerState.currentVideoId);
+      if (curIdx >= 0) {
+        const finished = appState.watchQueue[curIdx];
+        markVideoAndCreatorWatched(finished.creatorId, finished.videoId, false);
+        appState.watchQueue.splice(curIdx, 1);
+        persistQueue();
+      }
+      if (appState.watchQueue.length === 0) {
+        closePlayerModal();
+        renderGrid();
+        showToast('✓ Finished your Watch Queue!');
+        return;
+      }
+      const nextItem = appState.watchQueue[0];
+      openInAppPlayer({
+        videoId: nextItem.videoId,
+        title: nextItem.title,
+        creatorName: nextItem.creatorName,
+        externalUrl: nextItem.url,
+        creatorId: nextItem.creatorId,
+        duration: nextItem.duration || '',
+        startAudioOnly: appState.playerState.isAudioOnly,
+        isQueueMode: true
+      });
+    }
+
+    function renderPlayerMoreFromCreator(creator, currentVideoId) {
+      const box = document.getElementById('playerMoreCreatorBox');
+      const listEl = document.getElementById('playerMoreCreatorList');
+      const labelEl = document.getElementById('playerMoreCreatorLabel');
+      const moreChannelLink = document.getElementById('playerMoreChannelLink');
+      const topChannelLink = document.getElementById('playerChannelLink');
+      if (!box || !listEl) return;
+
+      if (!creator) {
+        box.classList.remove('visible');
+        if (topChannelLink) topChannelLink.style.display = 'none';
+        return;
+      }
+
+      const channelUrl = getChannelBaseUrl(creator);
+      if (topChannelLink) {
+        topChannelLink.href = `${channelUrl}/videos`;
+        topChannelLink.style.display = 'inline-flex';
+      }
+      if (moreChannelLink) {
+        moreChannelLink.href = `${channelUrl}/videos`;
+      }
+      if (labelEl) {
+        labelEl.textContent = `More from ${creator.name}`;
+      }
+
+      const recent = Array.isArray(creator.recentVideos) ? creator.recentVideos : [];
+      if (recent.length === 0) {
+        box.classList.remove('visible');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      box.classList.add('visible');
+      listEl.innerHTML = recent.map((rv) => {
+        const isCurrent = rv.videoId === currentVideoId;
+        const rvWatched = Boolean(appState.watchedVideoIds[rv.videoId]);
+        const rvFmt = rv.format === 'short' ? '⚡' : (rv.format === 'live' ? '🔴' : '🎬');
+        const rvUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(rv.videoId)}`;
+        return `
+          <button
+            type="button"
+            class="player-more-chip ${isCurrent ? 'is-playing-now' : ''}"
+            data-action="open-inapp-player"
+            data-id="${esc(creator.id)}"
+            data-creator-name="${esc(creator.name)}"
+            data-video-id="${esc(rv.videoId)}"
+            data-title="${esc(rv.title)}"
+            data-duration="${esc(rv.duration || '')}"
+            data-url="${esc(rvUrl)}"
+          >
+            <div class="player-more-chip-title">${isCurrent ? '▶ ' : (rvWatched ? '✓ ' : '')}${esc(rv.title)}</div>
+            <div class="player-more-chip-meta">${rvFmt} ${esc(rv.duration || 'VIDEO')} • ${esc(rv.publishedText || '')}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openInAppPlayer({ videoId, title, creatorName, externalUrl, creatorId, duration = '', startAudioOnly = false, isQueueMode = false, startSeconds = 0 }) {
       if (!videoId) {
         window.open(externalUrl, '_blank', 'noopener,noreferrer');
         return;
       }
-      markVideoAndCreatorWatched(creatorId, videoId);
+      const creator = creatorId
+        ? appState.creators.find((c) => c.id === creatorId)
+        : appState.creators.find((c) => c.video?.videoId === videoId || (c.recentVideos || []).some((rv) => rv.videoId === videoId));
+      const resolvedCreatorId = creatorId || creator?.id || '';
+      const resolvedCreatorName = creatorName || creator?.name || '';
+      const resolvedUrl = externalUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
 
-      const creator = creatorId ? appState.creators.find((c) => c.id === creatorId) : null;
+      markVideoAndCreatorWatched(resolvedCreatorId, videoId, false);
+      recordWatchHistory({
+        creatorId: resolvedCreatorId,
+        creatorName: resolvedCreatorName,
+        videoId,
+        title,
+        url: resolvedUrl,
+        duration: duration || creator?.video?.duration || ''
+      });
+
       const prefSpeed = Number(creator?.playbackSpeed || 1);
 
       const backdrop = document.getElementById('playerModal');
       const card = document.getElementById('playerModalCard');
       const audioBtn = document.getElementById('toggleAudioOnlyBtn');
       const theaterBtn = document.getElementById('toggleTheaterBtn');
+      const shareBtn = document.getElementById('playerShareBtn');
 
-      appState.playerState.currentCreatorId = creatorId || '';
+      appState.playerState.currentCreatorId = resolvedCreatorId;
       appState.playerState.currentVideoId = videoId;
       appState.playerState.isQueuePlaying = Boolean(isQueueMode);
       appState.playerState.isAudioOnly = Boolean(startAudioOnly);
@@ -5382,13 +5807,19 @@
       backdrop.classList.toggle('is-theater', appState.playerState.isTheater);
       theaterBtn.classList.toggle('active', appState.playerState.isTheater);
 
+      if (shareBtn) {
+        shareBtn.dataset.title = title || 'Watch Video';
+        shareBtn.dataset.creatorName = resolvedCreatorName;
+        shareBtn.dataset.url = resolvedUrl;
+      }
+
       document.getElementById('playerModalTitle').textContent = title || 'Watch Video';
       document.getElementById('audioOnlyTitle').textContent = `🎧 Listening: ${title || 'Audio Stream'}`;
       const speedNote = prefSpeed > 1 ? ` • Preferred Speed: ${prefSpeed}x` : '';
-      document.getElementById('playerSubMeta').textContent = creatorName
-        ? `${creatorName} • Playing inside CreatorPulse${speedNote}`
+      document.getElementById('playerSubMeta').textContent = resolvedCreatorName
+        ? `${resolvedCreatorName} • Playing inside CreatorPulse${speedNote}`
         : `Playing inside CreatorPulse${speedNote}`;
-      document.getElementById('playerExternalLink').href = externalUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+      document.getElementById('playerExternalLink').href = resolvedUrl;
 
       const originParam = window.location.origin && window.location.origin.startsWith('http')
         ? `&origin=${encodeURIComponent(window.location.origin)}`
@@ -5397,27 +5828,10 @@
       document.getElementById('embeddedPlayerFrame').src =
         `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0${startParam}${originParam}`;
 
+      renderPlayerMoreFromCreator(creator, videoId);
       updateQueuePlayerControls();
       clearPlayerSleepTimer();
       backdrop.classList.add('open');
-    }
-
-    function playNextInQueue() {
-      const idx = appState.watchQueue.findIndex((q) => q.videoId === appState.playerState.currentVideoId);
-      if (idx < 0 || idx >= appState.watchQueue.length - 1) {
-        showToast('Reached the end of your Watch Queue');
-        return;
-      }
-      const nextItem = appState.watchQueue[idx + 1];
-      openInAppPlayer({
-        videoId: nextItem.videoId,
-        title: nextItem.title,
-        creatorName: nextItem.creatorName,
-        externalUrl: nextItem.url,
-        creatorId: nextItem.creatorId,
-        startAudioOnly: appState.playerState.isAudioOnly,
-        isQueueMode: true
-      });
       renderGrid();
     }
 
@@ -5626,19 +6040,115 @@
       `;
     }
 
-    function renderDurationFilterBar() {
-      document.querySelectorAll('.dur-pill').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.duration === appState.durationFilter);
+    function renderCreatorAvatarBar() {
+      const bar = document.getElementById('creatorAvatarBar');
+      if (!bar) return;
+
+      if (appState.creators.length === 0) {
+        bar.innerHTML = '';
+        return;
+      }
+
+      const sorted = [...appState.creators].sort((a, b) => {
+        const aLive = normalizeFormat(a) === 'live' ? 1 : 0;
+        const bLive = normalizeFormat(b) === 'live' ? 1 : 0;
+        if (aLive !== bLive) return bLive - aLive;
+        const aWatched = appState.watched[a.id] ? 1 : 0;
+        const bWatched = appState.watched[b.id] ? 1 : 0;
+        if (aWatched !== bWatched) return aWatched - bWatched;
+        return String(a.name || '').localeCompare(String(b.name || ''));
       });
+
+      bar.innerHTML = `
+        <button
+          type="button"
+          class="avatar-strip-item ${!appState.selectedCreatorId ? 'active' : ''}"
+          data-action="select-avatar-creator"
+          data-id=""
+          title="Show all creators"
+        >
+          <div class="avatar-strip-ring" style="background: var(--bg-pill); border-color: var(--border-strong);">ALL</div>
+          <span class="avatar-strip-name">All (${appState.creators.length})</span>
+        </button>
+        ${sorted.map((c) => {
+          const isSelected = appState.selectedCreatorId === c.id;
+          const isLive = normalizeFormat(c) === 'live';
+          const isWatched = Boolean(appState.watched[c.id]);
+          const ringClass = isLive ? 'is-live-ring' : (isWatched ? 'is-watched-ring' : 'has-unwatched');
+          return `
+            <button
+              type="button"
+              class="avatar-strip-item ${ringClass} ${isSelected ? 'active' : ''}"
+              data-action="select-avatar-creator"
+              data-id="${esc(c.id)}"
+              title="${esc(c.name)}${isWatched ? ' (Watched — tap to view anyway)' : ''}"
+            >
+              <div class="avatar-strip-ring" style="background: ${esc(c.color || '#2563eb')};">
+                ${c.avatarUrl
+                  ? `<img src="${esc(c.avatarUrl)}" alt="${esc(c.name)}" onerror="this.style.display='none'" />`
+                  : esc(getInitials(c.name))}
+              </div>
+              <span class="avatar-strip-name">${esc(c.name)}</span>
+            </button>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderHistoryDrawer() {
+      const badge = document.getElementById('historyCountBadge');
+      const listEl = document.getElementById('historyDrawerList');
+      const summaryEl = document.getElementById('historySummaryText');
+      if (badge) badge.textContent = appState.watchHistory.length;
+      if (!listEl) return;
+
+      const q = appState.historySearch.trim().toLowerCase();
+      const filtered = q
+        ? appState.watchHistory.filter((h) => `${h.title} ${h.creatorName}`.toLowerCase().includes(q))
+        : appState.watchHistory;
+
+      if (summaryEl) {
+        summaryEl.textContent = appState.watchHistory.length === 0
+          ? 'Every video you play from CreatorPulse is logged here for easy rewatching or sharing.'
+          : `${appState.watchHistory.length} ${appState.watchHistory.length === 1 ? 'video' : 'videos'} in your Watch History`;
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-secondary); text-align: center; padding: 28px 10px;">${appState.watchHistory.length === 0 ? 'No videos watched yet. Play any video from your dashboard and it will appear here!' : 'No watch history items match your search.'}</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => `
+        <div class="queue-item">
+          <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center;">
+            <span style="font-size: 0.74rem; font-weight: 700; color: #7dd3fc;">${esc(item.creatorName)}${item.duration ? ' • ' + esc(item.duration) : ''}</span>
+            <span style="font-size: 0.69rem; color: var(--text-muted); margin-left: auto;">${esc(timeAgo(new Date(item.watchedAt).toISOString()))}</span>
+            <button type="button" class="mini-btn remove-btn" data-action="remove-history-item" data-history-id="${esc(item.id)}" title="Remove from history">&times;</button>
+          </div>
+          <div style="font-size: 0.83rem; font-weight: 700; line-height: 1.35;">${esc(item.title)}</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px;">
+            ${item.videoId ? `<button type="button" class="btn btn-primary" data-action="open-inapp-player" data-id="${esc(item.creatorId)}" data-creator-name="${esc(item.creatorName)}" data-video-id="${esc(item.videoId)}" data-title="${esc(item.title)}" data-duration="${esc(item.duration)}" data-url="${esc(item.url)}" style="padding: 5px 10px; font-size: 0.75rem;">&#9654; Rewatch</button>` : ''}
+            <button type="button" class="btn btn-secondary" data-action="share-video" data-title="${esc(item.title)}" data-creator-name="${esc(item.creatorName)}" data-url="${esc(item.url)}" style="padding: 5px 10px; font-size: 0.75rem;">&#128228; Share</button>
+            <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.75rem;">YouTube &#8599;</a>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderRoutineBar() {
       document.querySelectorAll('.routine-pill[data-routine]').forEach((btn) => {
-        if (btn.dataset.routine === 'reset') {
+        const r = btn.dataset.routine;
+        if (r === 'reset') {
           btn.style.display = appState.activeRoutine ? 'inline-flex' : 'none';
         } else {
-          btn.classList.toggle('active', btn.dataset.routine === appState.activeRoutine);
+          btn.classList.toggle('active', appState.activeRoutine === r);
         }
+      });
+    }
+
+    function renderDurationFilterBar() {
+      document.querySelectorAll('.dur-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.duration === appState.durationFilter);
       });
     }
 
@@ -5648,22 +6158,24 @@
       const summaryEl = document.getElementById('queueSummaryText');
       const playAllBtn = document.getElementById('playAllQueueBtn');
       if (badge) badge.textContent = appState.watchQueue.length;
-      if (!listEl) return;
+      if (playAllBtn) playAllBtn.style.display = appState.watchQueue.length > 0 ? 'inline-flex' : 'none';
 
-      if (appState.watchQueue.length === 0) {
-        if (summaryEl) summaryEl.textContent = 'Save videos from multiple creators to watch back-to-back tonight.';
-        if (playAllBtn) playAllBtn.style.display = 'none';
-        listEl.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-secondary); text-align: center; padding: 28px 10px;">Your Watch Later queue is empty. Tap <strong>+ Queue</strong> on any creator card (or <strong>+</strong> on any recent upload) to line up videos for tonight.</p>`;
-        return;
-      }
-
-      const totalSecs = appState.watchQueue.reduce((acc, q) => acc + parseFormattedDurationToSeconds(q.duration || ''), 0);
+      const totalSecs = appState.watchQueue.reduce(
+        (acc, q) => acc + parseFormattedDurationToSeconds(q.duration || ''),
+        0
+      );
       const runtimeStr = formatTotalRuntime(totalSecs);
       if (summaryEl) {
-        summaryEl.textContent = `${appState.watchQueue.length} ${appState.watchQueue.length === 1 ? 'video' : 'videos'} queued${runtimeStr ? ' • ' + runtimeStr : ''}`;
+        summaryEl.textContent =
+          appState.watchQueue.length === 0
+            ? 'Save videos from multiple creators to watch back-to-back tonight.'
+            : `${appState.watchQueue.length} ${appState.watchQueue.length === 1 ? 'video' : 'videos'} queued${runtimeStr ? ' • ' + runtimeStr : ''}`;
       }
-      if (playAllBtn) {
-        playAllBtn.style.display = 'inline-flex';
+
+      if (!listEl) return;
+      if (appState.watchQueue.length === 0) {
+        listEl.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-secondary); text-align: center; padding: 28px 10px;">Your Watch Later queue is empty. Tap <strong>+ Queue</strong> on any creator card to line up videos for tonight.</p>`;
+        return;
       }
 
       listEl.innerHTML = appState.watchQueue.map((item, idx) => `
@@ -5673,8 +6185,8 @@
             <button type="button" class="mini-btn remove-btn" data-action="remove-from-queue" data-video-id="${esc(item.videoId)}" title="Remove from queue">&times;</button>
           </div>
           <div style="font-size: 0.84rem; font-weight: 700; line-height: 1.35;">${esc(item.title)}</div>
-          <div style="display: flex; gap: 6px; margin-top: 2px;">
-            ${item.videoId ? `<button type="button" class="btn btn-primary" data-action="open-inapp-player" data-creator-name="${esc(item.creatorName)}" data-video-id="${esc(item.videoId)}" data-title="${esc(item.title)}" data-url="${esc(item.url)}" style="padding: 5px 10px; font-size: 0.76rem;">&#9654; Play in App</button>` : ''}
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px;">
+            ${item.videoId ? `<button type="button" class="btn btn-primary" data-action="open-inapp-player" data-id="${esc(item.creatorId)}" data-creator-name="${esc(item.creatorName)}" data-video-id="${esc(item.videoId)}" data-title="${esc(item.title)}" data-duration="${esc(item.duration || '')}" data-url="${esc(item.url)}" style="padding: 5px 10px; font-size: 0.76rem;">&#9654; Play Here</button>` : ''}
             <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.76rem;">YouTube &#8599;</a>
           </div>
         </div>
@@ -5687,11 +6199,12 @@
       renderLiveSpotlight();
       renderFreshStrip();
       renderTopicRadar();
+      renderCreatorAvatarBar();
       renderRoutineBar();
       renderCategoryBar();
       renderDurationFilterBar();
       renderQueueDrawer();
-
+      renderHistoryDrawer();
       const grid = document.getElementById('creatorsGrid');
       const emptyState = document.getElementById('emptyState');
       const watchedDrawerBar = document.getElementById('watchedDrawerBar');
@@ -5729,8 +6242,18 @@
       document.getElementById('countVideos').textContent = videosCount;
 
       const autoHideBtn = document.getElementById('autoHideWatchedBtn');
-      const isAutoHide = Boolean(appState.settings.autoHideWatched);
-      autoHideBtn.innerHTML = isAutoHide ? '&#128065; Auto-Hide Watched: On' : '&#128065; Auto-Hide Watched: Off';
+      const autoHideMode = getAutoHideMode();
+      const isAutoHide = autoHideMode !== 'off';
+      if (autoHideMode === 'smart') {
+        autoHideBtn.innerHTML = '&#128065; Auto-Hide: Smart';
+        autoHideBtn.title = 'Keeps creators visible while they still have unwatched recent uploads';
+      } else if (autoHideMode === 'latest') {
+        autoHideBtn.innerHTML = '&#128065; Auto-Hide: Latest';
+        autoHideBtn.title = 'Hides creators immediately after watching their newest upload';
+      } else {
+        autoHideBtn.innerHTML = '&#128065; Auto-Hide: Off';
+        autoHideBtn.title = 'Shows all watched and unwatched creators';
+      }
       autoHideBtn.classList.toggle('is-autohide-on', isAutoHide);
 
       const sortBtn = document.getElementById('sortOrderBtn');
@@ -5757,6 +6280,9 @@
       document.getElementById('searchClearBtn').classList.toggle('visible', query.length > 0);
 
       let list = activeCreators.filter((c) => {
+        if (appState.selectedCreatorId) {
+          return c.id === appState.selectedCreatorId;
+        }
         if (isCreatorMutedByKeyword(c)) return false;
         const isWatched = Boolean(appState.watched[c.id]);
         const fmt = normalizeFormat(c);
@@ -5784,6 +6310,11 @@
         }
         return true;
       });
+
+      if (appState.selectedCreatorId && list.length === 0) {
+        const picked = appState.creators.find((c) => c.id === appState.selectedCreatorId);
+        if (picked) list = [picked];
+      }
 
       if (mode === 'newest-first') {
         list = [...list].sort(compareCreatorsByNewest);
@@ -5899,31 +6430,9 @@
                   <button
                     type="button"
                     class="mini-btn"
-                    data-action="move-creator"
-                    data-dir="-1"
-                    data-id="${esc(c.id)}"
-                    ${isFirst ? 'disabled' : ''}
-                    title="Move earlier"
-                    aria-label="Move ${esc(c.name)} earlier"
-                  >&larr;</button>
-
-                  <button
-                    type="button"
-                    class="mini-btn"
-                    data-action="move-creator"
-                    data-dir="1"
-                    data-id="${esc(c.id)}"
-                    ${isLast ? 'disabled' : ''}
-                    title="Move later"
-                    aria-label="Move ${esc(c.name)} later"
-                  >&rarr;</button>
-
-                  <button
-                    type="button"
-                    class="mini-btn"
                     data-action="sync-single-creator"
                     data-id="${esc(c.id)}"
-                    title="Sync only ${esc(c.name)} (~3 API units)"
+                    title="Sync only ${esc(c.name)} (saves API quota)"
                     aria-label="Sync ${esc(c.name)}"
                   >&#8635;</button>
 
@@ -5932,9 +6441,20 @@
                     class="mini-btn"
                     data-action="open-edit-modal"
                     data-id="${esc(c.id)}"
-                    title="Edit topic tag, custom title, speed &amp; note"
+                    title="Edit custom title, speed, topic tag &amp; note"
                     aria-label="Edit ${esc(c.name)}"
                   >&#9998;</button>
+
+                  <button
+                    type="button"
+                    class="mini-btn"
+                    data-action="share-video"
+                    data-title="${esc(displayTitle)}"
+                    data-creator-name="${esc(c.name)}"
+                    data-url="${esc(primaryUrl)}"
+                    title="Share this video"
+                    aria-label="Share ${esc(displayTitle)}"
+                  >&#128228;</button>
 
                   <button
                     type="button"
@@ -6239,6 +6759,11 @@
         return;
       }
 
+      if (e.target.id === 'historyDrawerBackdrop') {
+        document.getElementById('historyDrawerBackdrop').classList.remove('open');
+        return;
+      }
+
       if (e.target.classList.contains('modal-backdrop')) {
         closeAllModals();
         return;
@@ -6403,14 +6928,49 @@
         renderGrid();
         showToast(count > 0 ? `Marked ${count} fresh uploads as watched` : 'No unwatched fresh uploads');
       } else if (action === 'toggle-autohide-watched') {
-        appState.settings.autoHideWatched = !appState.settings.autoHideWatched;
+        const modes = ['smart', 'latest', 'off'];
+        const cur = getAutoHideMode();
+        const next = modes[(modes.indexOf(cur) + 1) % modes.length];
+        appState.settings.autoHideMode = next;
+        appState.settings.autoHideWatched = next !== 'off';
         persistSettings();
         renderGrid();
-        showToast(
-          appState.settings.autoHideWatched
-            ? 'Auto-Hide Watched enabled (reappears on new upload)'
-            : 'Showing all watched & unwatched cards'
-        );
+        if (next === 'smart') {
+          showToast('👁 Smart Auto-Hide: Creators stay visible while they have other unwatched recent uploads');
+        } else if (next === 'latest') {
+          showToast('👁 Auto-Hide Latest: Hides creators right after watching their newest video');
+        } else {
+          showToast('👁 Auto-Hide Off: Showing all watched & unwatched cards');
+        }
+      } else if (action === 'select-avatar-creator') {
+        const pickedId = id || '';
+        appState.selectedCreatorId = appState.selectedCreatorId === pickedId ? '' : pickedId;
+        if (appState.selectedCreatorId) {
+          appState.expandedRecentIds.add(appState.selectedCreatorId);
+        }
+        renderGrid();
+      } else if (action === 'share-video') {
+        e.stopPropagation();
+        shareVideoLink({
+          title: actionEl.dataset.title,
+          creatorName: actionEl.dataset.creatorName,
+          url: actionEl.dataset.url
+        });
+      } else if (action === 'open-history-drawer') {
+        renderHistoryDrawer();
+        document.getElementById('historyDrawerBackdrop').classList.add('open');
+      } else if (action === 'close-history-drawer') {
+        document.getElementById('historyDrawerBackdrop').classList.remove('open');
+      } else if (action === 'remove-history-item') {
+        const hId = actionEl.dataset.historyId;
+        appState.watchHistory = appState.watchHistory.filter((h) => h.id !== hId);
+        persistHistory();
+        renderHistoryDrawer();
+      } else if (action === 'clear-history') {
+        appState.watchHistory = [];
+        persistHistory();
+        renderHistoryDrawer();
+        showToast('Watch History cleared');
       } else if (action === 'set-category') {
         appState.categoryFilter = actionEl.dataset.category || 'all';
         appState.activeRoutine = '';
@@ -6622,6 +7182,7 @@
         appState.filter = 'all';
         appState.categoryFilter = 'all';
         appState.durationFilter = 'all';
+        appState.selectedCreatorId = '';
         appState.radarTopicFilter = '';
         appState.activeRoutine = '';
         appState.search = '';
@@ -6686,7 +7247,17 @@
         renderGrid();
       } else if (action === 'open-video' && id) {
         const creator = appState.creators.find((c) => c.id === id);
-        markVideoAndCreatorWatched(id, creator?.video?.videoId);
+        markVideoAndCreatorWatched(id, creator?.video?.videoId, false);
+        if (creator) {
+          recordWatchHistory({
+            creatorId: creator.id,
+            creatorName: creator.name,
+            videoId: creator.video?.videoId || '',
+            title: creator.customVideoTitle || creator.video?.title || creator.name,
+            url: getPrimaryVideoUrl(creator),
+            duration: creator.video?.duration || ''
+          });
+        }
         setTimeout(() => renderGrid(), 120);
       } else if (action === 'remove-creator' && id) {
         const removed = appState.creators.find((c) => c.id === id);
@@ -6771,6 +7342,12 @@
     document.getElementById('searchInput').addEventListener('input', (e) => {
       appState.search = e.target.value;
       renderGrid();
+    });
+
+    // Watch History search listener
+    document.getElementById('historySearchInput').addEventListener('input', (e) => {
+      appState.historySearch = e.target.value;
+      renderHistoryDrawer();
     });
 
     // Edit Channel Tag, Custom Title, Speed & Note Submission
