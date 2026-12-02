@@ -2621,7 +2621,7 @@
         <button type="button" id="headerSoundBadge" class="btn btn-secondary sound-badge-btn" data-action="toggle-sound-alert" title="Toggle live stream sound chime">
           &#128263; Sound Off
         </button>
-        <button type="button" class="btn btn-secondary" data-action="export-updated-html" title="Download index.html with your current channels, favorites, and order baked in">
+        <button type="button" class="btn btn-secondary" data-action="export-updated-html" title="Download lightweight index.html with your current channels, favorites, and order baked in">
           &#11015; Export index.html
         </button>
         <button type="button" class="btn btn-primary" data-action="open-add-modal">+ Add Channel</button>
@@ -4935,6 +4935,16 @@
       }
 
       /* -------------------- Export Updated Single-File index.html & JSON Backup -------------------- */
+      function slimRecentItemForExport(item) {
+        return {
+          videoId: item.videoId || '',
+          title: item.title || '',
+          publishedAt: item.publishedAt || '',
+          format: item.format || 'video',
+          duration: item.duration || ''
+        };
+      }
+
       function exportUpdatedHtml() {
         const cleanCreators = appState.creators.map((c) => ({
           id: c.id,
@@ -4949,8 +4959,12 @@
           playbackSpeed: Number(c.playbackSpeed || 1),
           isFavorite: Boolean(c.isFavorite),
           lastCheckedAt: 0,
-          recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos.slice(0, 3) : [],
-          recentShorts: Array.isArray(c.recentShorts) ? c.recentShorts.slice(0, 3) : [],
+          recentVideos: Array.isArray(c.recentVideos)
+            ? c.recentVideos.slice(0, 3).map(slimRecentItemForExport)
+            : [],
+          recentShorts: Array.isArray(c.recentShorts)
+            ? c.recentShorts.slice(0, 3).map(slimRecentItemForExport)
+            : [],
           video: {
             videoId: c.video?.videoId || '',
             title: c.video?.title || `Latest Videos — ${c.name}`,
@@ -4960,12 +4974,11 @@
             publishedText: c.video?.publishedText || 'Newest upload',
             duration: c.video?.duration || '',
             views: c.video?.views || '',
-            thumbnailUrl: c.video?.thumbnailUrl || '',
-            description: c.video?.description || ''
+            thumbnailUrl: c.video?.thumbnailUrl || ''
           }
         }));
 
-        const serialized = JSON.stringify(cleanCreators, null, 6)
+        const serialized = JSON.stringify(cleanCreators, null, 2)
           .split('\n')
           .map((line, idx) => (idx === 0 ? line : '      ' + line))
           .join('\n');
@@ -4991,7 +5004,7 @@
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('Exported index.html! Upload it to GitHub to update everywhere.');
+        showToast('Exported lightweight index.html! Fast to commit on GitHub.');
       }
 
       function exportJsonBackup() {
