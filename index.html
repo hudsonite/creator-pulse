@@ -341,6 +341,79 @@
       box-shadow: 0 4px 14px rgba(56, 189, 248, 0.16);
     }
 
+    .space-add-btn {
+      border-style: dashed;
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .space-delete-x {
+      margin-left: 4px;
+      padding: 0 4px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #fda4af;
+      background: rgba(255, 42, 75, 0.16);
+    }
+
+    .space-delete-x:hover {
+      background: rgba(255, 42, 75, 0.35);
+      color: #ffffff;
+    }
+
+    /* -------------------- Channel Activity Heatmap -------------------- */
+    .heatmap-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 14, 20, 0.65);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .heatmap-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .heatmap-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .heatmap-day-cell {
+      padding: 6px 4px;
+      border-radius: 8px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .heatmap-day-cell.heat-1 {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+
+    .heatmap-day-cell.heat-2 {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .heatmap-day-cell.heat-3 {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.32), rgba(245, 158, 11, 0.28));
+      border-color: rgba(249, 115, 22, 0.7);
+    }
+
     /* -------------------- LIVE NOW Spotlight Banner -------------------- */
     .live-spotlight-banner {
       display: none;
@@ -1091,8 +1164,41 @@
     }
 
     .creator-card.is-breakout {
-      border-color: rgba(249, 115, 22, 0.55);
-      box-shadow: 0 12px 32px -10px rgba(249, 115, 22, 0.24);
+      border-color: rgba(249, 115, 22, 0.85);
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.12) 0%, var(--bg-card) 34%);
+      box-shadow: 0 14px 36px -8px rgba(249, 115, 22, 0.38), 0 0 0 1px rgba(249, 115, 22, 0.32);
+    }
+
+    .creator-card.is-breakout:hover {
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.17) 0%, var(--bg-card-hover) 36%);
+      border-color: #fb923c;
+    }
+
+    .breakout-corner-ribbon {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.55);
+      z-index: 2;
+    }
+
+    .like-ratio-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.42);
     }
 
     .creator-card.is-favorite {
@@ -2301,6 +2407,47 @@
       text-decoration: underline;
     }
 
+    .player-comments-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 14, 20, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .player-comments-box.visible {
+      display: flex;
+    }
+
+    .comment-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.77rem;
+      line-height: 1.45;
+    }
+
+    .comment-ts-btn {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin: 0 2px;
+    }
+
+    .player-modal-backdrop.is-minimized .player-comments-box {
+      display: none !important;
+    }
+
     .player-pin-bar {
       display: flex;
       flex-wrap: wrap;
@@ -2725,6 +2872,7 @@
 
           <select id="sortSelect" class="sort-select" aria-label="Sort creators">
             <option value="newest">Sort: &#127381; Newest Upload</option>
+            <option value="vph">Sort: &#9889; Views / Hour (Velocity)</option>
             <option value="breakout">Sort: &#128293; Breakout Ratio</option>
             <option value="custom">Sort: Custom Order</option>
             <option value="favorites">Sort: &#9733; Favorites First</option>
@@ -2982,8 +3130,20 @@
           <button type="button" id="toggleTheaterBtn" class="player-mode-btn" data-action="toggle-theater-mode" title="Expand to full-screen theater view">
             &#9974; Theater
           </button>
+          <button type="button" class="player-mode-btn" data-action="skip-player-time" data-delta="-15" title="Rewind 15 seconds">
+            &#9194; -15s
+          </button>
+          <button type="button" class="player-mode-btn" data-action="skip-player-time" data-delta="30" title="Skip sponsor or ad read (+30s)">
+            &#9193; +30s
+          </button>
+          <button type="button" class="player-mode-btn" data-action="skip-player-time" data-delta="60" title="Skip sponsor or ad read (+60s)">
+            &#9193; +60s
+          </button>
           <button type="button" id="togglePlayerDescBtn" class="player-mode-btn" data-action="toggle-player-desc" title="Show video description and links">
             &#8505; Desc
+          </button>
+          <button type="button" id="togglePlayerCommentsBtn" class="player-mode-btn" data-action="toggle-player-comments" title="Load top 5 most-liked comments (1 API unit)">
+            &#128172; Comments
           </button>
           <button type="button" id="playerShareBtn" class="player-mode-btn" data-action="share-current-player" title="Share this video">
             &#128228; Share
@@ -3018,6 +3178,8 @@
       <div id="playerChaptersBox" class="player-chapters-box" aria-label="Video chapters"></div>
       <!-- Expandable Video Description -->
       <div id="playerDescBox" class="player-desc-box"></div>
+      <!-- On-Demand Top 5 Comments Peek -->
+      <div id="playerCommentsBox" class="player-comments-box" aria-label="Top video comments"></div>
       <!-- Quick Timestamp & Key-Takeaway Bookmark Pin Bar -->
       <div class="player-pin-bar">
         <input type="text" id="pinTimestampInput" class="form-input" style="width: 82px; padding: 6px 8px; font-size: 0.78rem;" placeholder="12:30" aria-label="Timestamp" />
@@ -3084,6 +3246,34 @@
         <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close triage">&times;</button>
       </div>
       <div id="triageCardContainer"></div>
+    </div>
+  </div>
+
+  <!-- Custom Space / Smart Folder Modal -->
+  <div id="customSpaceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customSpaceModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="customSpaceModalTitle">&#128193; New Custom Space / Folder</h2>
+        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="customSpaceForm">
+        <div class="form-group">
+          <label for="customSpaceEmojiInput">Icon / Emoji</label>
+          <input type="text" id="customSpaceEmojiInput" class="form-input" value="&#9749;" maxlength="4" style="width: 84px;" />
+        </div>
+        <div class="form-group">
+          <label for="customSpaceNameInput">Space Name</label>
+          <input type="text" id="customSpaceNameInput" class="form-input" placeholder="e.g., Morning Coffee, Trip Planning, Weekend Projects" required />
+        </div>
+        <div class="form-group">
+          <label>Select Channels to Include</label>
+          <div id="customSpaceCreatorsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; max-height: 220px; overflow-y: auto; padding: 10px; border-radius: var(--radius-sm); background: var(--bg-base); border: 1px solid var(--border-subtle);"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-action="close-modals">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Space</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -3179,6 +3369,7 @@
         SNOOZED: 'creatorpulse_snoozed_v5',
         BOOKMARKS: 'creatorpulse_bookmarks_v5',
         REMINDERS: 'creatorpulse_reminders_v5',
+        CUSTOM_SPACES: 'creatorpulse_spaces_v5',
         SETTINGS: 'creatorpulse_settings_v5',
         QUOTA: 'creatorpulse_quota_v5'
       };
@@ -3209,6 +3400,9 @@
             publishedText: 'Newest upload',
             duration: '14:20',
             views: '1.1K views',
+            viewCountNum: 1100,
+            likes: '94',
+            likeCountNum: 94,
             thumbnailUrl: ''
           }
         },
@@ -3233,6 +3427,9 @@
             publishedText: '2 days ago',
             duration: '18:45',
             views: '14K views',
+            viewCountNum: 14000,
+            likes: '890',
+            likeCountNum: 890,
             thumbnailUrl: ''
           }
         },
@@ -3257,6 +3454,9 @@
             publishedText: '3 days ago',
             duration: '0:48',
             views: '6.8K views',
+            viewCountNum: 6800,
+            likes: '410',
+            likeCountNum: 410,
             thumbnailUrl: ''
           }
         },
@@ -3281,6 +3481,9 @@
             publishedText: '3 days ago',
             duration: '11:32',
             views: '22K views',
+            viewCountNum: 22000,
+            likes: '980',
+            likeCountNum: 980,
             thumbnailUrl: ''
           }
         },
@@ -3305,6 +3508,9 @@
             publishedText: '4 days ago',
             duration: '29:15',
             views: '310K views',
+            viewCountNum: 310000,
+            likes: '16.5K',
+            likeCountNum: 16500,
             thumbnailUrl: ''
           }
         },
@@ -3329,6 +3535,9 @@
             publishedText: '5 days ago',
             duration: '34:10',
             views: '1.4M views',
+            viewCountNum: 1400000,
+            likes: '68K',
+            likeCountNum: 68000,
             thumbnailUrl: ''
           }
         },
@@ -3353,6 +3562,9 @@
             publishedText: 'Live / Recent Stream',
             duration: 'LIVE',
             views: '18K views',
+            viewCountNum: 18000,
+            likes: '1.2K',
+            likeCountNum: 1200,
             thumbnailUrl: ''
           }
         },
@@ -3377,6 +3589,9 @@
             publishedText: '6 days ago',
             duration: '16:50',
             views: '145K views',
+            viewCountNum: 145000,
+            likes: '6.4K',
+            likeCountNum: 6400,
             thumbnailUrl: ''
           }
         },
@@ -3401,6 +3616,9 @@
             publishedText: '1 week ago',
             duration: '13:40',
             views: '260K views',
+            viewCountNum: 260000,
+            likes: '11.2K',
+            likeCountNum: 11200,
             thumbnailUrl: ''
           }
         },
@@ -3425,6 +3643,9 @@
             publishedText: '1 week ago',
             duration: '21:08',
             views: '88K views',
+            viewCountNum: 88000,
+            likes: '4.6K',
+            likeCountNum: 4600,
             thumbnailUrl: ''
           }
         },
@@ -3449,6 +3670,9 @@
             publishedText: '1 week ago',
             duration: '9:54',
             views: '490K views',
+            viewCountNum: 490000,
+            likes: '27K',
+            likeCountNum: 27000,
             thumbnailUrl: ''
           }
         },
@@ -3473,6 +3697,9 @@
             publishedText: '1 week ago',
             duration: '42:18',
             views: '6.2M views',
+            viewCountNum: 6200000,
+            likes: '340K',
+            likeCountNum: 340000,
             thumbnailUrl: ''
           }
         },
@@ -3497,6 +3724,9 @@
             publishedText: '1 week ago',
             duration: '27:45',
             views: '54K views',
+            viewCountNum: 54000,
+            likes: '3.2K',
+            likeCountNum: 3200,
             thumbnailUrl: ''
           }
         },
@@ -3521,6 +3751,9 @@
             publishedText: '1 week ago',
             duration: '0:55',
             views: '95K views',
+            viewCountNum: 95000,
+            likes: '5.8K',
+            likeCountNum: 5800,
             thumbnailUrl: ''
           }
         },
@@ -3546,6 +3779,9 @@
             publishedText: 'Scheduled Premiere',
             duration: 'PREMIERE',
             views: 'Premiere',
+            viewCountNum: 0,
+            likes: '',
+            likeCountNum: 0,
             thumbnailUrl: ''
           }
         }
@@ -3563,10 +3799,13 @@
         snoozed: {},
         bookmarks: {},
         reminders: {},
+        customSpaces: [],
+        commentsCache: {},
         settings: {
           apiKey: '',
           sortMode: 'newest',
           autoHideMode: 'latest',
+          autoHideMigratedV2: true,
           autoRefreshHours: 0,
           soundAlert: false,
           openInYouTubeApp: false,
@@ -3607,6 +3846,8 @@
           currentCreatorName: '',
           currentExternalUrl: '',
           currentDescription: '',
+          liveCurrentTime: 0,
+          openedAt: 0,
           sleepEndsAt: 0,
           sleepInterval: null
         },
@@ -3761,13 +4002,19 @@
         appState.snoozed = loadJSON(STORAGE_KEYS.SNOOZED, {});
         appState.bookmarks = loadJSON(STORAGE_KEYS.BOOKMARKS, {});
         appState.reminders = loadJSON(STORAGE_KEYS.REMINDERS, {});
+        appState.customSpaces = loadJSON(STORAGE_KEYS.CUSTOM_SPACES, []);
         const savedSettings = loadJSON(STORAGE_KEYS.SETTINGS, {});
+        let resolvedAutoHideMode =
+          savedSettings.autoHideMode ||
+          (savedSettings.autoHideWatched === false ? 'off' : 'latest');
+        if (!savedSettings.autoHideMigratedV2 && resolvedAutoHideMode === 'smart') {
+          resolvedAutoHideMode = 'latest';
+        }
         appState.settings = {
           apiKey: savedSettings.apiKey || '',
           sortMode: savedSettings.sortMode || 'newest',
-          autoHideMode:
-            savedSettings.autoHideMode ||
-            (savedSettings.autoHideWatched === false ? 'off' : 'latest'),
+          autoHideMode: resolvedAutoHideMode,
+          autoHideMigratedV2: true,
           autoRefreshHours:
             typeof savedSettings.autoRefreshHours === 'number'
               ? savedSettings.autoRefreshHours
@@ -3779,6 +4026,7 @@
           mutedKeywords: savedSettings.mutedKeywords || '',
           topMenuCollapsed: Boolean(savedSettings.topMenuCollapsed)
         };
+        persistSettings();
         appState.quota = loadJSON(STORAGE_KEYS.QUOTA, { dateKey: getPacificDateKey(), unitsUsed: 0 });
         pruneExpiredSnoozes();
       }
@@ -3814,6 +4062,10 @@
 
       function persistReminders() {
         saveJSON(STORAGE_KEYS.REMINDERS, appState.reminders);
+      }
+
+      function persistCustomSpaces() {
+        saveJSON(STORAGE_KEYS.CUSTOM_SPACES, appState.customSpaces);
       }
 
       function persistSettings() {
@@ -4207,6 +4459,98 @@
         return `${n} views`;
       }
 
+      function formatLikes(likeStr) {
+        const n = Number(likeStr);
+        if (!n || Number.isNaN(n)) return '';
+        if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+        if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+        return `${n}`;
+      }
+
+      function computeViewsPerHour(viewCountOrStr, publishedAtIso, format = 'video') {
+        if (format === 'upcoming' || !publishedAtIso) return { vph: 0, label: '', isHot: false };
+        const views =
+          typeof viewCountOrStr === 'number' && !Number.isNaN(viewCountOrStr) && viewCountOrStr > 0
+            ? viewCountOrStr
+            : parseCompactCount(viewCountOrStr);
+        const pubMs = Date.parse(publishedAtIso);
+        if (!views || Number.isNaN(pubMs)) return { vph: 0, label: '', isHot: false };
+        const hoursElapsed = Math.max(0.5, (Date.now() - pubMs) / 3600000);
+        const vph = views / hoursElapsed;
+
+        let label = '';
+        if (vph >= 1_000_000) label = `${(vph / 1_000_000).toFixed(1).replace(/\.0$/, '')}M/hr`;
+        else if (vph >= 1_000) label = `${(vph / 1_000).toFixed(1).replace(/\.0$/, '')}K/hr`;
+        else if (vph >= 10) label = `${Math.round(vph)}/hr`;
+        else if (vph >= 1) label = `${vph.toFixed(1)}/hr`;
+        else label = '<1/hr';
+
+        return { vph, label, isHot: vph >= 1000 };
+      }
+
+      function computeLikeRatioMetrics(viewCountOrStr, likeCountOrStr, format = 'video') {
+        if (format === 'upcoming') return { pct: 0, isHighQuality: false, label: '' };
+        const views =
+          typeof viewCountOrStr === 'number' && !Number.isNaN(viewCountOrStr) && viewCountOrStr > 0
+            ? viewCountOrStr
+            : parseCompactCount(viewCountOrStr);
+        const likes =
+          typeof likeCountOrStr === 'number' && !Number.isNaN(likeCountOrStr) && likeCountOrStr > 0
+            ? likeCountOrStr
+            : parseCompactCount(likeCountOrStr);
+        if (views < 500 || likes <= 0) return { pct: 0, isHighQuality: false, label: '' };
+        const pct = (likes / views) * 100;
+        const isHighQuality = pct >= 4.5;
+        return {
+          pct,
+          isHighQuality,
+          label: `${pct.toFixed(1)}% Likes`
+        };
+      }
+
+      function computeChannelActivityHeatmap(items) {
+        const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const dayCounts = [0, 0, 0, 0, 0, 0, 0];
+        const hourCounts = new Array(24).fill(0);
+        let validCount = 0;
+
+        (items || []).forEach((it) => {
+          const ms = Date.parse(it.publishedAt || '');
+          if (Number.isNaN(ms)) return;
+          const d = new Date(ms);
+          dayCounts[d.getDay()] += 1;
+          hourCounts[d.getHours()] += 1;
+          validCount += 1;
+        });
+
+        if (validCount < 2) return null;
+        const maxDayCount = Math.max(...dayCounts, 1);
+        const topDayIndices = dayCounts
+          .map((count, idx) => ({ count, idx }))
+          .filter((x) => x.count > 0)
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 2)
+          .map((x) => dayNames[x.idx]);
+
+        let peakHour = 0;
+        for (let h = 1; h < 24; h++) {
+          if (hourCounts[h] > hourCounts[peakHour]) peakHour = h;
+        }
+        const peakHourLabel = new Date(2026, 0, 1, peakHour, 0).toLocaleTimeString([], {
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+
+        return {
+          validCount,
+          dayNames,
+          dayCounts,
+          maxDayCount,
+          bestDaysText: topDayIndices.join(' & '),
+          peakHourLabel
+        };
+      }
+
       function formatSubscribers(subStr) {
         const n = Number(subStr);
         if (!n || Number.isNaN(n)) return '';
@@ -4421,6 +4765,8 @@
           c.video?.thumbnailUrl || (vidId ? `https://i.ytimg.com/vi/${vidId}/hqdefault.jpg` : '');
         const url = getPrimaryVideoUrl(c);
         const isQueued = Boolean(vidId && appState.watchQueue.some((q) => q.videoId === vidId));
+        const triageVph = computeViewsPerHour(c.video?.viewCountNum || c.video?.views, c.video?.publishedAt, fmt);
+        const triageLikes = c.video?.likes || formatLikes(c.video?.likeCountNum);
 
         if (counterEl) {
           counterEl.textContent = `Card ${appState.triageIndex + 1} of ${list.length} unwatched`;
@@ -4452,7 +4798,7 @@
                 ${esc(displayTitle)}
               </div>
               <div style="font-size: 0.76rem; color: var(--text-secondary);">
-                ${esc(c.video?.views || 'Newest upload')} • &#128337; ${esc(c.video?.publishedAt ? timeAgo(c.video.publishedAt) : (c.video?.publishedText || 'Recent'))}
+                ${esc(c.video?.views || 'Newest upload')}${triageLikes ? ` • &#128077; ${esc(triageLikes)}` : ''}${triageVph.label ? ` • &#9889; ${esc(triageVph.label)}` : ''} • &#128337; ${esc(c.video?.publishedAt ? timeAgo(c.video.publishedAt) : (c.video?.publishedText || 'Recent'))}
               </div>
             </div>
           </div>
@@ -4753,6 +5099,9 @@
               ? 'SOON'
               : dur.formatted,
           views: viewsText,
+          viewCountNum: Number(chosen.statistics?.viewCount || 0),
+          likes: formatLikes(chosen.statistics?.likeCount),
+          likeCountNum: Number(chosen.statistics?.likeCount || 0),
           thumbnailUrl: thumbUrl,
           description: chosen.snippet?.description || ''
         };
@@ -4847,6 +5196,8 @@
                   durationSecs: dur.seconds,
                   viewCountNum: Number(v.statistics?.viewCount || 0),
                   viewsText: formatViews(v.statistics?.viewCount) || '',
+                  likesText: formatLikes(v.statistics?.likeCount),
+                  likeCountNum: Number(v.statistics?.likeCount || 0),
                   thumbnailUrl: thumbs.high?.url || thumbs.medium?.url || thumbs.default?.url || '',
                   description: v.snippet?.description || ''
                 };
@@ -5018,6 +5369,9 @@
             publishedText: c.video?.publishedText || 'Newest upload',
             duration: c.video?.duration || '',
             views: c.video?.views || '',
+            viewCountNum: Number(c.video?.viewCountNum || 0),
+            likes: c.video?.likes || formatLikes(c.video?.likeCountNum),
+            likeCountNum: Number(c.video?.likeCountNum || 0),
             thumbnailUrl: c.video?.thumbnailUrl || ''
           }
         }));
@@ -5060,6 +5414,7 @@
           watchHistory: appState.watchHistory,
           snoozed: appState.snoozed,
           bookmarks: appState.bookmarks,
+          customSpaces: appState.customSpaces,
           settings: {
             ...appState.settings,
             apiKey: ''
@@ -5091,6 +5446,7 @@
             if (Array.isArray(parsed.watchHistory)) appState.watchHistory = parsed.watchHistory;
             if (parsed.snoozed && typeof parsed.snoozed === 'object') appState.snoozed = parsed.snoozed;
             if (parsed.bookmarks && typeof parsed.bookmarks === 'object') appState.bookmarks = parsed.bookmarks;
+            if (Array.isArray(parsed.customSpaces)) appState.customSpaces = parsed.customSpaces;
             if (parsed.settings && typeof parsed.settings === 'object') {
               const keepKey = appState.settings.apiKey;
               appState.settings = { ...appState.settings, ...parsed.settings, apiKey: keepKey };
@@ -5100,6 +5456,7 @@
             persistHistory();
             persistSnoozed();
             persistBookmarks();
+            persistCustomSpaces();
             persistSettings();
             updateTopMenuCollapsedUI();
             renderGrid();
@@ -5368,15 +5725,25 @@
           descBtn.style.display = resolvedDesc ? 'inline-flex' : 'none';
         }
 
+        const commentsBox = document.getElementById('playerCommentsBox');
+        const commentsBtn = document.getElementById('togglePlayerCommentsBtn');
+        if (commentsBox) {
+          commentsBox.classList.remove('visible');
+          commentsBox.innerHTML = '';
+        }
+        if (commentsBtn) {
+          commentsBtn.classList.remove('active');
+        }
+
+        appState.playerState.liveCurrentTime = Number(startSeconds || 0);
+        appState.playerState.openedAt = Date.now();
+
         const moreWrap = document.getElementById('playerMoreCreator');
         const moreList = document.getElementById('playerMoreList');
         const moreHeading = document.getElementById('playerMoreHeading');
         const moreChLink = document.getElementById('playerMoreChannelLink');
         if (creator && moreWrap && moreList) {
           const allRecent = [
-            ...(creator.video?.videoId
-              ? [{ videoId: creator.video.videoId, title: creator.video.title, format: normalizeFormat(creator), duration: creator.video.duration }]
-              : []),
             ...(Array.isArray(creator.recentVideos) ? creator.recentVideos : []),
             ...(Array.isArray(creator.recentShorts) ? creator.recentShorts : [])
           ];
@@ -5424,9 +5791,143 @@
         }
 
         const startParam = startSeconds > 0 ? `&start=${Math.floor(startSeconds)}` : '';
-        document.getElementById('embeddedPlayerFrame').src =
-          `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0${startParam}`;
+        const originParam =
+          window.location.origin && window.location.origin.startsWith('http')
+            ? `&origin=${encodeURIComponent(window.location.origin)}`
+            : '';
+        const frameEl = document.getElementById('embeddedPlayerFrame');
+        frameEl.src =
+          `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&enablejsapi=1${originParam}${startParam}`;
+        frameEl.onload = () => {
+          try {
+            frameEl.contentWindow?.postMessage(JSON.stringify({ event: 'listening' }), '*');
+          } catch {}
+        };
         backdrop.classList.add('open');
+      }
+
+      function seekPlayerToSeconds(targetSeconds) {
+        const safeSec = Math.max(0, Math.floor(Number(targetSeconds || 0)));
+        appState.playerState.liveCurrentTime = safeSec;
+        appState.playerState.openedAt = Date.now();
+        const frameEl = document.getElementById('embeddedPlayerFrame');
+        if (!frameEl || !appState.playerState.currentVideoId) return;
+        try {
+          frameEl.contentWindow?.postMessage(
+            JSON.stringify({ event: 'command', func: 'seekTo', args: [safeSec, true] }),
+            '*'
+          );
+          frameEl.contentWindow?.postMessage(
+            JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+            '*'
+          );
+        } catch {
+          frameEl.src = `https://www.youtube.com/embed/${encodeURIComponent(appState.playerState.currentVideoId)}?autoplay=1&rel=0&enablejsapi=1&start=${safeSec}`;
+        }
+      }
+
+      function seekPlayerRelative(deltaSeconds) {
+        const estimated =
+          appState.playerState.liveCurrentTime > 0
+            ? appState.playerState.liveCurrentTime
+            : Math.max(0, Math.floor((Date.now() - (appState.playerState.openedAt || Date.now())) / 1000));
+        const target = Math.max(0, estimated + Number(deltaSeconds || 0));
+        seekPlayerToSeconds(target);
+        showToast(deltaSeconds > 0 ? `⏩ Skipped +${deltaSeconds}s` : `⏪ Rewound ${Math.abs(deltaSeconds)}s`);
+      }
+
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'string') return;
+        if (!String(e.origin || '').includes('youtube.com')) return;
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.event === 'infoDelivery' && msg.info && typeof msg.info.currentTime === 'number') {
+            appState.playerState.liveCurrentTime = msg.info.currentTime;
+          }
+        } catch {}
+      });
+
+      function linkifyCommentTimestamps(text) {
+        return esc(text).replace(/\b((?:\d{1,2}:)?\d{1,2}:\d{2})\b/g, (match) => {
+          const secs = parseFormattedDurationToSeconds(match);
+          return `<button type="button" class="comment-ts-btn" data-action="seek-player-chapter" data-secs="${secs}">${match}</button>`;
+        });
+      }
+
+      async function toggleAndLoadPlayerComments() {
+        const box = document.getElementById('playerCommentsBox');
+        const btn = document.getElementById('togglePlayerCommentsBtn');
+        const vidId = appState.playerState.currentVideoId;
+        if (!box || !vidId) return;
+
+        const opening = !box.classList.contains('visible');
+        box.classList.toggle('visible', opening);
+        if (btn) btn.classList.toggle('active', opening);
+        if (!opening) return;
+
+        if (!hasActiveApiKey()) {
+          box.innerHTML = `<div style="font-size: 0.78rem; color: var(--text-secondary);">Add your YouTube API key in <strong>⚙ API &amp; Alerts</strong> to peek at the Top 5 comments (uses just 1 API unit).</div>`;
+          return;
+        }
+
+        if (appState.commentsCache[vidId]) {
+          renderPlayerComments(vidId);
+          return;
+        }
+
+        box.innerHTML = `<div style="font-size: 0.78rem; color: #7dd3fc;">Loading Top 5 most-liked comments (1 API unit)...</div>`;
+        try {
+          const data = await ytFetch(
+            'commentThreads',
+            {
+              part: 'snippet',
+              videoId: vidId,
+              order: 'relevance',
+              maxResults: 5,
+              textFormat: 'plainText'
+            },
+            appState.settings.apiKey.trim()
+          );
+          recordQuotaUnits(1);
+          const list = (data.items || []).map((item) => {
+            const top = item.snippet?.topLevelComment?.snippet || {};
+            return {
+              author: top.authorDisplayName || 'Viewer',
+              text: top.textDisplay || '',
+              likes: Number(top.likeCount || 0),
+              publishedAt: top.publishedAt || ''
+            };
+          });
+          appState.commentsCache[vidId] = list;
+          renderPlayerComments(vidId);
+        } catch (err) {
+          box.innerHTML = `<div style="font-size: 0.78rem; color: #fda4af;">Unable to load comments: ${esc(err.message)}</div>`;
+        }
+      }
+
+      function renderPlayerComments(vidId) {
+        const box = document.getElementById('playerCommentsBox');
+        if (!box) return;
+        const comments = appState.commentsCache[vidId] || [];
+        if (comments.length === 0) {
+          box.innerHTML = `<div style="font-size: 0.78rem; color: var(--text-secondary);">No top comments available for this video.</div>`;
+          return;
+        }
+        box.innerHTML =
+          `<div style="font-size: 0.73rem; font-weight: 800; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.04em;">&#128172; Top ${comments.length} Comments (Click any timestamp to jump)</div>` +
+          comments
+            .map(
+              (cm) => `
+              <div class="comment-item">
+                <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 4px;">
+                  <strong style="color: var(--text-primary);">${esc(cm.author)}</strong>
+                  <span>&#128077; ${esc(formatLikes(cm.likes) || '0')} ${cm.publishedAt ? `• ${esc(timeAgo(cm.publishedAt))}` : ''}</span>
+                </div>
+                <div style="color: var(--text-primary); word-break: break-word;">${linkifyCommentTimestamps(cm.text).replace(/\n/g, '<br/>')}</div>
+              </div>
+            `
+            )
+            .join('');
       }
 
       function closePlayerModal() {
@@ -5474,6 +5975,10 @@
 
       function matchesActiveSpace(creator) {
         if (!appState.activeSpace || appState.activeSpace === 'all') return true;
+        const customSp = appState.customSpaces.find((s) => s.id === appState.activeSpace);
+        if (customSp) {
+          return Array.isArray(customSp.creatorIds) && customSp.creatorIds.includes(creator.id);
+        }
         const sp = WORKSPACE_SPACES.find((s) => s.id === appState.activeSpace);
         if (!sp || !sp.categories) return true;
         const cat = String(creator.category || '').trim().toLowerCase();
@@ -5483,10 +5988,39 @@
       function renderSpacesBar() {
         const bar = document.getElementById('spacesBar');
         if (!bar) return;
-        bar.innerHTML = WORKSPACE_SPACES.map(
+        const builtInHtml = WORKSPACE_SPACES.map(
           (sp) =>
             `<button type="button" class="space-pill ${appState.activeSpace === sp.id ? 'active' : ''}" data-action="select-space" data-space="${sp.id}">${sp.label}</button>`
         ).join('');
+        const customHtml = (appState.customSpaces || [])
+          .map(
+            (sp) =>
+              `<button type="button" class="space-pill ${appState.activeSpace === sp.id ? 'active' : ''}" data-action="select-space" data-space="${esc(sp.id)}">${esc(sp.emoji || '📁')} ${esc(sp.name)} <span class="space-delete-x" data-action="delete-custom-space" data-space-id="${esc(sp.id)}" title="Delete space">&times;</span></button>`
+          )
+          .join('');
+        const addBtnHtml = `<button type="button" class="space-pill space-add-btn" data-action="open-custom-space-modal" title="Create your own custom Space / Smart Folder">+ New Space</button>`;
+        bar.innerHTML = builtInHtml + customHtml + addBtnHtml;
+      }
+
+      function openCustomSpaceModal() {
+        const form = document.getElementById('customSpaceForm');
+        const listEl = document.getElementById('customSpaceCreatorsList');
+        if (form) form.reset();
+        const emojiInp = document.getElementById('customSpaceEmojiInput');
+        if (emojiInp) emojiInp.value = '☕';
+        if (listEl) {
+          listEl.innerHTML = appState.creators
+            .map(
+              (c) => `
+              <label class="checkbox-row" style="font-size: 0.8rem;">
+                <input type="checkbox" name="spaceCreatorIds" value="${esc(c.id)}" />
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc(c.name)}</span>
+              </label>
+            `
+            )
+            .join('');
+        }
+        openModal('customSpaceModal');
       }
 
       function renderCreatorAvatarBar() {
@@ -5571,6 +6105,8 @@
             durationSecs: parseFormattedDurationToSeconds(r.duration),
             viewCountNum: 0,
             viewsText: '',
+            likesText: '',
+            likeCountNum: 0,
             thumbnailUrl: r.videoId ? `https://i.ytimg.com/vi/${r.videoId}/hqdefault.jpg` : ''
           })),
           ...(Array.isArray(creator.recentShorts) ? creator.recentShorts : []).map((r) => ({
@@ -5578,26 +6114,67 @@
             durationSecs: parseFormattedDurationToSeconds(r.duration),
             viewCountNum: 0,
             viewsText: '',
+            likesText: '',
+            likeCountNum: 0,
             thumbnailUrl: r.videoId ? `https://i.ytimg.com/vi/${r.videoId}/hqdefault.jpg` : ''
           }))
         ];
-        const sourceItems = state.items.length > 0 ? state.items : fallbackItems;
 
-        const q = appState.catalogSearch.trim().toLowerCase();
+        const dedupFallback = [];
+        const fbSeen = new Set();
+        fallbackItems.forEach((it) => {
+          if (it.videoId && !fbSeen.has(it.videoId)) {
+            fbSeen.add(it.videoId);
+            dedupFallback.push(it);
+          }
+        });
+
+        const sourceItems = state.items.length > 0 ? state.items : dedupFallback;
+        const q = (appState.catalogSearch || '').trim().toLowerCase();
         let filtered = sourceItems.filter((it) => {
-          if (appState.catalogFilter === 'video' && it.format !== 'video') return false;
-          if (appState.catalogFilter === 'short' && it.format !== 'short') return false;
-          if (appState.catalogFilter === 'live' && it.format !== 'live' && it.format !== 'upcoming') return false;
+          if (appState.catalogFilter !== 'all' && it.format !== appState.catalogFilter) return false;
           if (q && !String(it.title || '').toLowerCase().includes(q)) return false;
           return true;
         });
 
-        filtered = [...filtered].sort((a, b) => {
-          if (appState.catalogSort === 'views') return (b.viewCountNum || 0) - (a.viewCountNum || 0);
-          if (appState.catalogSort === 'longest') return (b.durationSecs || 0) - (a.durationSecs || 0);
-          if (appState.catalogSort === 'shortest') return (a.durationSecs || 999999) - (b.durationSecs || 999999);
-          return (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0);
-        });
+        if (appState.catalogSort === 'views') {
+          filtered = [...filtered].sort((a, b) => (b.viewCountNum || 0) - (a.viewCountNum || 0));
+        } else if (appState.catalogSort === 'longest') {
+          filtered = [...filtered].sort((a, b) => (b.durationSecs || 0) - (a.durationSecs || 0));
+        } else if (appState.catalogSort === 'shortest') {
+          filtered = [...filtered].sort((a, b) => (a.durationSecs || 0) - (b.durationSecs || 0));
+        } else {
+          filtered = [...filtered].sort(
+            (a, b) => (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0)
+          );
+        }
+
+        const heatmap = computeChannelActivityHeatmap(sourceItems);
+        const heatmapHtml = heatmap
+          ? `
+            <div class="heatmap-box">
+              <div class="heatmap-header">
+                <strong style="color: #bae6fd;">&#128197; Creator Activity Heatmap (Last ${heatmap.validCount} Uploads)</strong>
+                <span>Best days: <strong style="color: #ffffff;">${esc(heatmap.bestDaysText)}</strong> • Peak drop time: <strong style="color: #6ee7b7;">~${esc(heatmap.peakHourLabel)}</strong></span>
+              </div>
+              <div class="heatmap-days">
+                ${heatmap.dayNames
+                  .map((dayLabel, idx) => {
+                    const cnt = heatmap.dayCounts[idx];
+                    const ratio = cnt / heatmap.maxDayCount;
+                    const heatCls = cnt === 0 ? '' : ratio >= 0.75 ? 'heat-3' : ratio >= 0.4 ? 'heat-2' : 'heat-1';
+                    return `
+                      <div class="heatmap-day-cell ${heatCls}" title="${cnt} uploads on ${dayLabel}">
+                        <span style="font-size: 0.7rem; font-weight: 800; color: var(--text-primary);">${dayLabel}</span>
+                        <span style="font-size: 0.74rem; font-weight: 700; color: ${cnt > 0 ? '#ffffff' : 'var(--text-muted)'};">${cnt}</span>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `
+          : '';
 
         bar.innerHTML = `
           <div class="deep-dive-top">
@@ -5612,6 +6189,7 @@
               <button type="button" class="btn btn-primary" style="padding: 6px 11px; font-size: 0.78rem;" data-action="select-avatar-creator" data-id="">&larr; Back to All Creators</button>
             </div>
           </div>
+          ${heatmapHtml}
           <div class="deep-dive-controls">
             <div class="filter-pills">
               <button type="button" class="pill ${appState.catalogFilter === 'all' ? 'active' : ''}" data-action="set-catalog-filter" data-val="all">All (${sourceItems.length})</button>
@@ -5640,6 +6218,8 @@
           .map((item) => {
             const isVidWatched = Boolean(item.videoId && appState.watchedVideoIds[item.videoId]);
             const isQueued = Boolean(item.videoId && appState.watchQueue.some((x) => x.videoId === item.videoId));
+            const itemVph = computeViewsPerHour(item.viewCountNum || item.viewsText, item.publishedAt, item.format);
+            const itemLikes = item.likesText || formatLikes(item.likeCountNum);
             const url =
               item.format === 'short'
                 ? `https://www.youtube.com/shorts/${item.videoId}`
@@ -5668,6 +6248,8 @@
                     <div class="video-title">${isVidWatched ? '&#10003; ' : ''}${esc(item.title)}</div>
                     <div class="video-stats">
                       ${item.viewsText ? `<span>${esc(item.viewsText)}</span>` : ''}
+                      ${itemLikes ? `<span>&#128077; ${esc(itemLikes)}</span>` : ''}
+                      ${itemVph.label ? `<span style="color: ${itemVph.isHot ? '#fdba74' : '#7dd3fc'}; font-weight: 700;">&#9889; ${esc(itemVph.label)}</span>` : ''}
                       ${item.publishedAt ? `<span>&#128337; ${esc(timeAgo(item.publishedAt))}</span>` : ''}
                     </div>
                   </div>
@@ -6139,7 +6721,7 @@
           const shouldHideWatched =
             appState.filter !== 'watched' &&
             isWatched &&
-            fmt !== 'live' &&
+            !(fmt === 'live' && appState.filter === 'live') &&
             (autoMode === 'latest' || (autoMode === 'smart' && !hasUnseenInRecent));
 
           if (shouldHideWatched) {
@@ -6203,6 +6785,12 @@
 
         if (appState.settings.sortMode === 'newest') {
           list = [...list].sort(compareCreatorsByNewest);
+        } else if (appState.settings.sortMode === 'vph') {
+          list = [...list].sort((a, b) => {
+            const aVph = computeViewsPerHour(a.video?.viewCountNum || a.video?.views, a.video?.publishedAt, normalizeFormat(a)).vph;
+            const bVph = computeViewsPerHour(b.video?.viewCountNum || b.video?.views, b.video?.publishedAt, normalizeFormat(b)).vph;
+            return bVph !== aVph ? bVph - aVph : compareCreatorsByNewest(a, b);
+          });
         } else if (appState.settings.sortMode === 'breakout') {
           list = [...list].sort((a, b) => {
             const diff = getBreakoutMetrics(b).ratio - getBreakoutMetrics(a).ratio;
@@ -6267,7 +6855,13 @@
             const speedBadge = Number(c.playbackSpeed || 1) > 1 ? `${c.playbackSpeed}x` : '';
             const inQueue = Boolean(vidId && appState.watchQueue.some((q) => q.videoId === vidId));
             const premiereInfo = isUpcoming ? formatPremiereCountdown(c.video?.scheduledStartTime) : null;
-
+            const vphMetrics = computeViewsPerHour(c.video?.viewCountNum || c.video?.views, c.video?.publishedAt, fmt);
+            const likesDisplay = c.video?.likes || formatLikes(c.video?.likeCountNum);
+            const likeRatio = computeLikeRatioMetrics(
+              c.video?.viewCountNum || c.video?.views,
+              c.video?.likeCountNum || c.video?.likes,
+              fmt
+            );
             const relativePublished = c.video?.publishedAt
               ? timeAgo(c.video.publishedAt)
               : c.video?.publishedText || 'Recent';
@@ -6506,6 +7100,7 @@
                              </div>`
                       }
                       ${getFormatBadgeHtml(fmt, 'thumb-top-left-badge')}
+                      ${breakout.isBreakout ? `<span class="breakout-corner-ribbon">&#128293; ${esc(breakout.label)}</span>` : ''}
                       ${
                         isUpcoming && premiereInfo
                           ? `<span class="thumb-duration-pill">${esc(premiereInfo.label)}</span>`
@@ -6525,6 +7120,7 @@
                         ${getFormatBadgeHtml(fmt)}
                         ${isFresh && !isLive && !isUpcoming ? '<span class="fresh-new-pill">&#127381; NEW &lt;24H</span>' : ''}
                         ${breakout.isBreakout ? `<span class="breakout-pill">&#128293; ${esc(breakout.label)}</span>` : ''}
+                        ${likeRatio.isHighQuality ? `<span class="like-ratio-pill" title="High Like-to-View Quality Ratio">&#128142; ${esc(likeRatio.label)}</span>` : ''}
                         ${breakout.isHiddenGem && !breakout.isBreakout ? '<span class="gem-pill">&#128142; Rising Gem</span>' : ''}
                         ${unseenOlderCount > 0 ? `<span class="unseen-count-pill">+${unseenOlderCount} earlier unseen</span>` : ''}
                         ${isRenamed ? '<span class="sub-count-pill">&#9999;&#65039; Renamed</span>' : ''}
@@ -6537,6 +7133,8 @@
                           isUpcoming && premiereInfo
                             ? `<span style="color: #c4b5fd; font-weight: 700;">&#128197; ${esc(premiereInfo.detail)}</span>`
                             : `<span>${esc(c.video?.views || 'Newest upload')}</span>
+                               ${likesDisplay ? `<span>&#128077; ${esc(likesDisplay)}</span>` : ''}
+                               ${vphMetrics.label ? `<span style="color: ${vphMetrics.isHot ? '#fdba74' : '#7dd3fc'}; font-weight: 700;" title="Estimated Views Per Hour">&#9889; ${esc(vphMetrics.label)}</span>` : ''}
                                <span>&#128337; ${esc(relativePublished)}</span>`
                         }
                       </div>
@@ -6912,6 +7510,20 @@
           appState.activeSpace = actionEl.dataset.space || 'all';
           appState.selectedAvatarCreatorId = '';
           renderGrid();
+        } else if (action === 'open-custom-space-modal') {
+          openCustomSpaceModal();
+        } else if (action === 'delete-custom-space') {
+          e.stopPropagation();
+          const spId = actionEl.dataset.spaceId;
+          appState.customSpaces = appState.customSpaces.filter((s) => s.id !== spId);
+          if (appState.activeSpace === spId) appState.activeSpace = 'all';
+          persistCustomSpaces();
+          renderGrid();
+          showToast('Deleted custom space');
+        } else if (action === 'skip-player-time') {
+          seekPlayerRelative(Number(actionEl.dataset.delta || 0));
+        } else if (action === 'toggle-player-comments') {
+          toggleAndLoadPlayerComments();
         } else if (action === 'select-avatar-creator') {
           const clickedId = id || '';
           appState.selectedAvatarCreatorId =
@@ -6934,10 +7546,7 @@
           openModal('shortcutsModal');
         } else if (action === 'seek-player-chapter') {
           const secs = Number(actionEl.dataset.secs || 0);
-          if (appState.playerState.currentVideoId) {
-            document.getElementById('embeddedPlayerFrame').src =
-              `https://www.youtube.com/embed/${encodeURIComponent(appState.playerState.currentVideoId)}?autoplay=1&rel=0&start=${Math.floor(secs)}`;
-          }
+          seekPlayerToSeconds(secs);
         } else if (action === 'toggle-player-desc') {
           const descBox = document.getElementById('playerDescBox');
           const descBtn = document.getElementById('togglePlayerDescBtn');
@@ -7557,6 +8166,34 @@
           showToast(`Updated ${creator.name}`);
         }
         closeAllModals();
+      });
+
+      /* Custom Space Form Submit */
+      document.getElementById('customSpaceForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('customSpaceNameInput').value.trim();
+        const emoji = document.getElementById('customSpaceEmojiInput').value.trim() || '📁';
+        const checkedIds = Array.from(
+          document.querySelectorAll('#customSpaceCreatorsList input[name="spaceCreatorIds"]:checked')
+        ).map((inp) => inp.value);
+
+        if (!name) return;
+        if (checkedIds.length === 0) {
+          showToast('Select at least one channel for this Space');
+          return;
+        }
+        const newSpace = {
+          id: `space-${Date.now()}`,
+          name,
+          emoji,
+          creatorIds: checkedIds
+        };
+        appState.customSpaces.push(newSpace);
+        appState.activeSpace = newSpace.id;
+        persistCustomSpaces();
+        closeAllModals();
+        renderGrid();
+        showToast(`Created Space "${name}" (${checkedIds.length} channels)`);
       });
 
       /* API Settings Form Submit */
