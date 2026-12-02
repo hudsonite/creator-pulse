@@ -237,6 +237,55 @@
       display: none;
     }
 
+    /* -------------------- Workspace Spaces Switcher -------------------- */
+    .spaces-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .space-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
+    }
+
+    .space-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .space-pill.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24) 0%, rgba(168, 85, 247, 0.22) 100%);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #f0f9ff;
+    }
+
+    /* -------------------- Unwatched Backlog Meter -------------------- */
+    .backlog-meter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+
     /* -------------------- Always-Visible Creator Avatar Bar -------------------- */
     .creator-avatar-bar {
       display: flex;
@@ -960,6 +1009,315 @@
       .creators-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
+    }
+
+    /* Compact / Fast-Scan List View */
+    .creators-grid.is-compact-view {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .creators-grid.is-compact-view .creator-card {
+      padding: 11px 14px;
+      gap: 10px;
+    }
+
+    .creators-grid.is-compact-view .video-preview-box {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      align-items: stretch;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .creators-grid.is-compact-view .video-preview-box {
+        grid-template-columns: 112px minmax(0, 1fr);
+      }
+    }
+
+    .creators-grid.is-compact-view .video-thumb-banner {
+      aspect-ratio: 16 / 9;
+      max-height: none;
+      height: 100%;
+    }
+
+    .creators-grid.is-compact-view .thumb-play-icon {
+      width: 30px;
+      height: 30px;
+      font-size: 0.78rem;
+    }
+
+    .creators-grid.is-compact-view .creator-note-line,
+    .creators-grid.is-compact-view .data-source-tag {
+      display: none;
+    }
+
+    /* Keyboard Navigation Focus Ring */
+    .creator-card.is-kb-focused {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2), var(--shadow-card);
+    }
+
+    /* -------------------- Channel Deep-Dive Catalog View (50+ Videos) -------------------- */
+    .deep-dive-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--bg-surface) 28%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .deep-dive-panel.visible {
+      display: flex;
+    }
+
+    .deep-dive-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .deep-dive-creator-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .deep-dive-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .deep-dive-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .deep-dive-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .deep-dive-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .deep-dive-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .deep-dive-card:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+    }
+
+    .deep-dive-card.is-dd-watched {
+      opacity: 0.68;
+    }
+
+    .deep-dive-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #0b0e14;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .deep-dive-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .deep-dive-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .deep-dive-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .deep-dive-title:hover {
+      color: #7dd3fc;
+      text-decoration: underline;
+    }
+
+    .deep-dive-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    .deep-dive-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px 10px;
+    }
+
+    /* Recent Drawer Mini-Tabs (Videos vs Shorts) */
+    .recent-tabs-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+
+    .recent-tab-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
+    }
+
+    .recent-tab-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .recent-tab-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+    }
+
+    /* Player Chapters & Description Peek */
+    .player-chapters-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .player-chapters-box.visible {
+      display: flex;
+    }
+
+    .player-chapters-list {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chapter-pill:hover {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .chapter-time {
+      color: #7dd3fc;
+      font-weight: 800;
+    }
+
+    .player-desc-box {
+      display: none;
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.79rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .player-desc-box.open {
+      display: block;
+    }
+
+    .player-desc-box a {
+      color: #7dd3fc;
+      text-decoration: underline;
+    }
+
+    /* Keyboard Shortcuts Cheat Sheet */
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px 14px;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+
+    .kbd-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: #bae6fd;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
     }
 
     /* -------------------- Creator Card -------------------- */
@@ -2530,6 +2888,9 @@
       </div>
     </header>
 
+    <!-- Workspace Spaces Switcher (Filters Avatar Bar, Fresh Drops, Topic Radar & Grid Together) -->
+    <nav id="spacesBar" class="spaces-bar" aria-label="Workspace Spaces"></nav>
+
     <!-- Top Live Now Spotlight Banner (auto-shows whenever 1+ creator is streaming live) -->
     <section id="liveSpotlight" class="live-spotlight" aria-label="Currently Live Streams">
       <div class="live-spotlight-header">
@@ -2632,18 +2993,25 @@
       </div>
 
       <div class="toolbar-right">
+        <span id="backlogMeterPill" class="backlog-meter-pill" title="Total unwatched videos and combined watch time in your current view"></span>
+        <button type="button" id="viewModeBtn" class="sort-btn" data-action="toggle-view-mode" title="Switch between Card Grid and Fast-Scan Compact List">
+          &#9638; Grid
+        </button>
         <button type="button" id="autoHideWatchedBtn" class="sort-btn is-autohide-on" data-action="toggle-autohide-watched">
           &#128065; Auto-Hide Watched: On
         </button>
         <button type="button" id="sortOrderBtn" class="sort-btn is-newest-sort" data-action="toggle-sort">
           Sort: &#127381; Newest Upload
         </button>
+        <button type="button" class="sort-btn" data-action="open-shortcuts-modal" title="Keyboard shortcuts (?)">
+          &#9000; ?
+        </button>
         <div class="search-box">
           <input
             type="text"
             id="searchInput"
             class="search-input"
-            placeholder="Search creator, @handle, or title..."
+            placeholder="Search creator, @handle, or title... (/)"
             aria-label="Search creators"
           />
           <button type="button" id="searchClearBtn" class="search-clear" data-action="clear-search" aria-label="Clear search">&times;</button>
@@ -2665,6 +3033,9 @@
 
     <!-- Creators Grid -->
     <main>
+      <!-- On-Demand 50+ Video Channel Deep-Dive View -->
+      <section id="channelDeepDivePanel" class="deep-dive-panel" aria-label="Channel Deep-Dive Catalog"></section>
+
       <div id="creatorsGrid" class="creators-grid"></div>
 
       <!-- Muted Keywords Status Bar -->
@@ -2814,6 +3185,9 @@
           <button type="button" id="toggleTheaterBtn" class="player-mode-btn" data-action="toggle-theater-mode" title="Expand to full-screen theater view">
             &#9974; Theater
           </button>
+          <button type="button" id="togglePlayerDescBtn" class="player-mode-btn" data-action="toggle-player-desc" title="Show full video description &amp; links">
+            &#8505; Description
+          </button>
           <button type="button" id="playerShareBtn" class="player-mode-btn" data-action="share-video" title="Share this video link">
             &#128228; Share
           </button>
@@ -2851,6 +3225,15 @@
           </div>
         </div>
       </div>
+
+      <!-- Automatic Clickable Video Chapters -->
+      <div id="playerChaptersBox" class="player-chapters-box">
+        <div style="font-size: 0.74rem; font-weight: 800; color: var(--text-secondary);">&#128209; Video Chapters (Tap to Jump):</div>
+        <div id="playerChaptersList" class="player-chapters-list"></div>
+      </div>
+
+      <!-- Expandable Full Description & Links Peek -->
+      <div id="playerDescBox" class="player-desc-box"></div>
 
       <!-- Pin Timestamp / Key-Takeaway Bookmark Bar -->
       <form id="pinBookmarkForm" class="player-pin-bar">
@@ -2947,6 +3330,27 @@
         </div>
       </div>
       <div id="digestList" class="digest-list"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Cheat Sheet Modal -->
+  <div id="shortcutsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="shortcutsModalTitle">&#9000; Keyboard Shortcuts</h2>
+        <button type="button" class="mini-btn" data-action="close-modals" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="kbd-grid">
+        <span class="kbd-key">/</span><span>Focus Search box</span>
+        <span class="kbd-key">J</span><span>Highlight next creator card</span>
+        <span class="kbd-key">K</span><span>Highlight previous creator card</span>
+        <span class="kbd-key">Enter</span><span>Play highlighted creator's video</span>
+        <span class="kbd-key">W</span><span>Toggle Watched on highlighted card</span>
+        <span class="kbd-key">Q</span><span>Add/Remove highlighted video in Watch Queue</span>
+        <span class="kbd-key">V</span><span>Toggle Grid vs. Compact List View</span>
+        <span class="kbd-key">?</span><span>Show or close this shortcut guide</span>
+        <span class="kbd-key">Esc</span><span>Close open player, drawer, or modal</span>
+      </div>
     </div>
   </div>
 
@@ -3836,10 +4240,20 @@
       premiereReminders: {}, // { [creatorId]: { videoId, scheduledStartTime, title, creatorName } }
       watchQueue: [],
       expandedRecentIds: new Set(),
+      cardRecentTab: {}, // { [creatorId]: 'videos' | 'shorts' | 'all' }
+      catalogCache: {}, // { [channelId]: { videos: [], nextPageToken: '', totalLoaded: 0 } }
+      deepDive: {
+        format: 'all', // 'all' | 'video' | 'short' | 'live'
+        sort: 'newest', // 'newest' | 'views' | 'longest' | 'shortest'
+        search: '',
+        loading: false
+      },
+      kbFocusIndex: -1,
       settings: {
         apiKey: '',
         mutedKeywords: '',
         sortMode: 'newest-first', // 'newest-first' | 'breakout-first' | 'custom' | 'favorites-first'
+        viewMode: 'grid', // 'grid' | 'compact'
         autoHideWatched: true,
         autoHideMode: 'smart', // 'smart' | 'latest' | 'off'
         autoRefreshHours: 0, // 0 = Off | 1 | 3 | 6 | 12 | 24
@@ -3851,6 +4265,7 @@
         quotaUsed: 0
       },
       filter: 'all', // 'all' | 'fresh' | 'breakout' | 'unwatched' | 'watched' | 'favorites' | 'live' | 'upcoming' | 'short' | 'video'
+      activeSpace: 'all', // 'all' | category name
       categoryFilter: 'all',
       durationFilter: 'all', // 'all' | 'quick' | 'medium' | 'long'
       selectedCreatorId: '',
@@ -3865,6 +4280,10 @@
         isQueuePlaying: false,
         currentCreatorId: '',
         currentVideoId: '',
+        currentTitle: '',
+        currentCreatorName: '',
+        currentExternalUrl: '',
+        currentDescription: '',
         sleepEndsAt: 0,
         sleepInterval: null
       }
@@ -4317,6 +4736,7 @@
     function computeTopicRadarClusters() {
       const tokenMap = new Map();
       appState.creators.forEach((c) => {
+        if (!matchesActiveSpace(c)) return;
         if (isCreatorSnoozed(c.id) || isCreatorMutedByKeyword(c)) return;
         const keywords = extractTitleKeywords(c.video?.title || '');
         keywords.forEach((kw) => {
@@ -4326,23 +4746,72 @@
       });
 
       const clusters = [];
-      tokenMap.forEach((creatorsList, keyword) => {
-        if (creatorsList.length >= 2) {
-          const displayLabel =
-            keyword === 'ai'
-              ? 'AI'
-              : keyword === 'gta 6'
-              ? 'GTA 6'
-              : keyword.charAt(0).toUpperCase() + keyword.slice(1);
+      tokenMap.forEach((creators, keyword) => {
+        const unique = Array.from(new Map(creators.map((c) => [c.id, c])).values());
+        if (unique.length >= 2) {
           clusters.push({
             keyword,
-            label: displayLabel,
-            creators: creatorsList
+            label: keyword === 'ai' ? 'AI' : (keyword === 'gta 6' ? 'GTA 6' : keyword.replace(/\b\w/g, (m) => m.toUpperCase())),
+            creators: unique
           });
         }
       });
-
       return clusters.sort((a, b) => b.creators.length - a.creators.length).slice(0, 6);
+    }
+
+    function matchesActiveSpace(creator) {
+      if (!appState.activeSpace || appState.activeSpace === 'all') return true;
+      return String(creator.category || '').trim() === appState.activeSpace;
+    }
+
+    function parseChaptersFromDescription(desc) {
+      if (!desc || typeof desc !== 'string') return [];
+      const lines = desc.split(/\r?\n/);
+      const chapters = [];
+      const seenSecs = new Set();
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        const m = line.match(/^(?:[\(\[\-\*•\s]*)?(\d{1,2}:\d{2}(?::\d{2})?)(?:[\)\]\-\s:|—–]+)(.+)$/);
+        if (m) {
+          const timeStr = m[1];
+          const label = m[2].trim().replace(/^[\-–—:\s]+/, '').slice(0, 48);
+          const secs = parseTimestampToSeconds(timeStr);
+          if (label && !seenSecs.has(secs)) {
+            seenSecs.add(secs);
+            chapters.push({ timeStr, secs, label });
+          }
+        }
+      }
+      return chapters.length >= 2 ? chapters.slice(0, 30) : [];
+    }
+
+    function formatDescriptionHtml(desc, videoId) {
+      if (!desc || !desc.trim()) {
+        return '<span style="color: var(--text-muted);">No description cached for this video yet. Tap Refresh or Sync to fetch full descriptions and chapters.</span>';
+      }
+      let safe = esc(desc);
+      safe = safe.replace(/(https?:\/\/[^\s<]+)/gi, (url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+      });
+      if (videoId) {
+        safe = safe.replace(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/g, (ts) => {
+          const secs = parseTimestampToSeconds(ts);
+          return `<a href="#" data-action="jump-chapter" data-seconds="${secs}" data-label="${esc(ts)}">${ts}</a>`;
+        });
+      }
+      return safe;
+    }
+
+    function getRecentCollections(creator) {
+      const reg = Array.isArray(creator.recentRegularVideos) && creator.recentRegularVideos.length > 0
+        ? creator.recentRegularVideos
+        : (Array.isArray(creator.recentVideos) ? creator.recentVideos.filter((v) => v.format !== 'short') : []);
+      const shorts = Array.isArray(creator.recentShorts) && creator.recentShorts.length > 0
+        ? creator.recentShorts
+        : (Array.isArray(creator.recentVideos) ? creator.recentVideos.filter((v) => v.format === 'short') : []);
+      const all = Array.isArray(creator.recentVideos) ? creator.recentVideos : [];
+      return { reg, shorts, all };
     }
 
     function trackApiQuota(units) {
@@ -4994,9 +5463,12 @@
             simulatedLive: false,
             lastCheckedAt: 0,
             recentVideos: Array.isArray(c.recentVideos) ? c.recentVideos.slice(0, 3) : [],
+            recentRegularVideos: Array.isArray(c.recentRegularVideos) ? c.recentRegularVideos.slice(0, 3) : [],
+            recentShorts: Array.isArray(c.recentShorts) ? c.recentShorts.slice(0, 3) : [],
             video: {
               videoId: isSim ? '' : (c.video?.videoId || ''),
               title: isSim ? `Latest Uploads from ${c.name}` : (c.video?.title || `Latest Uploads from ${c.name}`),
+              description: isSim ? '' : String(c.video?.description || '').slice(0, 2500),
               views: c.video?.views || 'Newest uploads',
               likes: c.video?.likes || '—',
               publishedAt: isSim ? new Date().toISOString() : (c.video?.publishedAt || ''),
@@ -5040,6 +5512,13 @@
         if (cloneHistoryDrawer) cloneHistoryDrawer.classList.remove('open');
         const cloneAvatarBar = cloneDoc.querySelector('#creatorAvatarBar');
         if (cloneAvatarBar) cloneAvatarBar.innerHTML = '';
+        const cloneSpacesBar = cloneDoc.querySelector('#spacesBar');
+        if (cloneSpacesBar) cloneSpacesBar.innerHTML = '';
+        const cloneDeepDive = cloneDoc.querySelector('#channelDeepDivePanel');
+        if (cloneDeepDive) {
+          cloneDeepDive.innerHTML = '';
+          cloneDeepDive.classList.remove('visible');
+        }
         const clonePlayerFrame = cloneDoc.querySelector('#embeddedPlayerFrame');
         if (clonePlayerFrame) clonePlayerFrame.setAttribute('src', '');
         const clonePlayerModal = cloneDoc.querySelector('#playerModal');
@@ -5344,9 +5823,37 @@
       }
 
       const playlistItems = Array.isArray(plJson.items) ? plJson.items : [];
-      const candidateIds = playlistItems
-        .map((it) => it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '')
-        .filter(Boolean);
+
+      // Fetch dedicated Regular Videos (UULF) and Shorts (UUSH) playlists in parallel (1 unit each)
+      let regularPlItems = [];
+      let shortsPlItems = [];
+      if (creator.channelId && creator.channelId.startsWith('UC')) {
+        const regPlaylistId = creator.channelId.replace(/^UC/, 'UULF');
+        const shortsPlaylistId = creator.channelId.replace(/^UC/, 'UUSH');
+        const [regRes, shRes] = await Promise.allSettled([
+          fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(regPlaylistId)}&maxResults=3&key=${encodeURIComponent(apiKey)}`),
+          fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(shortsPlaylistId)}&maxResults=3&key=${encodeURIComponent(apiKey)}`)
+        ]);
+        trackApiQuota(2);
+        if (regRes.status === 'fulfilled' && regRes.value.ok) {
+          const rj = await regRes.value.json();
+          if (Array.isArray(rj.items)) regularPlItems = rj.items;
+        }
+        if (shRes.status === 'fulfilled' && shRes.value.ok) {
+          const sj = await shRes.value.json();
+          if (Array.isArray(sj.items)) shortsPlItems = sj.items;
+        }
+      }
+
+      const shortsIdSet = new Set(
+        shortsPlItems.map((it) => it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '').filter(Boolean)
+      );
+
+      const candidateIds = Array.from(new Set([
+        ...playlistItems.map((it) => it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || ''),
+        ...regularPlItems.map((it) => it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || ''),
+        ...shortsPlItems.map((it) => it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '')
+      ].filter(Boolean)));
 
       if (candidateIds.length === 0) return creator;
 
@@ -5360,7 +5867,7 @@
         if (v.id) videoDetailMap.set(v.id, v);
       });
 
-      creator.recentVideos = playlistItems.slice(0, 3).map((it) => {
+      const buildRecentEntry = (it, forcedFormat = '') => {
         const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '';
         const pub = it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || '';
         const detail = videoDetailMap.get(vid);
@@ -5370,9 +5877,9 @@
         const isRvUpcoming = detail?.snippet?.liveBroadcastContent === 'upcoming';
         const rvTags = Array.isArray(detail?.snippet?.tags) ? detail.snippet.tags.join(' ') : '';
         const rvFullText = `${it.snippet?.title || ''} ${detail?.snippet?.description || ''} ${rvTags}`.toLowerCase();
-        const isRvShort = !isRvLive && !isRvUpcoming && ((parsedDur.totalSeconds > 0 && parsedDur.totalSeconds <= 65) || /#shorts?\b/.test(rvFullText));
+        const isRvShort = forcedFormat === 'short' || (!isRvLive && !isRvUpcoming && (shortsIdSet.has(vid) || (parsedDur.totalSeconds > 0 && parsedDur.totalSeconds <= 65) || /#shorts?\b/.test(rvFullText)));
 
-        let rvFmt = 'video';
+        let rvFmt = forcedFormat || 'video';
         if (isRvLive) rvFmt = 'live';
         else if (isRvUpcoming) rvFmt = 'upcoming';
         else if (isRvShort) rvFmt = 'short';
@@ -5380,13 +5887,22 @@
         return {
           videoId: vid,
           title: detail?.snippet?.title || it.snippet?.title || 'Recent Upload',
+          description: String(detail?.snippet?.description || '').slice(0, 2500),
           publishedText: timeAgo(pub),
           format: rvFmt,
           duration: isRvLive ? 'LIVE' : (parsedDur.formatted !== 'NEW' ? parsedDur.formatted : '')
         };
-      }).filter((r) => r.videoId);
+      };
 
-      const activeLiveItem = videoItems.find((v) => {
+      creator.recentVideos = playlistItems.slice(0, 3).map((it) => buildRecentEntry(it)).filter((r) => r.videoId);
+      creator.recentRegularVideos = regularPlItems.slice(0, 3).map((it) => buildRecentEntry(it, 'video')).filter((r) => r.videoId);
+      creator.recentShorts = shortsPlItems.slice(0, 3).map((it) => buildRecentEntry(it, 'short')).filter((r) => r.videoId);
+
+      const uploadVideoItems = playlistItems
+        .map((it) => videoDetailMap.get(it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || ''))
+        .filter(Boolean);
+
+      const activeLiveItem = uploadVideoItems.find((v) => {
         const ld = v.liveStreamingDetails;
         return (
           v.snippet?.liveBroadcastContent === 'live' ||
@@ -5394,7 +5910,7 @@
         );
       });
 
-      const upcomingSoonItem = videoItems.find((v) => {
+      const upcomingSoonItem = uploadVideoItems.find((v) => {
         if (v.snippet?.liveBroadcastContent !== 'upcoming') return false;
         const startIso = v.liveStreamingDetails?.scheduledStartTime;
         if (!startIso) return true;
@@ -5402,7 +5918,7 @@
         return diffMs > -3600000 && diffMs <= 72 * 3600 * 1000;
       });
 
-      const vidItem = activeLiveItem || upcomingSoonItem || videoItems[0];
+      const vidItem = activeLiveItem || upcomingSoonItem || uploadVideoItems[0] || videoItems[0];
       const latestItem = playlistItems[0];
       const videoId = vidItem?.id || candidateIds[0];
 
@@ -5481,6 +5997,7 @@
       creator.video = {
         videoId,
         title: finalTitle,
+        description: String(vidItem?.snippet?.description || '').slice(0, 2500),
         views: viewsText,
         likes: likesText,
         publishedAt: finalPublishedAt || '',
@@ -5502,6 +6019,147 @@
       }
 
       return creator;
+    }
+
+    /* -------------------- On-Demand 50+ Video Channel Deep-Dive Fetcher (2 API Units / 50 Videos) -------------------- */
+    async function fetchChannelDeepDivePage(creator, loadMore = false) {
+      if (!creator) return;
+      const apiKey = appState.settings.apiKey.trim();
+      const cacheKey = creator.channelId || creator.id;
+      const existing = appState.catalogCache[cacheKey] || { videos: [], nextPageToken: '', exhausted: false };
+
+      if (!loadMore && existing.videos.length > 0) {
+        renderDeepDiveView();
+        return;
+      }
+
+      if (!apiKey) {
+        const { reg, shorts, all } = getRecentCollections(creator);
+        const merged = [];
+        const seen = new Set();
+        [...all, ...reg, ...shorts].forEach((rv) => {
+          if (rv.videoId && !seen.has(rv.videoId)) {
+            seen.add(rv.videoId);
+            merged.push({
+              videoId: rv.videoId,
+              title: rv.title,
+              description: rv.description || '',
+              format: rv.format || 'video',
+              duration: rv.duration || '',
+              durationSeconds: parseFormattedDurationToSeconds(rv.duration || ''),
+              views: '',
+              viewCount: 0,
+              publishedAt: '',
+              publishedText: rv.publishedText || 'Recent',
+              thumbnailUrl: `https://i.ytimg.com/vi/${rv.videoId}/hqdefault.jpg`
+            });
+          }
+        });
+        appState.catalogCache[cacheKey] = { videos: merged, nextPageToken: '', exhausted: true };
+        renderDeepDiveView();
+        return;
+      }
+
+      appState.deepDive.loading = true;
+      renderDeepDiveView();
+
+      try {
+        let chId = creator.channelId;
+        if (!chId && creator.handle) {
+          const hUrl = `https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=${encodeURIComponent(creator.handle.replace(/^@/, ''))}&key=${encodeURIComponent(apiKey)}`;
+          trackApiQuota(1);
+          const hRes = await fetch(hUrl);
+          const hJson = await hRes.json();
+          chId = hJson.items?.[0]?.id || '';
+          if (chId) {
+            creator.channelId = chId;
+            persistCreators();
+          }
+        }
+        if (!chId || !chId.startsWith('UC')) {
+          throw new Error('Channel ID unavailable');
+        }
+
+        const uploadsPlaylistId = chId.replace(/^UC/, 'UU');
+        const pageParam = loadMore && existing.nextPageToken
+          ? `&pageToken=${encodeURIComponent(existing.nextPageToken)}`
+          : '';
+        const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=50${pageParam}&key=${encodeURIComponent(apiKey)}`;
+        trackApiQuota(1);
+        const plRes = await fetch(plUrl);
+        const plJson = await plRes.json();
+        if (!plRes.ok || plJson.error) {
+          throw new Error(plJson?.error?.message || `Catalog HTTP ${plRes.status}`);
+        }
+
+        const plItems = Array.isArray(plJson.items) ? plJson.items : [];
+        const ids = plItems.map((it) => it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '').filter(Boolean);
+
+        const detailMap = new Map();
+        if (ids.length > 0) {
+          const vUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics,liveStreamingDetails&id=${encodeURIComponent(ids.join(','))}&key=${encodeURIComponent(apiKey)}`;
+          trackApiQuota(1);
+          const vRes = await fetch(vUrl);
+          const vJson = await vRes.json();
+          (vJson.items || []).forEach((v) => {
+            if (v.id) detailMap.set(v.id, v);
+          });
+        }
+
+        const parsedBatch = plItems.map((it) => {
+          const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId || '';
+          const v = detailMap.get(vid);
+          const title = v?.snippet?.title || it.snippet?.title || 'Upload';
+          const desc = String(v?.snippet?.description || '').slice(0, 2500);
+          const pubIso = v?.snippet?.publishedAt || it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || '';
+          const parsedDur = parseIsoDuration(v?.contentDetails?.duration);
+          const ld = v?.liveStreamingDetails;
+          const isLive = v?.snippet?.liveBroadcastContent === 'live' || Boolean(ld && ld.actualStartTime && !ld.actualEndTime);
+          const isUpcoming = v?.snippet?.liveBroadcastContent === 'upcoming';
+          const isStreamArchive = Boolean(ld && ld.actualEndTime);
+          const tags = Array.isArray(v?.snippet?.tags) ? v.snippet.tags.join(' ') : '';
+          const isShort = !isLive && !isUpcoming && !isStreamArchive && ((parsedDur.totalSeconds > 0 && parsedDur.totalSeconds <= 65) || /#shorts?\b/i.test(`${title} ${desc} ${tags}`));
+
+          let fmt = 'video';
+          if (isLive || isStreamArchive) fmt = 'live';
+          else if (isUpcoming) fmt = 'upcoming';
+          else if (isShort) fmt = 'short';
+
+          const viewCount = Number(v?.statistics?.viewCount || 0);
+          const thumb =
+            v?.snippet?.thumbnails?.medium?.url ||
+            v?.snippet?.thumbnails?.high?.url ||
+            it.snippet?.thumbnails?.medium?.url ||
+            `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+
+          return {
+            videoId: vid,
+            title,
+            description: desc,
+            format: fmt,
+            duration: isLive ? 'LIVE' : (parsedDur.formatted !== 'NEW' ? parsedDur.formatted : ''),
+            durationSeconds: parsedDur.totalSeconds,
+            views: viewCount ? `${formatCompactNumber(viewCount)} views` : '',
+            viewCount,
+            publishedAt: pubIso,
+            publishedText: isLive ? 'LIVE NOW' : timeAgo(pubIso),
+            thumbnailUrl: thumb
+          };
+        }).filter((x) => x.videoId);
+
+        const existingIds = new Set(existing.videos.map((v) => v.videoId));
+        const combined = [...existing.videos, ...parsedBatch.filter((v) => !existingIds.has(v.videoId))];
+        appState.catalogCache[cacheKey] = {
+          videos: combined,
+          nextPageToken: plJson.nextPageToken || '',
+          exhausted: !plJson.nextPageToken
+        };
+      } catch (err) {
+        showToast(`Catalog load error: ${err.message}`);
+      } finally {
+        appState.deepDive.loading = false;
+        renderDeepDiveView();
+      }
     }
 
     async function syncAllCreators(silent = false, smartQuotaSaver = false) {
@@ -5779,6 +6437,27 @@
       const resolvedCreatorName = creatorName || creator?.name || '';
       const resolvedUrl = externalUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
 
+      // Look up description from creator's latest video, recent videos, or Deep-Dive catalog cache
+      let resolvedDesc = '';
+      if (creator) {
+        if (creator.video?.videoId === videoId && creator.video?.description) {
+          resolvedDesc = creator.video.description;
+        } else {
+          const allRec = [
+            ...(creator.recentVideos || []),
+            ...(creator.recentRegularVideos || []),
+            ...(creator.recentShorts || [])
+          ];
+          const hit = allRec.find((rv) => rv.videoId === videoId && rv.description);
+          if (hit) resolvedDesc = hit.description;
+        }
+        if (!resolvedDesc) {
+          const cached = appState.catalogCache[creator.channelId || creator.id];
+          const cHit = cached?.videos?.find((v) => v.videoId === videoId && v.description);
+          if (cHit) resolvedDesc = cHit.description;
+        }
+      }
+
       markVideoAndCreatorWatched(resolvedCreatorId, videoId, false);
       recordWatchHistory({
         creatorId: resolvedCreatorId,
@@ -5799,6 +6478,10 @@
 
       appState.playerState.currentCreatorId = resolvedCreatorId;
       appState.playerState.currentVideoId = videoId;
+      appState.playerState.currentTitle = title || 'Watch Video';
+      appState.playerState.currentCreatorName = resolvedCreatorName;
+      appState.playerState.currentExternalUrl = resolvedUrl;
+      appState.playerState.currentDescription = resolvedDesc;
       appState.playerState.isQueuePlaying = Boolean(isQueueMode);
       appState.playerState.isAudioOnly = Boolean(startAudioOnly);
       card.classList.toggle('is-audio-only', appState.playerState.isAudioOnly);
@@ -5829,10 +6512,49 @@
         `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0${startParam}${originParam}`;
 
       renderPlayerMoreFromCreator(creator, videoId);
+      renderPlayerChaptersAndDesc(resolvedDesc, videoId);
       updateQueuePlayerControls();
       clearPlayerSleepTimer();
       backdrop.classList.add('open');
       renderGrid();
+    }
+
+    function renderPlayerChaptersAndDesc(desc, videoId) {
+      const chapBox = document.getElementById('playerChaptersBox');
+      const chapList = document.getElementById('playerChaptersList');
+      const descBox = document.getElementById('playerDescBox');
+      const descBtn = document.getElementById('togglePlayerDescBtn');
+
+      if (chapBox && chapList) {
+        const chapters = parseChaptersFromDescription(desc);
+        if (chapters.length > 0) {
+          chapBox.classList.add('visible');
+          chapList.innerHTML = chapters.map((ch) => `
+            <button
+              type="button"
+              class="chapter-pill"
+              data-action="jump-chapter"
+              data-seconds="${ch.secs}"
+              data-label="${esc(ch.label)}"
+              title="Jump to ${esc(ch.timeStr)} — ${esc(ch.label)}"
+            >
+              <span class="chapter-time">${esc(ch.timeStr)}</span>
+              <span>${esc(ch.label)}</span>
+            </button>
+          `).join('');
+        } else {
+          chapBox.classList.remove('visible');
+          chapList.innerHTML = '';
+        }
+      }
+
+      if (descBox) {
+        descBox.classList.remove('open');
+        descBox.innerHTML = formatDescriptionHtml(desc, videoId);
+      }
+      if (descBtn) {
+        descBtn.classList.remove('active');
+      }
     }
 
     function closePlayerModal() {
@@ -5934,7 +6656,7 @@
       const countEl = document.getElementById('freshStripCount');
 
       const freshUnwatched = appState.creators
-        .filter((c) => !isCreatorSnoozed(c.id) && !isCreatorMutedByKeyword(c) && !appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c))
+        .filter((c) => matchesActiveSpace(c) && !isCreatorSnoozed(c.id) && !isCreatorMutedByKeyword(c) && !appState.watched[c.id] && normalizeFormat(c) !== 'live' && isFreshUpload(c))
         .sort(compareCreatorsByNewest);
 
       if (appState.freshStripDismissed || freshUnwatched.length === 0) {
@@ -5954,6 +6676,7 @@
         const url = getPrimaryVideoUrl(c);
         const vidId = c.video?.videoId || '';
         const freshLabel = c.video?.publishedAt ? timeAgo(c.video.publishedAt) : (c.video?.publishedText || 'Today');
+        const displayTitle = c.customVideoTitle || c.video?.title || 'New Upload';
         return `
           <div
             class="fresh-chip-card"
@@ -5961,17 +6684,17 @@
             data-id="${esc(c.id)}"
             data-creator-name="${esc(c.name)}"
             data-video-id="${esc(vidId)}"
-            data-title="${esc(c.video?.title || 'New Upload')}"
+            data-title="${esc(displayTitle)}"
             data-url="${esc(url)}"
           >
             <div class="fresh-chip-top">
               <span class="fresh-chip-creator">${esc(c.name)}</span>
               ${getFormatBadgeHtml(fmt)}
             </div>
-            <div class="fresh-chip-title">${esc(c.video?.title || 'New Upload')}</div>
+            <div class="fresh-chip-title">${esc(displayTitle)}</div>
             <div class="fresh-chip-footer">
               <span>&#128337; ${esc(freshLabel)}</span>
-              <span>&#9654; ${appState.settings.preferExternalYouTube ? 'Open YouTube' : 'Watch in App'}</span>
+              <span>&#9654; Watch Now</span>
             </div>
           </div>
         `;
@@ -5992,24 +6715,250 @@
       }
 
       banner.classList.add('visible');
-      clearBtn.style.display = appState.radarTopicFilter ? 'inline-flex' : 'none';
+      if (clearBtn) {
+        clearBtn.style.display = appState.radarTopicFilter ? 'inline-flex' : 'none';
+      }
 
-      clustersEl.innerHTML = clusters.map((cl) => {
-        const isActive = appState.radarTopicFilter === cl.keyword;
-        const creatorNames = cl.creators.map((c) => c.name).join(', ');
-        return `
-          <button
-            type="button"
-            class="radar-cluster-btn ${isActive ? 'active' : ''}"
-            data-action="toggle-radar-topic"
-            data-keyword="${esc(cl.keyword)}"
-            title="Covered by: ${esc(creatorNames)}"
-          >
-            <span>${esc(cl.label)}</span>
-            <span class="radar-count-chip">${cl.creators.length} creators</span>
+      clustersEl.innerHTML = clusters.map((cl) => `
+        <button
+          type="button"
+          class="radar-cluster-btn ${appState.radarTopicFilter === cl.keyword ? 'active' : ''}"
+          data-action="toggle-radar-topic"
+          data-keyword="${esc(cl.keyword)}"
+          title="Filter feed to creators covering ${esc(cl.label)}"
+        >
+          <span>${esc(cl.label)}</span>
+          <span class="radar-count-chip">${cl.creators.length} creators</span>
+        </button>
+      `).join('');
+    }
+
+    function renderSpacesBar() {
+      const bar = document.getElementById('spacesBar');
+      if (!bar) return;
+      const spaces = Array.from(
+        new Set(appState.creators.map((c) => String(c.category || '').trim()).filter(Boolean))
+      );
+      if (spaces.length === 0) {
+        bar.innerHTML = '';
+        return;
+      }
+
+      const spaceIcon = (name) => {
+        const l = name.toLowerCase();
+        if (l.includes('tech')) return '💻';
+        if (l.includes('travel')) return '✈️';
+        if (l.includes('outdoor')) return '🏕️';
+        if (l.includes('science')) return '🔬';
+        if (l.includes('entertain')) return '🍿';
+        if (l.includes('music') || l.includes('ambient')) return '🎵';
+        return '📁';
+      };
+
+      bar.innerHTML = `
+        <span class="category-bar-label">Spaces:</span>
+        <button type="button" class="space-pill ${appState.activeSpace === 'all' ? 'active' : ''}" data-action="set-space" data-space="all">
+          🌐 All Spaces
+        </button>
+        ${spaces.map((sp) => `
+          <button type="button" class="space-pill ${appState.activeSpace === sp ? 'active' : ''}" data-action="set-space" data-space="${esc(sp)}">
+            ${spaceIcon(sp)} ${esc(sp)}
           </button>
-        `;
-      }).join('');
+        `).join('')}
+      `;
+    }
+
+    function renderDeepDiveView() {
+      const panel = document.getElementById('channelDeepDivePanel');
+      if (!panel) return;
+
+      if (!appState.selectedCreatorId) {
+        panel.classList.remove('visible');
+        panel.innerHTML = '';
+        return;
+      }
+
+      const creator = appState.creators.find((c) => c.id === appState.selectedCreatorId);
+      if (!creator) {
+        panel.classList.remove('visible');
+        panel.innerHTML = '';
+        return;
+      }
+
+      panel.classList.add('visible');
+      const cacheKey = creator.channelId || creator.id;
+      const cache = appState.catalogCache[cacheKey] || { videos: [], nextPageToken: '', exhausted: false };
+      const allVids = cache.videos || [];
+
+      const fmtFilter = appState.deepDive.format;
+      const sortBy = appState.deepDive.sort;
+      const q = appState.deepDive.search.trim().toLowerCase();
+
+      let filtered = allVids.filter((v) => {
+        if (fmtFilter !== 'all' && v.format !== fmtFilter) return false;
+        if (q && !String(v.title || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (sortBy === 'views') {
+        filtered = [...filtered].sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+      } else if (sortBy === 'longest') {
+        filtered = [...filtered].sort((a, b) => (b.durationSeconds || 0) - (a.durationSeconds || 0));
+      } else if (sortBy === 'shortest') {
+        filtered = [...filtered].sort((a, b) => (a.durationSeconds || 999999) - (b.durationSeconds || 999999));
+      }
+
+      const counts = {
+        all: allVids.length,
+        video: allVids.filter((v) => v.format === 'video').length,
+        short: allVids.filter((v) => v.format === 'short').length,
+        live: allVids.filter((v) => v.format === 'live').length
+      };
+
+      const channelUrl = getChannelBaseUrl(creator);
+
+      panel.innerHTML = `
+        <div class="deep-dive-header">
+          <div class="deep-dive-creator-info">
+            <div class="avatar" style="background:${esc(creator.color || '#2563eb')};">
+              ${creator.avatarUrl
+                ? `<img src="${esc(creator.avatarUrl)}" alt="${esc(creator.name)}" onerror="this.style.display='none'" />`
+                : esc(getInitials(creator.name))}
+            </div>
+            <div>
+              <h2 style="font-size: 1.08rem; font-weight: 800;">${esc(creator.name)} — Channel Catalog</h2>
+              <div style="font-size: 0.78rem; color: var(--text-secondary);">
+                ${esc(creator.handle || creator.channelId)}${creator.subscriberText ? ' • ' + esc(creator.subscriberText) : ''} • ${allVids.length} videos loaded${hasActiveApiKey() ? ' (2 API units / 50 videos)' : ' (Connect API key for 50+)'}
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="${esc(channelUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.79rem;">Open Channel &#8599;</a>
+            <button type="button" class="btn btn-primary" data-action="deep-dive-close" style="padding: 7px 12px; font-size: 0.79rem;">&larr; Back to All Creators</button>
+          </div>
+        </div>
+
+        <div class="deep-dive-controls">
+          <div class="filter-pills">
+            <button type="button" class="pill-btn ${fmtFilter === 'all' ? 'active' : ''}" data-action="deep-dive-format" data-format="all">All (${counts.all})</button>
+            <button type="button" class="pill-btn ${fmtFilter === 'video' ? 'active' : ''}" data-action="deep-dive-format" data-format="video">&#127916; Videos (${counts.video})</button>
+            <button type="button" class="pill-btn ${fmtFilter === 'short' ? 'active' : ''}" data-action="deep-dive-format" data-format="short">&#9889; Shorts (${counts.short})</button>
+            <button type="button" class="pill-btn ${fmtFilter === 'live' ? 'active' : ''}" data-action="deep-dive-format" data-format="live">&#128308; Streams (${counts.live})</button>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <select id="deepDiveSortSelect" class="form-select" aria-label="Sort channel catalog">
+              <option value="newest" ${sortBy === 'newest' ? 'selected' : ''}>Sort: Newest</option>
+              <option value="views" ${sortBy === 'views' ? 'selected' : ''}>Sort: Most Viewed</option>
+              <option value="longest" ${sortBy === 'longest' ? 'selected' : ''}>Sort: Longest</option>
+              <option value="shortest" ${sortBy === 'shortest' ? 'selected' : ''}>Sort: Shortest</option>
+            </select>
+            <input
+              type="text"
+              id="deepDiveSearchInput"
+              class="search-input"
+              value="${esc(appState.deepDive.search)}"
+              placeholder="Search ${esc(creator.name)}'s videos..."
+              style="width: 210px; padding: 6px 10px; font-size: 0.8rem;"
+            />
+          </div>
+        </div>
+
+        ${appState.deepDive.loading && allVids.length === 0 ? `
+          <div style="text-align: center; padding: 36px 16px; color: #7dd3fc; font-weight: 700;">
+            Loading ${esc(creator.name)}'s last 50 videos...
+          </div>
+        ` : filtered.length === 0 ? `
+          <div style="text-align: center; padding: 30px 16px; color: var(--text-secondary); font-size: 0.85rem;">
+            No videos match this filter in ${esc(creator.name)}'s loaded catalog.
+          </div>
+        ` : `
+          <div class="deep-dive-grid">
+            ${filtered.map((v) => {
+              const isW = Boolean(appState.watchedVideoIds[v.videoId]);
+              const isQ = appState.watchQueue.some((qItem) => qItem.videoId === v.videoId);
+              const vUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(v.videoId)}`;
+              return `
+                <div class="deep-dive-card ${isW ? 'is-dd-watched' : ''}">
+                  <div>
+                    <div
+                      class="deep-dive-thumb"
+                      data-action="launch-video"
+                      data-id="${esc(creator.id)}"
+                      data-creator-name="${esc(creator.name)}"
+                      data-video-id="${esc(v.videoId)}"
+                      data-title="${esc(v.title)}"
+                      data-duration="${esc(v.duration)}"
+                      data-url="${esc(vUrl)}"
+                    >
+                      <img src="${esc(v.thumbnailUrl)}" alt="${esc(v.title)}" loading="lazy" />
+                      ${getFormatBadgeHtml(v.format, 'thumb-top-left-badge')}
+                      ${v.duration ? `<span class="thumb-duration-pill ${v.format === 'live' ? 'live' : ''}">${esc(v.duration)}</span>` : ''}
+                    </div>
+                    <div class="deep-dive-body">
+                      <div
+                        class="deep-dive-title"
+                        data-action="launch-video"
+                        data-id="${esc(creator.id)}"
+                        data-creator-name="${esc(creator.name)}"
+                        data-video-id="${esc(v.videoId)}"
+                        data-title="${esc(v.title)}"
+                        data-duration="${esc(v.duration)}"
+                        data-url="${esc(vUrl)}"
+                      >${isW ? '✓ ' : ''}${esc(v.title)}</div>
+                      <div class="deep-dive-meta">
+                        ${v.views ? `<span>${esc(v.views)}</span>` : ''}
+                        <span>&#128337; ${esc(v.publishedText)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="deep-dive-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      style="flex: 1; padding: 6px 8px; font-size: 0.75rem;"
+                      data-action="launch-video"
+                      data-id="${esc(creator.id)}"
+                      data-creator-name="${esc(creator.name)}"
+                      data-video-id="${esc(v.videoId)}"
+                      data-title="${esc(v.title)}"
+                      data-duration="${esc(v.duration)}"
+                      data-url="${esc(vUrl)}"
+                    >&#9654; Play</button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      style="padding: 6px 8px; font-size: 0.75rem;"
+                      data-action="toggle-recent-queue"
+                      data-creator-id="${esc(creator.id)}"
+                      data-creator-name="${esc(creator.name)}"
+                      data-video-id="${esc(v.videoId)}"
+                      data-title="${esc(v.title)}"
+                      data-duration="${esc(v.duration)}"
+                    >${isQ ? '✓ Queued' : '+ Queue'}</button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      style="padding: 6px 8px; font-size: 0.75rem;"
+                      data-action="share-video"
+                      data-title="${esc(v.title)}"
+                      data-creator-name="${esc(creator.name)}"
+                      data-url="${esc(vUrl)}"
+                    >&#128228;</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+
+        ${hasActiveApiKey() && !cache.exhausted && cache.nextPageToken ? `
+          <div style="display: flex; justify-content: center; padding-top: 6px;">
+            <button type="button" class="btn btn-secondary" data-action="deep-dive-load-more" ${appState.deepDive.loading ? 'disabled' : ''}>
+              ${appState.deepDive.loading ? 'Loading 50 more...' : '⬇ Load 50 More Videos (2 API units)'}
+            </button>
+          </div>
+        ` : ''}
+      `;
     }
 
     function renderCategoryBar() {
@@ -6044,12 +6993,13 @@
       const bar = document.getElementById('creatorAvatarBar');
       if (!bar) return;
 
-      if (appState.creators.length === 0) {
+      const visibleCreators = appState.creators.filter((c) => matchesActiveSpace(c));
+      if (visibleCreators.length === 0) {
         bar.innerHTML = '';
         return;
       }
 
-      const sorted = [...appState.creators].sort((a, b) => {
+      const sorted = [...visibleCreators].sort((a, b) => {
         const aLive = normalizeFormat(a) === 'live' ? 1 : 0;
         const bLive = normalizeFormat(b) === 'live' ? 1 : 0;
         if (aLive !== bLive) return bLive - aLive;
@@ -6068,7 +7018,7 @@
           title="Show all creators"
         >
           <div class="avatar-strip-ring" style="background: var(--bg-pill); border-color: var(--border-strong);">ALL</div>
-          <span class="avatar-strip-name">All (${appState.creators.length})</span>
+          <span class="avatar-strip-name">All (${visibleCreators.length})</span>
         </button>
         ${sorted.map((c) => {
           const isSelected = appState.selectedCreatorId === c.id;
@@ -6196,6 +7146,7 @@
     function renderGrid() {
       updateModeHeader();
       updateQuotaMeterUI();
+      renderSpacesBar();
       renderLiveSpotlight();
       renderFreshStrip();
       renderTopicRadar();
@@ -6205,7 +7156,15 @@
       renderDurationFilterBar();
       renderQueueDrawer();
       renderHistoryDrawer();
+      renderDeepDiveView();
       const grid = document.getElementById('creatorsGrid');
+      const isCompact = appState.settings.viewMode === 'compact';
+      grid.classList.toggle('is-compact-view', isCompact);
+      const viewModeBtn = document.getElementById('viewModeBtn');
+      if (viewModeBtn) {
+        viewModeBtn.innerHTML = isCompact ? '&#9776; Compact' : '&#9638; Grid';
+      }
+
       const emptyState = document.getElementById('emptyState');
       const watchedDrawerBar = document.getElementById('watchedDrawerBar');
       const watchedDrawerText = document.getElementById('watchedDrawerText');
@@ -6214,20 +7173,22 @@
       const mutedDrawerBar = document.getElementById('mutedDrawerBar');
       const mutedDrawerText = document.getElementById('mutedDrawerText');
 
-      const activeCreators = appState.creators.filter((c) => !isCreatorSnoozed(c.id));
-      const snoozedCount = appState.creators.length - activeCreators.length;
+      const spaceCreators = appState.creators.filter((c) => matchesActiveSpace(c));
+      const snoozedCount = spaceCreators.filter((c) => isCreatorSnoozed(c.id)).length;
+      const activeCreators = spaceCreators.filter((c) => !isCreatorSnoozed(c.id));
       const mutedCount = activeCreators.filter((c) => isCreatorMutedByKeyword(c)).length;
+      const unmutedCreators = activeCreators.filter((c) => !isCreatorMutedByKeyword(c));
 
-      const total = activeCreators.length;
-      const freshCount = activeCreators.filter((c) => !isCreatorMutedByKeyword(c) && isFreshUpload(c)).length;
-      const breakoutCount = activeCreators.filter((c) => !isCreatorMutedByKeyword(c) && getBreakoutMetrics(c).isBreakout).length;
-      const favCount = activeCreators.filter((c) => Boolean(c.isFavorite)).length;
-      const watchedCount = activeCreators.filter((c) => Boolean(appState.watched[c.id])).length;
+      const total = unmutedCreators.length;
+      const freshCount = unmutedCreators.filter((c) => isFreshUpload(c)).length;
+      const breakoutCount = unmutedCreators.filter((c) => getBreakoutMetrics(c).isBreakout).length;
+      const favCount = unmutedCreators.filter((c) => Boolean(c.isFavorite)).length;
+      const watchedCount = unmutedCreators.filter((c) => Boolean(appState.watched[c.id])).length;
       const unwatchedCount = total - watchedCount;
-      const liveCount = activeCreators.filter((c) => normalizeFormat(c) === 'live').length;
-      const upcomingCount = activeCreators.filter((c) => normalizeFormat(c) === 'upcoming').length;
-      const shortsCount = activeCreators.filter((c) => normalizeFormat(c) === 'short').length;
-      const videosCount = activeCreators.filter((c) => normalizeFormat(c) === 'video').length;
+      const liveCount = unmutedCreators.filter((c) => normalizeFormat(c) === 'live').length;
+      const upcomingCount = unmutedCreators.filter((c) => normalizeFormat(c) === 'upcoming').length;
+      const shortsCount = unmutedCreators.filter((c) => normalizeFormat(c) === 'short').length;
+      const videosCount = unmutedCreators.filter((c) => normalizeFormat(c) === 'video').length;
 
       document.getElementById('countAll').textContent = total;
       document.getElementById('countFresh').textContent = freshCount;
@@ -6279,23 +7240,29 @@
       const query = appState.search.trim().toLowerCase();
       document.getElementById('searchClearBtn').classList.toggle('visible', query.length > 0);
 
-      let list = activeCreators.filter((c) => {
-        if (appState.selectedCreatorId) {
-          return c.id === appState.selectedCreatorId;
-        }
-        if (isCreatorMutedByKeyword(c)) return false;
+      if (appState.selectedCreatorId) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('visible');
+        watchedDrawerBar.classList.remove('visible');
+        snoozedDrawerBar.classList.remove('visible');
+        mutedDrawerBar.classList.remove('visible');
+        const backlogEl = document.getElementById('backlogMeterPill');
+        if (backlogEl) backlogEl.style.display = 'none';
+        return;
+      }
+
+      let list = unmutedCreators.filter((c) => {
         const isWatched = Boolean(appState.watched[c.id]);
         const fmt = normalizeFormat(c);
-        const breakout = getBreakoutMetrics(c);
+        if (appState.radarTopicFilter) {
+          const kws = extractTitleKeywords(c.video?.title || '');
+          if (!kws.includes(appState.radarTopicFilter)) return false;
+        }
         if (isAutoHide && isWatched && appState.filter !== 'watched' && !appState.radarTopicFilter) return false;
         if (appState.categoryFilter !== 'all' && (c.category || '') !== appState.categoryFilter) return false;
         if (!matchesDurationBudget(c, appState.durationFilter)) return false;
-        if (appState.radarTopicFilter) {
-          const titleKws = extractTitleKeywords(c.video?.title || '');
-          if (!titleKws.includes(appState.radarTopicFilter)) return false;
-        }
         if (appState.filter === 'fresh' && !isFreshUpload(c)) return false;
-        if (appState.filter === 'breakout' && !breakout.isBreakout) return false;
+        if (appState.filter === 'breakout' && !getBreakoutMetrics(c).isBreakout) return false;
         if (appState.filter === 'favorites' && !c.isFavorite) return false;
         if (appState.filter === 'watched' && !isWatched) return false;
         if (appState.filter === 'unwatched' && isWatched) return false;
@@ -6305,15 +7272,23 @@
         if (appState.filter === 'video' && fmt !== 'video') return false;
 
         if (query) {
-          const hay = `${c.name} ${c.handle} ${c.category || ''} ${c.note || ''} ${c.customVideoTitle || ''} ${c.video?.title || ''} ${fmt} ${breakout.label}`.toLowerCase();
+          const hay = `${c.name} ${c.handle} ${c.category || ''} ${c.note || ''} ${c.customVideoTitle || ''} ${c.video?.title || ''} ${fmt}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }
         return true;
       });
 
-      if (appState.selectedCreatorId && list.length === 0) {
-        const picked = appState.creators.find((c) => c.id === appState.selectedCreatorId);
-        if (picked) list = [picked];
+      // Update Unwatched Backlog Watch-Time Meter
+      const backlogEl = document.getElementById('backlogMeterPill');
+      if (backlogEl) {
+        const unwatchedVisible = list.filter((c) => !appState.watched[c.id]);
+        const totalSecs = unwatchedVisible.reduce(
+          (acc, c) => acc + parseFormattedDurationToSeconds(c.video?.duration || ''),
+          0
+        );
+        const rt = formatTotalRuntime(totalSecs);
+        backlogEl.style.display = 'inline-flex';
+        backlogEl.innerHTML = `&#9201; ${unwatchedVisible.length} unwatched${rt ? ' &bull; ' + esc(rt) : ''}`;
       }
 
       if (mode === 'newest-first') {
@@ -6385,16 +7360,22 @@
         const primaryUrl = getPrimaryVideoUrl(c);
         const vidId = c.video?.videoId || '';
         const isQueued = Boolean(vidId && appState.watchQueue.some((q) => q.videoId === vidId));
-        const recentList = Array.isArray(c.recentVideos) ? c.recentVideos : [];
+        const { reg: regRecent, shorts: shortRecent, all: allRecent } = getRecentCollections(c);
+        const hasBothFormats = regRecent.length > 0 && shortRecent.length > 0;
+        const activeTab = appState.cardRecentTab[c.id] || (regRecent.length > 0 ? 'videos' : 'shorts');
+        const recentList = hasBothFormats
+          ? (activeTab === 'shorts' ? shortRecent : regRecent)
+          : (allRecent.length > 0 ? allRecent : [...regRecent, ...shortRecent]);
         const isRecentExpanded = appState.expandedRecentIds.has(c.id);
 
-        const unwatchedRecentCount = recentList.filter(
-          (rv) => rv.videoId && !appState.watchedVideoIds[rv.videoId]
-        ).length;
+        const unwatchedRecentCount = Array.from(new Set([...allRecent, ...regRecent, ...shortRecent].map((r) => r.videoId)))
+          .filter((idVal) => idVal && !appState.watchedVideoIds[idVal]).length;
 
-        const relativePublished = isUpcoming
-          ? premiereFullText
-          : (c.video?.publishedAt ? timeAgo(c.video.publishedAt) : (c.video?.publishedText || 'Recently'));
+        const relativePublished = isLive
+          ? 'Streaming now'
+          : (isUpcoming
+              ? premiereFullText
+              : (c.video?.publishedAt ? timeAgo(c.video.publishedAt) : (c.video?.publishedText || 'Recently')));
 
         let ctaLabel = 'Latest Videos';
         if (isLive) {
@@ -6415,7 +7396,7 @@
 
         return `
           <article
-            class="creator-card ${breakout.isBreakout ? 'is-breakout' : ''} ${isFresh ? 'is-fresh-24h' : ''} ${isFavorite ? 'is-favorite' : ''} ${isLive ? 'is-live' : ''} ${isWatched ? 'is-watched' : ''}"
+            class="creator-card ${visualIdx === appState.kbFocusIndex ? 'is-kb-focused' : ''} ${breakout.isBreakout ? 'is-breakout' : ''} ${isFresh ? 'is-fresh-24h' : ''} ${isFavorite ? 'is-favorite' : ''} ${isLive ? 'is-live' : ''} ${isWatched ? 'is-watched' : ''}"
             data-creator-id="${esc(c.id)}"
             draggable="true"
           >
@@ -6619,7 +7600,7 @@
                               data-action="remove-bookmark"
                               data-id="${esc(c.id)}"
                               data-bm-idx="${bmIdx}"
-                              title="Delete bookmark"
+                              title="Remove bookmark"
                             >&times;</button>
                           </div>
                         `;
@@ -6627,16 +7608,22 @@
                     </div>
                   ` : ''}
 
-                  ${recentList.length > 1 ? `
+                  ${(allRecent.length > 0 || regRecent.length > 0 || shortRecent.length > 0) ? `
                     <div class="recent-uploads-box">
                       <button type="button" class="recent-toggle-btn" data-action="toggle-recent-uploads" data-id="${esc(c.id)}">
                         <span style="display: inline-flex; align-items: center; gap: 6px;">
-                          <span>Last ${recentList.length} Uploads</span>
+                          <span>${hasBothFormats ? `Videos (${regRecent.length}) &amp; Shorts (${shortRecent.length})` : `Last ${recentList.length} Uploads`}</span>
                           ${unwatchedRecentCount > 1 && !isWatched ? `<span class="unwatched-streak-pill">${unwatchedRecentCount} unseen</span>` : ''}
                         </span>
                         <span>${isRecentExpanded ? '▲ Hide' : '▼ Show'}</span>
                       </button>
                       <div class="recent-list ${isRecentExpanded ? 'open' : ''}">
+                        ${hasBothFormats ? `
+                          <div class="recent-tabs-row">
+                            <button type="button" class="recent-tab-btn ${activeTab === 'videos' ? 'active' : ''}" data-action="set-recent-tab" data-id="${esc(c.id)}" data-tab="videos">&#127916; Videos (${regRecent.length})</button>
+                            <button type="button" class="recent-tab-btn ${activeTab === 'shorts' ? 'active' : ''}" data-action="set-recent-tab" data-id="${esc(c.id)}" data-tab="shorts">&#9889; Shorts (${shortRecent.length})</button>
+                          </div>
+                        ` : ''}
                         ${recentList.map((rv) => {
                           const rvFmt = rv.format === 'short' || rv.format === 'live' || rv.format === 'upcoming' ? rv.format : 'video';
                           const rvIcon = rvFmt === 'short' ? '⚡' : (rvFmt === 'live' ? '🔴' : (rvFmt === 'upcoming' ? '⏳' : '🎬'));
@@ -6648,9 +7635,11 @@
                             <div
                               class="recent-item-row ${rvWatched ? 'is-rv-watched' : ''}"
                               data-action="launch-video"
+                              data-id="${esc(c.id)}"
                               data-creator-name="${esc(c.name)}"
                               data-video-id="${esc(rv.videoId)}"
                               data-title="${esc(rv.title)}"
+                              data-duration="${esc(rv.duration || '')}"
                               data-url="${esc(rvUrl)}"
                               title="${esc(rv.title)} (${rvFmt.toUpperCase()}${rv.duration ? ' • ' + rv.duration : ''})"
                             >
@@ -6945,10 +7934,58 @@
       } else if (action === 'select-avatar-creator') {
         const pickedId = id || '';
         appState.selectedCreatorId = appState.selectedCreatorId === pickedId ? '' : pickedId;
-        if (appState.selectedCreatorId) {
-          appState.expandedRecentIds.add(appState.selectedCreatorId);
-        }
+        appState.deepDive.format = 'all';
+        appState.deepDive.sort = 'newest';
+        appState.deepDive.search = '';
+        appState.kbFocusIndex = -1;
         renderGrid();
+        if (appState.selectedCreatorId) {
+          const pickedCreator = appState.creators.find((c) => c.id === appState.selectedCreatorId);
+          if (pickedCreator) fetchChannelDeepDivePage(pickedCreator, false);
+        }
+      } else if (action === 'deep-dive-close') {
+        appState.selectedCreatorId = '';
+        renderGrid();
+      } else if (action === 'deep-dive-format') {
+        appState.deepDive.format = actionEl.dataset.format || 'all';
+        renderDeepDiveView();
+      } else if (action === 'deep-dive-load-more') {
+        const pickedCreator = appState.creators.find((c) => c.id === appState.selectedCreatorId);
+        if (pickedCreator) fetchChannelDeepDivePage(pickedCreator, true);
+      } else if (action === 'set-space') {
+        appState.activeSpace = actionEl.dataset.space || 'all';
+        appState.selectedCreatorId = '';
+        appState.kbFocusIndex = -1;
+        renderGrid();
+      } else if (action === 'toggle-view-mode') {
+        appState.settings.viewMode = appState.settings.viewMode === 'compact' ? 'grid' : 'compact';
+        persistSettings();
+        renderGrid();
+      } else if (action === 'set-recent-tab' && id) {
+        appState.cardRecentTab[id] = actionEl.dataset.tab || 'videos';
+        renderGrid();
+      } else if (action === 'toggle-player-desc') {
+        const descBox = document.getElementById('playerDescBox');
+        const descBtn = document.getElementById('togglePlayerDescBtn');
+        if (descBox) {
+          const isOpen = descBox.classList.toggle('open');
+          if (descBtn) descBtn.classList.toggle('active', isOpen);
+        }
+      } else if (action === 'jump-chapter') {
+        e.preventDefault();
+        const secs = Number(actionEl.dataset.seconds || 0);
+        const label = actionEl.dataset.label || '';
+        const vidId = appState.playerState.currentVideoId;
+        if (vidId) {
+          const originParam = window.location.origin && window.location.origin.startsWith('http')
+            ? `&origin=${encodeURIComponent(window.location.origin)}`
+            : '';
+          document.getElementById('embeddedPlayerFrame').src =
+            `https://www.youtube.com/embed/${encodeURIComponent(vidId)}?autoplay=1&playsinline=1&rel=0&start=${Math.floor(secs)}${originParam}`;
+          showToast(`⏩ Jumped to ${label || secs + 's'}`);
+        }
+      } else if (action === 'open-shortcuts-modal') {
+        openModal('shortcutsModal');
       } else if (action === 'share-video') {
         e.stopPropagation();
         shareVideoLink({
@@ -7348,6 +8385,80 @@
     document.getElementById('historySearchInput').addEventListener('input', (e) => {
       appState.historySearch = e.target.value;
       renderHistoryDrawer();
+    });
+
+    // Channel Deep-Dive Search & Sort Listeners (delegated since panel re-renders)
+    document.getElementById('channelDeepDivePanel').addEventListener('input', (e) => {
+      if (e.target.id === 'deepDiveSearchInput') {
+        appState.deepDive.search = e.target.value;
+        const pos = e.target.selectionStart;
+        renderDeepDiveView();
+        const nextInp = document.getElementById('deepDiveSearchInput');
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.setSelectionRange(pos, pos);
+        }
+      }
+    });
+
+    document.getElementById('channelDeepDivePanel').addEventListener('change', (e) => {
+      if (e.target.id === 'deepDiveSortSelect') {
+        appState.deepDive.sort = e.target.value || 'newest';
+        renderDeepDiveView();
+      }
+    });
+
+    // Desktop Keyboard Shortcuts (/, J, K, Enter, W, Q, V, ?, Esc)
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+
+      if (e.key === 'Escape') {
+        closePlayerModal();
+        closeAllModals();
+        document.getElementById('queueDrawerBackdrop')?.classList.remove('open');
+        document.getElementById('historyDrawerBackdrop')?.classList.remove('open');
+        return;
+      }
+
+      if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === '/') {
+        e.preventDefault();
+        const searchInp = document.getElementById('searchInput');
+        if (searchInp) searchInp.focus();
+      } else if (e.key === '?') {
+        e.preventDefault();
+        const modal = document.getElementById('shortcutsModal');
+        if (modal) modal.classList.toggle('open');
+      } else if (e.key.toLowerCase() === 'v') {
+        appState.settings.viewMode = appState.settings.viewMode === 'compact' ? 'grid' : 'compact';
+        persistSettings();
+        renderGrid();
+      } else if (e.key.toLowerCase() === 'j' || e.key.toLowerCase() === 'k') {
+        const cards = Array.from(document.querySelectorAll('#creatorsGrid .creator-card'));
+        if (cards.length === 0) return;
+        const dir = e.key.toLowerCase() === 'j' ? 1 : -1;
+        appState.kbFocusIndex = (appState.kbFocusIndex + dir + cards.length) % cards.length;
+        cards.forEach((el, idx) => el.classList.toggle('is-kb-focused', idx === appState.kbFocusIndex));
+        cards[appState.kbFocusIndex]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (e.key.toLowerCase() === 'w' || e.key.toLowerCase() === 'q' || e.key === 'Enter') {
+        const cards = Array.from(document.querySelectorAll('#creatorsGrid .creator-card'));
+        const focusedCard = cards[appState.kbFocusIndex];
+        if (!focusedCard) return;
+        const cId = focusedCard.dataset.creatorId;
+        if (!cId) return;
+        if (e.key.toLowerCase() === 'w') {
+          const btn = focusedCard.querySelector('[data-action="toggle-watched"]');
+          if (btn) btn.click();
+        } else if (e.key.toLowerCase() === 'q') {
+          const btn = focusedCard.querySelector('[data-action="toggle-queue-item"]');
+          if (btn) btn.click();
+        } else if (e.key === 'Enter') {
+          const btn = focusedCard.querySelector('.btn-watch-primary');
+          if (btn) btn.click();
+        }
+      }
     });
 
     // Edit Channel Tag, Custom Title, Speed & Note Submission
