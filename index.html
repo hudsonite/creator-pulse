@@ -3781,10 +3781,10 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" class="btn btn-smart-sync" data-action="smart-sync" title="Syncs Starred Favorites &amp; channels not checked in the last 30m (uses ~25 units total)">
+        <button type="button" class="btn btn-smart-sync" data-action="smart-sync" title="Syncs Starred Favorites &amp; channels not checked in the last 30m (uses ~8–12 units total)">
           &#9889; Smart Sync
         </button>
-        <button type="button" class="btn btn-secondary" data-action="refresh-all" title="Full refresh of every channel (~40 units total)">&#8635; Refresh All</button>
+        <button type="button" class="btn btn-secondary" data-action="refresh-all" title="Full refresh of every active channel (~16–17 units total via batched videos.list)">&#8635; Refresh All</button>
         <button type="button" class="btn btn-secondary" data-action="surprise-me" title="Pick a random unwatched video matching current filters">
           &#127922; Surprise
         </button>
@@ -4166,7 +4166,7 @@
             <a href="https://console.cloud.google.com/apis/api/youtube.googleapis.com/quotas" target="_blank" rel="noopener noreferrer" class="cmd-chip" title="Open Google Cloud Console to check Google's official server-side YouTube API quota">&#9729;&#65039; Google Cloud Quotas &#8599;</a>
           </div>
           <p class="form-hint" style="margin-top: 6px;">
-            Ultra-Low Quota Engine (~40 units for all channels). Resets daily at midnight Pacific Time &amp; automatically merges usage across every device via your Private GitHub Gist.
+            Ultra-Low Quota Engine (~16–17 units for 15 channels using single-playlist checks &amp; 50-video batching). Resets daily at midnight Pacific Time &amp; merges across devices via your Private GitHub Gist.
           </p>
         </div>
 
@@ -5888,6 +5888,7 @@
           loadJSON(STORAGE_KEYS.QUOTA, { dateKey: getPacificDateKey(), byDevice: {}, unitsUsed: 0 })
         );
         saveJSON(STORAGE_KEYS.QUOTA, appState.quota);
+        appState.lastSyncTimestamp = getEffectiveLastSyncTimestamp();
         pruneExpiredSnoozes();
         pruneExpiredDeferredVideos();
       }
@@ -6327,6 +6328,7 @@
         saveJSON(STORAGE_KEYS.CREATOR_STATS, appState.creatorStats);
         saveJSON(STORAGE_KEYS.CUSTOM_SPACES, appState.customSpaces);
         persistSettings();
+        appState.lastSyncTimestamp = getEffectiveLastSyncTimestamp();
         applyAppearanceSettings();
         updateTopMenuCollapsedUI();
         renderGrid();
@@ -9012,7 +9014,38 @@
           .slice(0, 7);
       }
 
-      /* -------------------- YouTube Data API v3 Integration (Ultra-Low Quota Engine) -------------------- */
+      /* -------------------- YouTube Data API v3 Integration (Ultra-Low Quota Batched Engine) -------------------- */
+      const CHANNEL_META_TTL_MS = 24 * 60 * 60 * 1000;
+
+      function getEffectiveLastSyncTimestamp() {
+        let latest = Number(appState.lastSyncTimestamp || 0);
+        (appState.creators || []).forEach((c) => {
+          const ts = Number(c?.lastCheckedAt || 0);
+          if (ts > latest) latest = ts;
+        });
+        return latest;
+      }
+
+      function shouldSkipCreatorDuringSync(creator) {
+        if (!creator) return true;
+        const entry = appState.snoozed[creator.id];
+        if (!entry) return false;
+        // Always check channels snoozed "Until Next Video" or "Until Next Non-Short" so they wake on new uploads
+        if (typeof entry === 'object' && (entry.mode === 'next_video' || entry.mode === 'next_non_short')) {
+          return false;
+        }
+        // Skip time-based snoozes (24h, 3d, 7d, 30d) while still active
+        return isCreatorSnoozed(creator.id);
+      }
+
+      function getCreatorUploadsPlaylistId(creator) {
+        if (creator?._uploadsPlaylist) return creator._uploadsPlaylist;
+        if (creator?.channelId && creator.channelId.startsWith('UC')) {
+          return `UU${creator.channelId.slice(2)}`;
+        }
+        return '';
+      }
+
       async function ytFetch(endpoint, params, apiKey) {
         const url = new URL(`https://www.googleapis.com/youtube/v3/${endpoint}`);
         url.searchParams.set('key', apiKey);
@@ -9030,13 +9063,20 @@
         return data;
       }
 
-      async function resolveChannelsBatch(creatorsList, apiKey) {
+      async function resolveChannelsBatch(creatorsList, apiKey, forceRefreshMeta = false) {
+        const now = Date.now();
         const missing = creatorsList.filter((c) => !c.channelId || !c.channelId.startsWith('UC'));
-        const known = creatorsList.filter((c) => c.channelId && c.channelId.startsWith('UC'));
+        const knownStale = creatorsList.filter((c) => {
+          if (!c.channelId || !c.channelId.startsWith('UC')) return false;
+          if (!c._uploadsPlaylist) c._uploadsPlaylist = `UU${c.channelId.slice(2)}`;
+          if (forceRefreshMeta) return true;
+          if (!c.avatarUrl || !c.channelMetaUpdatedAt) return true;
+          return now - Number(c.channelMetaUpdatedAt || 0) > CHANNEL_META_TTL_MS;
+        });
 
-        if (known.length > 0) {
-          for (let i = 0; i < known.length; i += 50) {
-            const chunk = known.slice(i, i + 50);
+        if (knownStale.length > 0) {
+          for (let i = 0; i < knownStale.length; i += 50) {
+            const chunk = knownStale.slice(i, i + 50);
             const data = await ytFetch(
               'channels',
               {
@@ -9057,7 +9097,9 @@
                   c.avatarUrl;
                 c.subscriberCount =
                   formatSubscribers(item.statistics?.subscriberCount) || c.subscriberCount;
-                c._uploadsPlaylist = item.contentDetails?.relatedPlaylists?.uploads || '';
+                c._uploadsPlaylist =
+                  item.contentDetails?.relatedPlaylists?.uploads || `UU${c.channelId.slice(2)}`;
+                c.channelMetaUpdatedAt = now;
               }
             });
           }
@@ -9083,92 +9125,122 @@
               c.avatarUrl;
             c.subscriberCount =
               formatSubscribers(item.statistics?.subscriberCount) || c.subscriberCount;
-            c._uploadsPlaylist = item.contentDetails?.relatedPlaylists?.uploads || '';
+            c._uploadsPlaylist =
+              item.contentDetails?.relatedPlaylists?.uploads || `UU${item.id.slice(2)}`;
+            c.channelMetaUpdatedAt = now;
           }
         }
       }
 
-      async function fetchCreatorLiveData(creator, apiKey) {
-        if (!creator._uploadsPlaylist) {
-          await resolveChannelsBatch([creator], apiKey);
-        }
-        const uploadsPlaylist =
-          creator._uploadsPlaylist ||
-          (creator.channelId && creator.channelId.startsWith('UC')
-            ? `UU${creator.channelId.slice(2)}`
-            : '');
+      /* Optimization 1: 1 playlistItems.list call per channel (maxResults=10) replaces 3 separate playlist calls */
+      async function fetchCreatorUploadIds(creator, apiKey) {
+        const uploadsPlaylist = getCreatorUploadsPlaylistId(creator);
         if (!uploadsPlaylist) {
           throw new Error(`Channel not found for ${creator.name}`);
         }
-
-        const longFormPlaylist =
-          creator.channelId && creator.channelId.startsWith('UC')
-            ? `UULF${creator.channelId.slice(2)}`
-            : uploadsPlaylist;
-        const shortsPlaylist =
-          creator.channelId && creator.channelId.startsWith('UC')
-            ? `UUSH${creator.channelId.slice(2)}`
-            : '';
-
-        const [plAllRes, plLongRes, plShortsRes] = await Promise.allSettled([
-          ytFetch('playlistItems', { part: 'contentDetails', playlistId: uploadsPlaylist, maxResults: 4 }, apiKey),
-          longFormPlaylist !== uploadsPlaylist
-            ? ytFetch('playlistItems', { part: 'contentDetails', playlistId: longFormPlaylist, maxResults: 3 }, apiKey)
-            : Promise.resolve({ items: [] }),
-          shortsPlaylist
-            ? ytFetch('playlistItems', { part: 'contentDetails', playlistId: shortsPlaylist, maxResults: 3 }, apiKey)
-            : Promise.resolve({ items: [] })
-        ]);
-
-        if (plAllRes.status === 'fulfilled') recordQuotaUnits(1);
-        if (plLongRes.status === 'fulfilled' && longFormPlaylist !== uploadsPlaylist) recordQuotaUnits(1);
-        if (plShortsRes.status === 'fulfilled' && shortsPlaylist) recordQuotaUnits(1);
-
-        const allIds = (plAllRes.status === 'fulfilled' ? plAllRes.value.items || [] : [])
-          .map((i) => i.contentDetails?.videoId)
-          .filter(Boolean);
-        const longIds = (plLongRes.status === 'fulfilled' ? plLongRes.value.items || [] : [])
-          .map((i) => i.contentDetails?.videoId)
-          .filter(Boolean);
-        const shortIds = (plShortsRes.status === 'fulfilled' ? plShortsRes.value.items || [] : [])
-          .map((i) => i.contentDetails?.videoId)
-          .filter(Boolean);
-
-        const combinedIds = Array.from(new Set([...allIds, ...longIds, ...shortIds]));
-        if (combinedIds.length === 0) return { wentLive: false };
-
-        const vidsData = await ytFetch(
-          'videos',
+        const plData = await ytFetch(
+          'playlistItems',
           {
-            part: 'snippet,contentDetails,statistics,liveStreamingDetails',
-            id: combinedIds.join(',')
+            part: 'contentDetails',
+            playlistId: uploadsPlaylist,
+            maxResults: 10
           },
           apiKey
         );
         recordQuotaUnits(1);
+        return (plData.items || [])
+          .map((i) => i.contentDetails?.videoId)
+          .filter(Boolean);
+      }
 
-        const items = vidsData.items || [];
-        if (items.length === 0) return { wentLive: false };
-        const itemsById = new Map(items.map((it) => [it.id, it]));
-
-        const liveItem = items.find((v) => v.snippet?.liveBroadcastContent === 'live');
-        const upcomingItem = items.find((v) => v.snippet?.liveBroadcastContent === 'upcoming');
-        const allOrdered = allIds.map((id) => itemsById.get(id)).filter(Boolean);
-        const chosen = liveItem || upcomingItem || allOrdered[0] || items[0];
-
-        const broadcastState = chosen.snippet?.liveBroadcastContent || 'none';
-        const dur = parseISO8601Duration(chosen.contentDetails?.duration);
-        const shortIdSet = new Set(shortIds);
-
-        let format = 'video';
-        if (broadcastState === 'live') {
-          format = 'live';
-        } else if (broadcastState === 'upcoming') {
-          format = 'upcoming';
-        } else if (shortIdSet.has(chosen.id) || (dur.seconds > 0 && dur.seconds <= 62)) {
-          format = 'short';
+      /* Optimization 2: Batch videos.list across ALL channels (up to 50 video IDs per 1 API unit) */
+      async function fetchVideosBatchByIds(videoIds, apiKey) {
+        const uniqueIds = Array.from(new Set((videoIds || []).filter(Boolean)));
+        const itemsById = new Map();
+        for (let i = 0; i < uniqueIds.length; i += 50) {
+          const chunk = uniqueIds.slice(i, i + 50);
+          const vidsData = await ytFetch(
+            'videos',
+            {
+              part: 'snippet,contentDetails,statistics,liveStreamingDetails',
+              id: chunk.join(',')
+            },
+            apiKey
+          );
+          recordQuotaUnits(1);
+          (vidsData.items || []).forEach((it) => {
+            if (it && it.id) itemsById.set(it.id, it);
+          });
         }
+        return itemsById;
+      }
 
+      function getCreatorCachedDrawerMap(creator) {
+        const cached = new Map();
+        const addCached = (entry) => {
+          if (entry && entry.videoId && entry.title && entry.duration) {
+            if (!cached.has(entry.videoId)) cached.set(entry.videoId, entry);
+          }
+        };
+        (Array.isArray(creator.recentVideos) ? creator.recentVideos : []).forEach(addCached);
+        (Array.isArray(creator.recentShorts) ? creator.recentShorts : []).forEach(addCached);
+        if (creator.video?.videoId && creator.video?.title && creator.video?.duration) {
+          addCached({
+            videoId: creator.video.videoId,
+            title: creator.video.title,
+            publishedAt: creator.video.publishedAt || '',
+            format: normalizeFormat(creator),
+            duration: creator.video.duration,
+            description: creator.video.description || ''
+          });
+        }
+        return cached;
+      }
+
+      function collectVideoIdsNeedingFetch(creator, uploadIds) {
+        const ids = Array.isArray(uploadIds) ? uploadIds : [];
+        if (ids.length === 0) return [];
+        const cachedMap = getCreatorCachedDrawerMap(creator);
+        const needed = new Set();
+        // Always refresh top 2 uploads so primary video views/likes/VPH/live/premiere status stay fresh
+        ids.slice(0, 2).forEach((vid) => needed.add(vid));
+        // Always re-check currently active live/upcoming video ID if still in uploads list
+        const curFmt = normalizeFormat(creator);
+        if ((curFmt === 'live' || curFmt === 'upcoming') && creator.video?.videoId) {
+          needed.add(creator.video.videoId);
+        }
+        // Only fetch older drawer entries (positions 2..9) if we don't already have them cached
+        ids.slice(2).forEach((vid) => {
+          if (!cachedMap.has(vid)) needed.add(vid);
+        });
+        return Array.from(needed);
+      }
+
+      function classifyYouTubeVideoFormat(v) {
+        const bState = v.snippet?.liveBroadcastContent || 'none';
+        if (bState === 'live') return 'live';
+        if (bState === 'upcoming') return 'upcoming';
+        const dur = parseISO8601Duration(v.contentDetails?.duration);
+        if (dur.seconds > 0 && dur.seconds <= 62) return 'short';
+        const text = `${v.snippet?.title || ''} ${v.snippet?.description || ''}`;
+        if (dur.seconds > 0 && dur.seconds <= 180 && /#shorts\b/i.test(text)) return 'short';
+        return 'video';
+      }
+
+      function applyFetchedVideoDataToCreator(creator, uploadIds, fetchedById) {
+        const ids = Array.isArray(uploadIds) ? uploadIds : [];
+        if (ids.length === 0) return { wentLive: false };
+        const cachedMap = getCreatorCachedDrawerMap(creator);
+
+        const freshItems = ids.map((id) => fetchedById.get(id)).filter(Boolean);
+        if (freshItems.length === 0) return { wentLive: false };
+
+        const liveItem = freshItems.find((v) => v.snippet?.liveBroadcastContent === 'live');
+        const upcomingItem = freshItems.find((v) => v.snippet?.liveBroadcastContent === 'upcoming');
+        const chosen = liveItem || upcomingItem || freshItems[0];
+
+        const format = classifyYouTubeVideoFormat(chosen);
+        const dur = parseISO8601Duration(chosen.contentDetails?.duration);
         const prevFormat = normalizeFormat(creator);
         const prevVideoId = creator.video?.videoId || '';
         const newVideoId = chosen.id;
@@ -9219,36 +9291,28 @@
           recordCreatorVideoSeen(creator.id, newVideoId);
         }
 
-        const mapDrawerEntry = (v, forcedFmt = '') => {
-          const bState = v.snippet?.liveBroadcastContent || 'none';
-          const dInfo = parseISO8601Duration(v.contentDetails?.duration);
-          let f = forcedFmt || 'video';
-          if (bState === 'live') f = 'live';
-          else if (bState === 'upcoming') f = 'upcoming';
-          else if (!forcedFmt && (shortIdSet.has(v.id) || (dInfo.seconds > 0 && dInfo.seconds <= 62))) f = 'short';
-          return {
-            videoId: v.id,
-            title: v.snippet?.title || '',
-            publishedAt: v.snippet?.publishedAt || '',
-            format: f,
-            duration: bState === 'live' ? 'LIVE' : bState === 'upcoming' ? 'SOON' : dInfo.formatted,
-            description: v.snippet?.description || ''
-          };
-        };
+        // Build unified drawer entries from freshly fetched items + cached unchanged items
+        const drawerEntries = ids
+          .map((vid) => {
+            const fresh = fetchedById.get(vid);
+            if (fresh) {
+              const f = classifyYouTubeVideoFormat(fresh);
+              const dInfo = parseISO8601Duration(fresh.contentDetails?.duration);
+              return {
+                videoId: fresh.id,
+                title: fresh.snippet?.title || '',
+                publishedAt: fresh.snippet?.publishedAt || '',
+                format: f,
+                duration: f === 'live' ? 'LIVE' : f === 'upcoming' ? 'SOON' : dInfo.formatted,
+                description: fresh.snippet?.description || ''
+              };
+            }
+            return cachedMap.get(vid) || null;
+          })
+          .filter(Boolean);
 
-        const longSource = longIds.length > 0 ? longIds : allIds.filter((id) => !shortIdSet.has(id));
-        const recentVideos = longSource
-          .map((id) => itemsById.get(id))
-          .filter(Boolean)
-          .slice(0, 3)
-          .map((v) => mapDrawerEntry(v, 'video'));
-
-        const shortSource = shortIds.length > 0 ? shortIds : allIds.filter((id) => shortIdSet.has(id));
-        const recentShorts = shortSource
-          .map((id) => itemsById.get(id))
-          .filter(Boolean)
-          .slice(0, 3)
-          .map((v) => mapDrawerEntry(v, 'short'));
+        const recentVideos = drawerEntries.filter((e) => e.format !== 'short').slice(0, 3);
+        const recentShorts = drawerEntries.filter((e) => e.format === 'short').slice(0, 3);
 
         const thumbs = chosen.snippet?.thumbnails || {};
         const thumbUrl =
@@ -9296,6 +9360,17 @@
 
         const wentLive = format === 'live' && (prevFormat !== 'live' || prevVideoId !== newVideoId);
         return { wentLive };
+      }
+
+      async function fetchCreatorLiveData(creator, apiKey) {
+        if (!getCreatorUploadsPlaylistId(creator)) {
+          await resolveChannelsBatch([creator], apiKey);
+        }
+        const uploadIds = await fetchCreatorUploadIds(creator, apiKey);
+        if (uploadIds.length === 0) return { wentLive: false };
+        const neededIds = collectVideoIdsNeedingFetch(creator, uploadIds);
+        const fetchedById = await fetchVideosBatchByIds(neededIds, apiKey);
+        return applyFetchedVideoDataToCreator(creator, uploadIds, fetchedById);
       }
 
       /* -------------------- On-Demand 50+ Video Channel Deep-Dive Loader (2 API Units) -------------------- */
@@ -9436,6 +9511,7 @@
         }
 
         const apiKey = appState.settings.apiKey.trim();
+        const quotaBefore = Number(appState.quota?.unitsUsed || 0);
         let successCount = 0;
         let lastError = '';
         const newlyLive = [];
@@ -9446,19 +9522,54 @@
           lastError = err.message;
         }
 
-        for (const creator of targetCreators) {
+        // Phase 1: Fetch upload IDs (1 playlistItems unit per channel, 6 concurrent)
+        const uploadIdsByCreator = new Map();
+        const neededVideoIds = new Set();
+        for (let i = 0; i < targetCreators.length; i += 6) {
+          const batch = targetCreators.slice(i, i + 6);
+          const results = await Promise.allSettled(
+            batch.map((creator) => fetchCreatorUploadIds(creator, apiKey))
+          );
+          results.forEach((r, idx) => {
+            const creator = batch[idx];
+            if (r.status === 'fulfilled') {
+              uploadIdsByCreator.set(creator.id, r.value);
+              collectVideoIdsNeedingFetch(creator, r.value).forEach((vid) => neededVideoIds.add(vid));
+            } else {
+              lastError = r.reason?.message || 'Playlist fetch failed';
+              console.warn(`Failed syncing ${creator.name}:`, r.reason);
+            }
+          });
+        }
+
+        // Phase 2: Fetch video metadata across ALL channels in 50-ID batches (1 unit per 50 videos)
+        let fetchedById = new Map();
+        if (neededVideoIds.size > 0) {
           try {
-            const res = await fetchCreatorLiveData(creator, apiKey);
+            fetchedById = await fetchVideosBatchByIds(Array.from(neededVideoIds), apiKey);
+          } catch (err) {
+            lastError = err.message;
+            console.warn('Batched videos.list error:', err);
+          }
+        }
+
+        // Phase 3: Apply fetched + cached metadata to each creator
+        for (const creator of targetCreators) {
+          const ids = uploadIdsByCreator.get(creator.id);
+          if (!ids) continue;
+          try {
+            const res = applyFetchedVideoDataToCreator(creator, ids, fetchedById);
             successCount += 1;
             if (res?.wentLive) {
               newlyLive.push(creator);
             }
           } catch (err) {
             lastError = err.message;
-            console.warn(`Failed syncing ${creator.name}:`, err);
+            console.warn(`Failed applying sync for ${creator.name}:`, err);
           }
         }
 
+        const unitsSpent = Math.max(0, Number(appState.quota?.unitsUsed || 0) - quotaBefore);
         appState.isSyncing = false;
         appState.lastSyncTimestamp = Date.now();
         updateLastRefreshedBadge();
@@ -9469,11 +9580,11 @@
 
         if (successCount > 0) {
           if (!silent) {
-            showNotice(`Synced ${successCount} of ${targetCreators.length} channels (${label}) — low-quota batch complete.`, false);
-            setTimeout(hideNotice, 3500);
+            showNotice(`Synced ${successCount} of ${targetCreators.length} channels (${label}) — used only ${unitsSpent} API ${unitsSpent === 1 ? 'unit' : 'units'}!`, false);
+            setTimeout(hideNotice, 3800);
           }
         } else if (lastError) {
-          showNotice(`YouTube API error: ${lastError}. Check your API key in "⚙ API & Alerts".`, true);
+          showNotice(`YouTube API error: ${lastError}. Check your API key in "⚙ API & Sync".`, true);
         }
       }
 
@@ -9483,22 +9594,30 @@
           updateQuotaDisplay();
           return;
         }
+        // Optimization 5: Use persisted/Gist-synced creator timestamps so reloads & device switches don't double-sync
+        const lastSync = getEffectiveLastSyncTimestamp();
+        if (lastSync > appState.lastSyncTimestamp) {
+          appState.lastSyncTimestamp = lastSync;
+        }
         const intervalMs = Number(appState.settings.autoRefreshHours || 0) * 60 * 60 * 1000;
-        if (respectSchedule && appState.lastSyncTimestamp > 0) {
+        if (respectSchedule && lastSync > 0) {
           const minGapMs = intervalMs > 0 ? intervalMs : 15 * 60 * 1000;
-          if (Date.now() - appState.lastSyncTimestamp < minGapMs) {
+          if (Date.now() - lastSync < minGapMs) {
             return;
           }
         }
-        await syncCreatorsSubset(appState.creators, 'All Channels', silent);
+        // Optimization 4: Skip time-snoozed channels during full/scheduled syncs
+        const targets = appState.creators.filter((c) => !shouldSkipCreatorDuringSync(c));
+        await syncCreatorsSubset(targets.length > 0 ? targets : appState.creators, 'All Channels', silent);
       }
 
       async function smartSyncCreators() {
         const thirtyMinsAgo = Date.now() - 30 * 60 * 1000;
-        const priority = appState.creators.filter(
-          (c) => c.isFavorite || !c.lastCheckedAt || c.lastCheckedAt < thirtyMinsAgo
+        const active = appState.creators.filter((c) => !shouldSkipCreatorDuringSync(c));
+        const priority = active.filter(
+          (c) => c.isFavorite || c.tier === 'vip' || !c.lastCheckedAt || c.lastCheckedAt < thirtyMinsAgo
         );
-        const list = priority.length > 0 ? priority : appState.creators;
+        const list = priority.length > 0 ? priority : active;
         await syncCreatorsSubset(list, 'Smart Sync', false);
       }
 
@@ -13835,7 +13954,7 @@
       }, 30000);
 
       /* -------------------- Boot -------------------- */
-      function bootDashboard() {
+      async function bootDashboard() {
         try {
           initState();
           injectPwaManifestAndIcons();
@@ -13849,12 +13968,15 @@
           checkArmedPremiereReminders();
 
           setupGistBackgroundSync();
+          // Optimization 5: Wait for startup Gist pull first so recently synced feeds from another device skip YouTube API calls
           if (canAutoSyncGist()) {
-            if (appState.settings.gistPendingLocalChanges) {
-              pushStateToGist(true);
-            } else {
-              pullStateFromGist(true, { useEtag: false, reason: 'startup' });
-            }
+            try {
+              if (appState.settings.gistPendingLocalChanges) {
+                await pushStateToGist(true);
+              } else {
+                await pullStateFromGist(true, { useEtag: false, reason: 'startup' });
+              }
+            } catch {}
           }
 
           if (hasActiveApiKey() && !appState.isOffline) {
