@@ -4264,7 +4264,7 @@
           <input type="text" id="gistIdInput" class="form-input" placeholder="Private Gist ID (leave blank to auto-create on first Push)" aria-label="Private GitHub Gist ID" autocomplete="off" style="margin-bottom: 8px;" />
           <label class="checkbox-row" style="margin-bottom: 8px;">
             <input type="checkbox" id="gistAutoSyncInput" />
-            <span>Auto-sync changes to Gist &amp; pull on startup</span>
+            <span>Auto-sync changes (merge before push, pull on focus &amp; every 60s)</span>
           </label>
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             <button type="button" class="btn btn-secondary" style="flex: 1;" data-action="gist-push">&#8593; Push to Gist</button>
@@ -5378,6 +5378,7 @@
           gistId: '',
           gistAutoSync: false,
           lastGistSyncAt: 0,
+          gistPendingLocalChanges: false,
           lastSpringCleanAt: 0
         },
         quota: {
@@ -5654,6 +5655,7 @@
           gistId: savedSettings.gistId || '',
           gistAutoSync: Boolean(savedSettings.gistAutoSync),
           lastGistSyncAt: Number(savedSettings.lastGistSyncAt || 0),
+          gistPendingLocalChanges: Boolean(savedSettings.gistPendingLocalChanges),
           lastSpringCleanAt: Number(savedSettings.lastSpringCleanAt || 0)
         };
         if (appState.settings.zenMode) appState.viewMode = 'zen';
@@ -5675,11 +5677,60 @@
         pruneExpiredDeferredVideos();
       }
 
-      let gistSyncDebounceTimer = null;
+      const GIST_POLL_INTERVAL_MS = 60 * 1000;
+      const GIST_FOCUS_PULL_COOLDOWN_MS = 3000;
+      const gistSyncRuntime = {
+        debounceTimer: null,
+        pollTimer: null,
+        lastEtag: '',
+        etagGistId: '',
+        lastAutoPullAt: 0,
+        lastCheckedAt: 0,
+        pendingPush: false,
+        pushInFlight: false,
+        dirtyWhilePushing: false,
+        pullInFlightPromise: null,
+        localMutationSeq: 0,
+        lastSyncedWatched: null,
+        lastSyncedWatchedVideoIds: null,
+        listenersAttached: false
+      };
+
+      function canAutoSyncGist() {
+        return Boolean(
+          appState.settings.gistAutoSync &&
+            appState.settings.gistToken &&
+            appState.settings.gistId &&
+            !appState.isOffline
+        );
+      }
+
+      function resetGistSyncTrackingIfIdChanged(gistId) {
+        const normalized = String(gistId || '').trim();
+        if (gistSyncRuntime.etagGistId && gistSyncRuntime.etagGistId !== normalized) {
+          gistSyncRuntime.lastEtag = '';
+          gistSyncRuntime.etagGistId = '';
+          gistSyncRuntime.lastSyncedWatched = null;
+          gistSyncRuntime.lastSyncedWatchedVideoIds = null;
+        }
+      }
+
       function scheduleGistAutoSync() {
-        if (!appState.settings.gistAutoSync || !appState.settings.gistToken || appState.isOffline) return;
-        if (gistSyncDebounceTimer) clearTimeout(gistSyncDebounceTimer);
-        gistSyncDebounceTimer = setTimeout(() => {
+        gistSyncRuntime.localMutationSeq += 1;
+        if (!appState.settings.gistAutoSync || !appState.settings.gistToken) return;
+        gistSyncRuntime.pendingPush = true;
+        if (!appState.settings.gistPendingLocalChanges) {
+          appState.settings.gistPendingLocalChanges = true;
+          persistSettings();
+        }
+        if (appState.isOffline) return;
+        if (gistSyncRuntime.pushInFlight) {
+          gistSyncRuntime.dirtyWhilePushing = true;
+          return;
+        }
+        if (gistSyncRuntime.debounceTimer) clearTimeout(gistSyncRuntime.debounceTimer);
+        gistSyncRuntime.debounceTimer = setTimeout(() => {
+          gistSyncRuntime.debounceTimer = null;
           pushStateToGist(true);
         }, 4500);
       }
@@ -5980,7 +6031,8 @@
           settings: {
             ...appState.settings,
             apiKey: '',
-            gistToken: ''
+            gistToken: '',
+            gistPendingLocalChanges: false
           }
         };
       }
@@ -6035,7 +6087,8 @@
             ...parsed.settings,
             apiKey: keepKey,
             gistToken: keepToken,
-            gistId: keepGistId || parsed.settings.gistId || ''
+            gistId: keepGistId || parsed.settings.gistId || '',
+            gistPendingLocalChanges: false
           };
         }
 
@@ -6060,6 +6113,181 @@
         renderGrid();
       }
 
+      function cloneBoolMap(obj) {
+        const out = {};
+        if (!obj || typeof obj !== 'object') return out;
+        for (const [k, v] of Object.entries(obj)) {
+          if (v) out[k] = true;
+        }
+        return out;
+      }
+
+      function mergeWatchedMaps(localMap, remoteMap, baseMap) {
+        const local = cloneBoolMap(localMap);
+        const remote = cloneBoolMap(remoteMap);
+        const base = cloneBoolMap(baseMap);
+        const merged = {};
+        const allKeys = new Set([...Object.keys(local), ...Object.keys(remote)]);
+        for (const key of allKeys) {
+          if (local[key]) {
+            merged[key] = true;
+          } else if (remote[key] && !base[key]) {
+            merged[key] = true;
+          }
+        }
+        return merged;
+      }
+
+      function mergeWatchHistory(localHistory, remoteHistory) {
+        const local = Array.isArray(localHistory) ? localHistory : [];
+        const remote = Array.isArray(remoteHistory) ? remoteHistory : [];
+        const byKey = new Map();
+        const addEntry = (item) => {
+          if (!item || typeof item !== 'object') return;
+          const key = item.videoId || `${item.url || ''}|${item.watchedAt || ''}`;
+          if (!key) return;
+          const existing = byKey.get(key);
+          if (!existing) {
+            byKey.set(key, item);
+          } else {
+            const existingTime = Date.parse(existing.watchedAt || '') || 0;
+            const newTime = Date.parse(item.watchedAt || '') || 0;
+            if (newTime > existingTime) byKey.set(key, item);
+          }
+        };
+        remote.forEach(addEntry);
+        local.forEach(addEntry);
+        return Array.from(byKey.values())
+          .sort((a, b) => (Date.parse(b.watchedAt || '') || 0) - (Date.parse(a.watchedAt || '') || 0))
+          .slice(0, 180);
+      }
+
+      function mergeRemoteWatchedIntoLocal(remoteParsed) {
+        if (!remoteParsed || typeof remoteParsed !== 'object') return false;
+
+        const prevWatched = cloneBoolMap(appState.watched);
+        const prevWatchedVids = cloneBoolMap(appState.watchedVideoIds);
+        const prevHistoryLen = Array.isArray(appState.watchHistory) ? appState.watchHistory.length : 0;
+
+        const baseWatched = gistSyncRuntime.lastSyncedWatched || {};
+        const baseWatchedVids = gistSyncRuntime.lastSyncedWatchedVideoIds || {};
+
+        const mergedWatchedVids = mergeWatchedMaps(
+          appState.watchedVideoIds,
+          remoteParsed.watchedVideoIds,
+          baseWatchedVids
+        );
+        const mergedWatched = mergeWatchedMaps(appState.watched, remoteParsed.watched, baseWatched);
+
+        // Reconcile creator-level watched flags with merged video-level watched IDs
+        const remoteCreatorById = new Map();
+        if (Array.isArray(remoteParsed.creators)) {
+          remoteParsed.creators.forEach((rc) => {
+            if (rc && rc.id) remoteCreatorById.set(rc.id, rc);
+          });
+        }
+        (appState.creators || []).forEach((creator) => {
+          if (!creator || !creator.id) return;
+          const localVid = creator.video?.videoId || '';
+          if (localVid && mergedWatchedVids[localVid]) {
+            const explicitlyUnwatchedLocally = Boolean(baseWatched[creator.id] && !appState.watched[creator.id]);
+            if (!explicitlyUnwatchedLocally) {
+              mergedWatched[creator.id] = true;
+            }
+          } else if (!appState.watched[creator.id] && mergedWatched[creator.id] && localVid) {
+            const remoteCreator = remoteCreatorById.get(creator.id);
+            const remoteVid = remoteCreator?.video?.videoId || '';
+            if (remoteVid && remoteVid !== localVid && !mergedWatchedVids[localVid]) {
+              const localPub = Date.parse(creator.video?.publishedAt || '') || 0;
+              const remotePub = Date.parse(remoteCreator?.video?.publishedAt || '') || 0;
+              if (localPub > remotePub) {
+                delete mergedWatched[creator.id];
+              }
+            }
+          }
+        });
+
+        const mergedHistory = mergeWatchHistory(appState.watchHistory, remoteParsed.watchHistory);
+
+        appState.watched = mergedWatched;
+        appState.watchedVideoIds = mergedWatchedVids;
+        appState.watchHistory = mergedHistory;
+
+        saveJSON(STORAGE_KEYS.WATCHED, appState.watched);
+        saveJSON(STORAGE_KEYS.WATCHED_VIDEOS, appState.watchedVideoIds);
+        saveJSON(STORAGE_KEYS.HISTORY, appState.watchHistory);
+
+        const nextWatchedKeys = Object.keys(mergedWatched);
+        const nextWatchedVidKeys = Object.keys(mergedWatchedVids);
+        const prevWatchedKeys = Object.keys(prevWatched);
+        const prevWatchedVidKeys = Object.keys(prevWatchedVids);
+        return (
+          nextWatchedKeys.length !== prevWatchedKeys.length ||
+          nextWatchedVidKeys.length !== prevWatchedVidKeys.length ||
+          mergedHistory.length !== prevHistoryLen ||
+          nextWatchedKeys.some((k) => !prevWatched[k]) ||
+          nextWatchedVidKeys.some((k) => !prevWatchedVids[k])
+        );
+      }
+
+      async function fetchLatestGistPayload(token, gistId, { useEtag = false, allowUninitialized = false } = {}) {
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json'
+        };
+        if (useEtag && gistSyncRuntime.lastEtag && gistSyncRuntime.etagGistId === gistId) {
+          headers['If-None-Match'] = gistSyncRuntime.lastEtag;
+        }
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+          headers,
+          cache: 'no-store'
+        });
+        if (res.status === 304) {
+          return { notModified: true, etag: gistSyncRuntime.lastEtag, parsed: null };
+        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+        const etag = res.headers.get('etag') || '';
+        if (etag) {
+          gistSyncRuntime.lastEtag = etag;
+          gistSyncRuntime.etagGistId = gistId;
+        }
+        const fileObj = data.files?.['creatorpulse-sync.json'] || Object.values(data.files || {})[0];
+        if (!fileObj) {
+          if (allowUninitialized) return { notModified: false, etag, parsed: null };
+          throw new Error('No sync file found in Gist');
+        }
+        let rawContent = fileObj.content || '';
+        if (fileObj.truncated && fileObj.raw_url) {
+          const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+          if (!rawRes.ok) throw new Error(`Failed to fetch full Gist file (HTTP ${rawRes.status})`);
+          rawContent = await rawRes.text();
+        }
+        if (!rawContent) {
+          if (allowUninitialized) return { notModified: false, etag, parsed: null };
+          throw new Error('Sync file in Gist is empty');
+        }
+        let parsed;
+        try {
+          parsed = JSON.parse(rawContent);
+        } catch (parseErr) {
+          if (allowUninitialized && !data.files?.['creatorpulse-sync.json']) {
+            return { notModified: false, etag, parsed: null };
+          }
+          throw parseErr;
+        }
+        return { notModified: false, etag, parsed };
+      }
+
+      function persistGistModalInputs() {
+        const apiKeyVal = (document.getElementById('apiKeyInput')?.value || '').trim();
+        if (apiKeyVal) appState.settings.apiKey = apiKeyVal;
+        const autoSyncEl = document.getElementById('gistAutoSyncInput');
+        if (autoSyncEl) appState.settings.gistAutoSync = Boolean(autoSyncEl.checked);
+        persistSettings();
+        setupGistBackgroundSync();
+      }
+
       async function pushStateToGist(silent = false) {
         if (appState.isOffline) {
           if (!silent) showToast('Offline — Gist sync paused until reconnected');
@@ -6071,11 +6299,43 @@
           if (!silent) showToast('Enter a GitHub Personal Access Token (gist scope) first');
           return;
         }
+        resetGistSyncTrackingIfIdChanged(gistId);
+        if (gistSyncRuntime.pushInFlight) {
+          gistSyncRuntime.dirtyWhilePushing = true;
+          return;
+        }
+        if (gistSyncRuntime.pullInFlightPromise) {
+          try {
+            await gistSyncRuntime.pullInFlightPromise;
+          } catch {}
+        }
+        if (gistSyncRuntime.debounceTimer) {
+          clearTimeout(gistSyncRuntime.debounceTimer);
+          gistSyncRuntime.debounceTimer = null;
+        }
+        gistSyncRuntime.pushInFlight = true;
+        gistSyncRuntime.dirtyWhilePushing = false;
+        gistSyncRuntime.pendingPush = false;
+
         appState.settings.gistToken = token;
         appState.settings.gistId = gistId;
+        if (!silent) persistGistModalInputs();
         const statusEl = document.getElementById('gistSyncStatusText');
-        if (statusEl) statusEl.textContent = 'Pushing to private GitHub Gist...';
         try {
+          // Before pushing any local change, fetch the latest Gist first and merge watched lists
+          if (gistId) {
+            if (statusEl) statusEl.textContent = 'Fetching latest Gist & merging watched lists...';
+            const remoteResult = await fetchLatestGistPayload(token, gistId, {
+              useEtag: false,
+              allowUninitialized: true
+            });
+            if (remoteResult.parsed) {
+              const mergedFromRemote = mergeRemoteWatchedIntoLocal(remoteResult.parsed);
+              if (mergedFromRemote) renderGrid();
+            }
+          }
+
+          if (statusEl) statusEl.textContent = 'Pushing to private GitHub Gist...';
           const content = JSON.stringify(buildSyncablePayload(), null, 2);
           const url = gistId
             ? `https://api.github.com/gists/${encodeURIComponent(gistId)}`
@@ -6090,6 +6350,7 @@
           };
           const res = await fetch(url, {
             method,
+            cache: 'no-store',
             headers: {
               Authorization: `Bearer ${token}`,
               Accept: 'application/vnd.github+json',
@@ -6099,56 +6360,153 @@
           });
           const data = await res.json();
           if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
-          if (data.id && !gistId) {
+          const createdNewGist = Boolean(data.id && !gistId);
+          if (createdNewGist) {
+            gistId = data.id;
             appState.settings.gistId = data.id;
             const idEl = document.getElementById('gistIdInput');
             if (idEl) idEl.value = data.id;
           }
+          const newEtag = res.headers.get('etag') || '';
+          gistSyncRuntime.lastEtag = newEtag;
+          gistSyncRuntime.etagGistId = appState.settings.gistId;
+          gistSyncRuntime.lastSyncedWatched = cloneBoolMap(appState.watched);
+          gistSyncRuntime.lastSyncedWatchedVideoIds = cloneBoolMap(appState.watchedVideoIds);
+          gistSyncRuntime.lastCheckedAt = Date.now();
+          appState.settings.gistPendingLocalChanges = false;
           appState.settings.lastGistSyncAt = Date.now();
           persistSettings();
+          if (createdNewGist) setupGistBackgroundSync();
           if (statusEl) statusEl.textContent = `Last pushed: ${new Date().toLocaleTimeString()} (Gist ${appState.settings.gistId})`;
           if (!silent) showToast(`☁️ Synced to private GitHub Gist (${appState.settings.gistId})!`);
         } catch (err) {
+          gistSyncRuntime.pendingPush = true;
+          appState.settings.gistPendingLocalChanges = true;
+          persistSettings();
           if (statusEl) statusEl.textContent = `Gist Push failed: ${err.message}`;
           if (!silent) showToast(`Gist Push error: ${err.message}`);
+        } finally {
+          gistSyncRuntime.pushInFlight = false;
+          if (gistSyncRuntime.dirtyWhilePushing) {
+            gistSyncRuntime.dirtyWhilePushing = false;
+            scheduleGistAutoSync();
+          }
         }
       }
 
-      async function pullStateFromGist(silent = false) {
+      async function pullStateFromGist(silent = false, options = {}) {
+        const { useEtag = false, reason = 'manual' } = options || {};
         if (appState.isOffline) {
           if (!silent) showToast('Offline — cannot pull from GitHub Gist');
-          return;
+          return { status: 'offline' };
         }
         const token = (document.getElementById('gistTokenInput')?.value || appState.settings.gistToken || '').trim();
         const gistId = (document.getElementById('gistIdInput')?.value || appState.settings.gistId || '').trim();
         if (!token || !gistId) {
           if (!silent) showToast('Enter both GitHub Token and Gist ID to pull');
-          return;
+          return { status: 'missing-config' };
+        }
+        resetGistSyncTrackingIfIdChanged(gistId);
+        if (gistSyncRuntime.pullInFlightPromise) {
+          return gistSyncRuntime.pullInFlightPromise;
+        }
+        if (silent && gistSyncRuntime.pushInFlight) {
+          return { status: 'push-in-flight' };
         }
         appState.settings.gistToken = token;
         appState.settings.gistId = gistId;
+        if (!silent) persistGistModalInputs();
         const statusEl = document.getElementById('gistSyncStatusText');
-        if (statusEl) statusEl.textContent = 'Pulling from private GitHub Gist...';
-        try {
-          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: 'application/vnd.github+json'
+        if (statusEl && !silent) statusEl.textContent = 'Pulling from private GitHub Gist...';
+
+        const seqAtStart = gistSyncRuntime.localMutationSeq;
+        const runPull = (async () => {
+          try {
+            const result = await fetchLatestGistPayload(token, gistId, { useEtag });
+            gistSyncRuntime.lastCheckedAt = Date.now();
+            if (result.notModified) {
+              if (statusEl && !silent) {
+                statusEl.textContent = `Up to date (checked ${new Date().toLocaleTimeString()})`;
+              }
+              return { status: 'not-modified' };
+            }
+            const parsed = result.parsed;
+            if (silent && gistSyncRuntime.localMutationSeq !== seqAtStart) {
+              const mergedFromRemote = mergeRemoteWatchedIntoLocal(parsed);
+              if (mergedFromRemote) renderGrid();
+              return { status: 'merged-with-local' };
+            }
+            applySyncedPayload(parsed, true);
+            gistSyncRuntime.lastSyncedWatched = cloneBoolMap(appState.watched);
+            gistSyncRuntime.lastSyncedWatchedVideoIds = cloneBoolMap(appState.watchedVideoIds);
+            gistSyncRuntime.pendingPush = false;
+            appState.settings.gistPendingLocalChanges = false;
+            appState.settings.lastGistSyncAt = Date.now();
+            persistSettings();
+            if (statusEl) statusEl.textContent = `Last pulled (${reason}): ${new Date().toLocaleTimeString()}`;
+            if (!silent) showToast('☁️ Pulled latest state from GitHub Gist!');
+            return { status: 'updated' };
+          } catch (err) {
+            if (statusEl) statusEl.textContent = `Gist Pull failed: ${err.message}`;
+            if (!silent) showToast(`Gist Pull error: ${err.message}`);
+            return { status: 'error', error: err };
+          } finally {
+            gistSyncRuntime.pullInFlightPromise = null;
+          }
+        })();
+
+        gistSyncRuntime.pullInFlightPromise = runPull;
+        return runPull;
+      }
+
+      function triggerGistAutoPull(reason = 'auto') {
+        if (!canAutoSyncGist()) return;
+        if (gistSyncRuntime.pushInFlight || gistSyncRuntime.pullInFlightPromise) return;
+
+        // If local unpushed changes are pending, merge & push instead of overwriting them
+        if (gistSyncRuntime.pendingPush || appState.settings.gistPendingLocalChanges) {
+          if (gistSyncRuntime.debounceTimer) {
+            clearTimeout(gistSyncRuntime.debounceTimer);
+            gistSyncRuntime.debounceTimer = null;
+          }
+          pushStateToGist(true);
+          return;
+        }
+
+        const now = Date.now();
+        if (reason !== 'poll' && now - gistSyncRuntime.lastAutoPullAt < GIST_FOCUS_PULL_COOLDOWN_MS) {
+          return;
+        }
+        gistSyncRuntime.lastAutoPullAt = now;
+        pullStateFromGist(true, { useEtag: true, reason });
+      }
+
+      function setupGistBackgroundSync() {
+        if (gistSyncRuntime.pollTimer) {
+          clearInterval(gistSyncRuntime.pollTimer);
+          gistSyncRuntime.pollTimer = null;
+        }
+        if (appState.settings.gistAutoSync && appState.settings.gistToken && appState.settings.gistId) {
+          gistSyncRuntime.pollTimer = setInterval(() => {
+            triggerGistAutoPull('poll');
+          }, GIST_POLL_INTERVAL_MS);
+        }
+
+        if (!gistSyncRuntime.listenersAttached) {
+          gistSyncRuntime.listenersAttached = true;
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              triggerGistAutoPull('visibility');
             }
           });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
-          const fileObj = data.files?.['creatorpulse-sync.json'] || Object.values(data.files || {})[0];
-          if (!fileObj || !fileObj.content) throw new Error('No sync file found in Gist');
-          const parsed = JSON.parse(fileObj.content);
-          applySyncedPayload(parsed, true);
-          appState.settings.lastGistSyncAt = Date.now();
-          persistSettings();
-          if (statusEl) statusEl.textContent = `Last pulled: ${new Date().toLocaleTimeString()}`;
-          if (!silent) showToast('☁️ Pulled latest state from GitHub Gist!');
-        } catch (err) {
-          if (statusEl) statusEl.textContent = `Gist Pull failed: ${err.message}`;
-          if (!silent) showToast(`Gist Pull error: ${err.message}`);
+          window.addEventListener('focus', () => {
+            triggerGistAutoPull('focus');
+          });
+          window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+              triggerGistAutoPull('pageshow');
+            }
+          });
         }
       }
 
@@ -12823,9 +13181,12 @@
         appState.settings.enableDeArrow = Boolean(document.getElementById('deArrowInput')?.checked);
         appState.settings.openInYouTubeApp = document.getElementById('openInYouTubeAppInput').checked;
         appState.settings.soundAlert = document.getElementById('soundAlertInput').checked;
+        const prevGistId = appState.settings.gistId;
+        const prevGistAutoSync = Boolean(appState.settings.gistAutoSync);
         appState.settings.gistToken = (document.getElementById('gistTokenInput')?.value || '').trim();
         appState.settings.gistId = (document.getElementById('gistIdInput')?.value || '').trim();
         appState.settings.gistAutoSync = Boolean(document.getElementById('gistAutoSyncInput')?.checked);
+        resetGistSyncTrackingIfIdChanged(appState.settings.gistId);
         persistSettings();
         updateQuotaDisplay();
         closeAllModals();
@@ -12833,6 +13194,10 @@
         updateLastRefreshedBadge();
         renderGrid();
         setupAutoRefreshTimer();
+        setupGistBackgroundSync();
+        if (canAutoSyncGist() && (!prevGistAutoSync || prevGistId !== appState.settings.gistId)) {
+          triggerGistAutoPull('settings');
+        }
         if (hasActiveApiKey()) {
           syncAllCreators(false, false);
         } else {
@@ -13007,6 +13372,7 @@
       window.addEventListener('online', () => {
         updateOnlineStatusUI();
         showToast('🌐 Back online!');
+        triggerGistAutoPull('online');
       });
       window.addEventListener('offline', () => {
         updateOnlineStatusUI();
@@ -13259,8 +13625,13 @@
           setupAutoRefreshTimer();
           checkArmedPremiereReminders();
 
-          if (appState.settings.gistAutoSync && appState.settings.gistToken && appState.settings.gistId && !appState.isOffline) {
-            pullStateFromGist(true);
+          setupGistBackgroundSync();
+          if (canAutoSyncGist()) {
+            if (appState.settings.gistPendingLocalChanges) {
+              pushStateToGist(true);
+            } else {
+              pullStateFromGist(true, { useEtag: false, reason: 'startup' });
+            }
           }
 
           if (hasActiveApiKey() && !appState.isOffline) {
