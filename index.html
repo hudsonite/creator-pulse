@@ -4154,14 +4154,19 @@
       <form id="apiSettingsForm">
         <div class="quota-box">
           <div class="quota-header-row">
-            <span>Estimated Daily API Quota</span>
+            <span>Cumulative Daily API Quota</span>
             <span id="quotaText">0 / 10,000 units (0%)</span>
           </div>
           <div class="quota-bar-track">
             <div id="quotaBarFill" class="quota-bar-fill" style="width: 0%;"></div>
           </div>
+          <div id="quotaBreakdownText" class="form-hint" style="margin-top: 6px; color: var(--text-secondary);"></div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px;">
+            <button type="button" class="cmd-chip" data-action="calibrate-quota" title="Match this meter to Google Cloud Console's exact daily total across all devices">&#9878;&#65039; Calibrate Total</button>
+            <a href="https://console.cloud.google.com/apis/api/youtube.googleapis.com/quotas" target="_blank" rel="noopener noreferrer" class="cmd-chip" title="Open Google Cloud Console to check Google's official server-side YouTube API quota">&#9729;&#65039; Google Cloud Quotas &#8599;</a>
+          </div>
           <p class="form-hint" style="margin-top: 6px;">
-            Ultra-Low Quota Engine: Batches channel lookups &amp; checks latest videos/shorts without expensive search calls (~40 units for all channels). Resets daily at midnight Pacific Time.
+            Ultra-Low Quota Engine (~40 units for all channels). Resets daily at midnight Pacific Time &amp; automatically merges usage across every device via your Private GitHub Gist.
           </p>
         </div>
 
@@ -4895,7 +4900,8 @@
         REMINDERS: 'creatorpulse_reminders_v5',
         CUSTOM_SPACES: 'creatorpulse_spaces_v5',
         SETTINGS: 'creatorpulse_settings_v5',
-        QUOTA: 'creatorpulse_quota_v5'
+        QUOTA: 'creatorpulse_quota_v5',
+        DEVICE_ID: 'creatorpulse_device_id_v1'
       };
 
       const DAILY_QUOTA_LIMIT = 10000;
@@ -5484,33 +5490,216 @@
         }
       }
 
-      function recordQuotaUnits(units) {
-        const today = getPacificDateKey();
-        if (appState.quota.dateKey !== today) {
-          appState.quota = { dateKey: today, unitsUsed: 0 };
+      function detectDeviceShortLabel() {
+        const ua = typeof navigator !== 'undefined' ? String(navigator.userAgent || '') : '';
+        let os = 'Device';
+        if (/iPhone/i.test(ua)) os = 'iPhone';
+        else if (/iPad/i.test(ua)) os = 'iPad';
+        else if (/Android/i.test(ua)) os = 'Android';
+        else if (/Macintosh|Mac OS/i.test(ua)) os = 'Mac';
+        else if (/Windows/i.test(ua)) os = 'Windows';
+        else if (/Linux/i.test(ua)) os = 'Linux';
+
+        let br = 'Browser';
+        if (/Edg\//i.test(ua)) br = 'Edge';
+        else if (/CriOS|Chrome\//i.test(ua)) br = 'Chrome';
+        else if (/FxiOS|Firefox\//i.test(ua)) br = 'Firefox';
+        else if (/Safari\//i.test(ua)) br = 'Safari';
+        return `${os} ${br}`;
+      }
+
+      let cachedDeviceProfile = null;
+      function getDeviceProfile() {
+        if (cachedDeviceProfile) return cachedDeviceProfile;
+        const saved = loadJSON(STORAGE_KEYS.DEVICE_ID, null);
+        if (saved && typeof saved === 'object' && saved.id) {
+          cachedDeviceProfile = {
+            id: String(saved.id),
+            label: String(saved.label || detectDeviceShortLabel())
+          };
+          return cachedDeviceProfile;
         }
-        appState.quota.unitsUsed += Number(units || 0);
+        const label = detectDeviceShortLabel();
+        const rand = Math.random().toString(36).slice(2, 6);
+        const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        cachedDeviceProfile = { id: `dev-${slug}-${rand}`, label };
+        saveJSON(STORAGE_KEYS.DEVICE_ID, cachedDeviceProfile);
+        return cachedDeviceProfile;
+      }
+
+      function computeQuotaTotalFromBuckets(byDevice, manualAdjustment = 0) {
+        let deviceSum = 0;
+        if (byDevice && typeof byDevice === 'object') {
+          Object.values(byDevice).forEach((entry) => {
+            const u = typeof entry === 'number' ? entry : Number(entry?.units || 0);
+            if (u > 0) deviceSum += u;
+          });
+        }
+        return Math.max(0, Math.round(deviceSum + Number(manualAdjustment || 0)));
+      }
+
+      function normalizeQuotaState(rawQuota) {
+        const today = getPacificDateKey();
+        const dev = getDeviceProfile();
+        if (!rawQuota || typeof rawQuota !== 'object' || rawQuota.dateKey !== today) {
+          return {
+            dateKey: today,
+            byDevice: {},
+            manualAdjustment: 0,
+            manualAdjustmentUpdatedAt: 0,
+            unitsUsed: 0
+          };
+        }
+        const byDevice = {};
+        if (rawQuota.byDevice && typeof rawQuota.byDevice === 'object') {
+          Object.entries(rawQuota.byDevice).forEach(([k, v]) => {
+            const units = typeof v === 'number' ? Math.max(0, Number(v || 0)) : Math.max(0, Number(v?.units || 0));
+            if (units > 0 || k === dev.id) {
+              byDevice[k] = {
+                units,
+                label: (typeof v === 'object' && v?.label) || (k === dev.id ? dev.label : 'Other Device'),
+                updatedAt: (typeof v === 'object' && Number(v?.updatedAt || 0)) || 0
+              };
+            }
+          });
+        } else if (Number(rawQuota.unitsUsed || 0) > 0) {
+          // Migrate legacy single-device quota count into this device's bucket
+          byDevice[dev.id] = {
+            units: Math.max(0, Number(rawQuota.unitsUsed || 0)),
+            label: dev.label,
+            updatedAt: Date.now()
+          };
+        }
+        const manualAdjustment = Number(rawQuota.manualAdjustment || 0) || 0;
+        const manualAdjustmentUpdatedAt = Number(rawQuota.manualAdjustmentUpdatedAt || 0) || 0;
+        const unitsUsed = computeQuotaTotalFromBuckets(byDevice, manualAdjustment);
+        return {
+          dateKey: today,
+          byDevice,
+          manualAdjustment,
+          manualAdjustmentUpdatedAt,
+          unitsUsed
+        };
+      }
+
+      function mergeQuotaStates(localQuota, remoteQuota) {
+        const today = getPacificDateKey();
+        const local = normalizeQuotaState(localQuota);
+        const remote = normalizeQuotaState(remoteQuota);
+        const byDevice = {};
+        const allDevIds = new Set([
+          ...Object.keys(local.byDevice || {}),
+          ...Object.keys(remote.byDevice || {})
+        ]);
+        allDevIds.forEach((devId) => {
+          const l = local.byDevice[devId];
+          const r = remote.byDevice[devId];
+          const lUnits = Number(l?.units || 0);
+          const rUnits = Number(r?.units || 0);
+          const units = Math.max(lUnits, rUnits);
+          if (units > 0) {
+            const pickNewest = Number(r?.updatedAt || 0) > Number(l?.updatedAt || 0) ? r : l;
+            byDevice[devId] = {
+              units,
+              label: pickNewest?.label || l?.label || r?.label || 'Other Device',
+              updatedAt: Math.max(Number(l?.updatedAt || 0), Number(r?.updatedAt || 0))
+            };
+          }
+        });
+
+        const useRemoteManual =
+          Number(remote.manualAdjustmentUpdatedAt || 0) > Number(local.manualAdjustmentUpdatedAt || 0);
+        const manualAdjustment = useRemoteManual ? remote.manualAdjustment : local.manualAdjustment;
+        const manualAdjustmentUpdatedAt = Math.max(
+          Number(local.manualAdjustmentUpdatedAt || 0),
+          Number(remote.manualAdjustmentUpdatedAt || 0)
+        );
+        return {
+          dateKey: today,
+          byDevice,
+          manualAdjustment,
+          manualAdjustmentUpdatedAt,
+          unitsUsed: computeQuotaTotalFromBuckets(byDevice, manualAdjustment)
+        };
+      }
+
+      function mergeRemoteQuotaIntoLocal(remoteQuota) {
+        if (!remoteQuota || typeof remoteQuota !== 'object') return false;
+        const prevTotal = Number(appState.quota?.unitsUsed || 0);
+        const prevDevCount = Object.keys(appState.quota?.byDevice || {}).length;
+        const merged = mergeQuotaStates(appState.quota, remoteQuota);
+        appState.quota = merged;
         saveJSON(STORAGE_KEYS.QUOTA, appState.quota);
         updateQuotaDisplay();
+        return (
+          merged.unitsUsed !== prevTotal ||
+          Object.keys(merged.byDevice || {}).length !== prevDevCount
+        );
+      }
+
+      function recordQuotaUnits(units) {
+        const delta = Number(units || 0);
+        if (!delta || delta <= 0) return;
+        const dev = getDeviceProfile();
+        appState.quota = normalizeQuotaState(appState.quota);
+        const existing = appState.quota.byDevice[dev.id] || { units: 0, label: dev.label, updatedAt: 0 };
+        appState.quota.byDevice[dev.id] = {
+          units: existing.units + delta,
+          label: dev.label,
+          updatedAt: Date.now()
+        };
+        appState.quota.unitsUsed = computeQuotaTotalFromBuckets(
+          appState.quota.byDevice,
+          appState.quota.manualAdjustment
+        );
+        saveJSON(STORAGE_KEYS.QUOTA, appState.quota);
+        updateQuotaDisplay();
+        scheduleGistAutoSync();
+      }
+
+      function calibrateDailyQuota() {
+        appState.quota = normalizeQuotaState(appState.quota);
+        const current = appState.quota.unitsUsed;
+        const raw = window.prompt(
+          `Enter today's YouTube API units used (from Google Cloud Console).\nCurrent cumulative estimate: ${current} units.`,
+          String(current)
+        );
+        if (raw === null) return;
+        const target = Math.max(0, Math.round(Number(String(raw).replace(/,/g, '').trim())));
+        if (Number.isNaN(target)) {
+          showToast('Enter a valid number of API units');
+          return;
+        }
+        const deviceSum = computeQuotaTotalFromBuckets(appState.quota.byDevice, 0);
+        appState.quota.manualAdjustment = target - deviceSum;
+        appState.quota.manualAdjustmentUpdatedAt = Date.now();
+        appState.quota.unitsUsed = computeQuotaTotalFromBuckets(
+          appState.quota.byDevice,
+          appState.quota.manualAdjustment
+        );
+        saveJSON(STORAGE_KEYS.QUOTA, appState.quota);
+        updateQuotaDisplay();
+        scheduleGistAutoSync();
+        showToast(`⚖️ Calibrated cumulative daily quota to ${target.toLocaleString()} units!`);
       }
 
       function isQuotaEcoGuardActive() {
         const threshold = Number(appState.settings.quotaGuardPercent || 0);
         if (!threshold || threshold <= 0) return false;
-        const pct = (Number(appState.quota.unitsUsed || 0) / DAILY_QUOTA_LIMIT) * 100;
+        const normalized = normalizeQuotaState(appState.quota);
+        const pct = (Number(normalized.unitsUsed || 0) / DAILY_QUOTA_LIMIT) * 100;
         return pct >= threshold;
       }
 
       function updateQuotaDisplay() {
-        const today = getPacificDateKey();
-        if (appState.quota.dateKey !== today) {
-          appState.quota = { dateKey: today, unitsUsed: 0 };
-        }
+        appState.quota = normalizeQuotaState(appState.quota);
+        const dev = getDeviceProfile();
         const used = appState.quota.unitsUsed;
         const pct = Math.min(100, Math.round((used / DAILY_QUOTA_LIMIT) * 100));
         const textEl = document.getElementById('quotaText');
         const fillEl = document.getElementById('quotaBarFill');
         const ecoEl = document.getElementById('ecoGuardBadge');
+        const breakdownEl = document.getElementById('quotaBreakdownText');
         const ecoActive = isQuotaEcoGuardActive();
         if (textEl) {
           textEl.textContent = `${used.toLocaleString()} / ${DAILY_QUOTA_LIMIT.toLocaleString()} units (${pct}%)${ecoActive ? ' • Eco Guard' : ''}`;
@@ -5521,6 +5710,29 @@
         }
         if (ecoEl) {
           ecoEl.classList.toggle('visible', ecoActive);
+        }
+        if (breakdownEl) {
+          const entries = Object.entries(appState.quota.byDevice || {}).filter(([, v]) => Number(v?.units || 0) > 0);
+          const myUnits = Number(appState.quota.byDevice?.[dev.id]?.units || 0);
+          const others = entries.filter(([k]) => k !== dev.id);
+          const otherSum = others.reduce((acc, [, v]) => acc + Number(v?.units || 0), 0);
+          const adj = Number(appState.quota.manualAdjustment || 0);
+          const gistConfigured = Boolean(appState.settings.gistToken && appState.settings.gistId);
+
+          if (others.length > 0) {
+            const otherLabels = others
+              .slice(0, 3)
+              .map(([, v]) => `${v.label || 'Device'}: ${Number(v.units || 0).toLocaleString()}`)
+              .join(', ');
+            const adjPart = adj !== 0 ? ` • Calibrated: ${adj > 0 ? '+' : ''}${adj.toLocaleString()}` : '';
+            breakdownEl.textContent = `Cumulative across ${entries.length} devices — This device (${dev.label}): ${myUnits.toLocaleString()} • Other devices (${otherLabels}${others.length > 3 ? ', ...' : ''}): ${otherSum.toLocaleString()}${adjPart}`;
+          } else if (gistConfigured) {
+            const adjPart = adj !== 0 ? ` • Calibrated: ${adj > 0 ? '+' : ''}${adj.toLocaleString()}` : '';
+            breakdownEl.textContent = `Synced via GitHub Gist — This device (${dev.label}): ${myUnits.toLocaleString()} units today${adjPart}`;
+          } else {
+            const adjPart = adj !== 0 ? ` • Calibrated: ${adj > 0 ? '+' : ''}${adj.toLocaleString()}` : '';
+            breakdownEl.textContent = `This device (${dev.label}): ${myUnits.toLocaleString()} units today${adjPart} — Configure Private GitHub Gist below to combine usage across all browsers & devices.`;
+          }
         }
       }
 
@@ -5672,7 +5884,10 @@
         });
 
         persistSettings();
-        appState.quota = loadJSON(STORAGE_KEYS.QUOTA, { dateKey: getPacificDateKey(), unitsUsed: 0 });
+        appState.quota = normalizeQuotaState(
+          loadJSON(STORAGE_KEYS.QUOTA, { dateKey: getPacificDateKey(), byDevice: {}, unitsUsed: 0 })
+        );
+        saveJSON(STORAGE_KEYS.QUOTA, appState.quota);
         pruneExpiredSnoozes();
         pruneExpiredDeferredVideos();
       }
@@ -6028,6 +6243,7 @@
           playbackPositions: appState.playbackPositions,
           creatorStats: appState.creatorStats,
           customSpaces: appState.customSpaces,
+          quota: normalizeQuotaState(appState.quota),
           settings: {
             ...appState.settings,
             apiKey: '',
@@ -6078,6 +6294,9 @@
           appState.creatorStats = parsed.creatorStats;
         }
         if (Array.isArray(parsed.customSpaces)) appState.customSpaces = parsed.customSpaces;
+        if (parsed.quota && typeof parsed.quota === 'object') {
+          mergeRemoteQuotaIntoLocal(parsed.quota);
+        }
         if (parsed.settings && typeof parsed.settings === 'object') {
           const keepKey = appState.settings.apiKey;
           const keepToken = appState.settings.gistToken;
@@ -6208,6 +6427,7 @@
         });
 
         const mergedHistory = mergeWatchHistory(appState.watchHistory, remoteParsed.watchHistory);
+        const quotaChanged = remoteParsed.quota ? mergeRemoteQuotaIntoLocal(remoteParsed.quota) : false;
 
         appState.watched = mergedWatched;
         appState.watchedVideoIds = mergedWatchedVids;
@@ -6222,6 +6442,7 @@
         const prevWatchedKeys = Object.keys(prevWatched);
         const prevWatchedVidKeys = Object.keys(prevWatchedVids);
         return (
+          quotaChanged ||
           nextWatchedKeys.length !== prevWatchedKeys.length ||
           nextWatchedVidKeys.length !== prevWatchedVidKeys.length ||
           mergedHistory.length !== prevHistoryLen ||
@@ -12394,6 +12615,8 @@
           pushStateToGist(false);
         } else if (action === 'gist-pull') {
           pullStateFromGist(false);
+        } else if (action === 'calibrate-quota') {
+          calibrateDailyQuota();
         } else if (action === 'open-spring-clean') {
           closeAllModals();
           openSpringCleanModal();
